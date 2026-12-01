@@ -268,7 +268,7 @@ class CheckoutController extends Controller
             }
         }
 
-        $isTakeawaySubmission = $request->input('order_type') === 'food_takeaway';
+        $isTakeawaySubmission = in_array($request->input('order_type'), ['food_takeaway', 'food_pickup'], true);
 
         $validated = $request->validate([
             'name' => 'nullable|string|max:100',
@@ -281,8 +281,11 @@ class CheckoutController extends Controller
             'pincode' => $isTakeawaySubmission ? 'nullable|string|size:6' : 'required|string|size:6',
             'phone' => 'required|string|min:10|max:15',
             'payment_method' => ['required', 'string', \Illuminate\Validation\Rule::in($allowedMethods)],
-            'order_type' => 'nullable|string|in:standard,food_delivery,food_takeaway',
+            'order_type' => 'nullable|string|in:standard,food_delivery,food_takeaway,food_pickup',
             'kitchen_notes' => 'nullable|string|max:500',
+            'allergy_notes' => 'nullable|string|max:500',
+            'is_scheduled' => 'nullable|boolean',
+            'scheduled_for' => 'nullable|date|after:now',
             'idempotency_key' => 'nullable|string|max:80',
         ]);
 
@@ -768,19 +771,33 @@ class CheckoutController extends Controller
 
             // Generate order number
             $orderNumber = 'ORD-' . strtoupper(Str::random(10));
-            $pickupCode = ($isFoodOrder && $orderType === 'food_takeaway')
+            $pickupCode = ($isFoodOrder && in_array($orderType, ['food_takeaway', 'food_pickup'], true))
                 ? str_pad((string) random_int(1000, 9999), 4, '0', STR_PAD_LEFT)
                 : null;
+
+            $isScheduled = $isFoodOrder && $request->boolean('is_scheduled') && !empty($validated['scheduled_for']);
+            $serviceMode = match ($orderType) {
+                'food_takeaway' => 'takeaway',
+                'food_pickup' => 'pickup',
+                'food_delivery' => 'delivery',
+                default => null,
+            };
 
             $order = Order::create([
                 'user_id' => Auth::id(),
                 'vendor_id' => $vendor->id,
                 'order_number' => $orderNumber,
                 'order_type' => $orderType,
+                'service_mode' => $serviceMode,
+                'is_scheduled' => $isScheduled,
+                'scheduled_for' => $isScheduled ? $validated['scheduled_for'] : null,
                 'pickup_code' => $pickupCode,
                 'food_fulfillment_stage' => $isFoodOrder ? 'placed' : null,
                 'kitchen_notes' => $validated['kitchen_notes'] ?? null,
-                'estimated_delivery_time' => $isFoodOrder ? now()->addMinutes(($settings?->avg_prep_time_mins ?? 25) + 15) : null,
+                'allergy_notes' => $validated['allergy_notes'] ?? null,
+                'estimated_delivery_time' => $isFoodOrder
+                    ? ($isScheduled ? \Carbon\Carbon::parse($validated['scheduled_for']) : now()->addMinutes(($settings?->avg_prep_time_mins ?? 25) + 15))
+                    : null,
                 'item_count' => $itemCount,
                 'subtotal' => $subtotal,
                 'shipping_amount' => $shipping,
@@ -802,6 +819,11 @@ class CheckoutController extends Controller
             ]);
 
             $order->items()->createMany($orderItems);
+
+            if ($isFoodOrder) {
+                app(\App\Services\Food\FoodKitchenService::class)->initializeKitchenTicket($order);
+                app(\App\Services\Food\FoodInventoryService::class)->consumeForOrder($order);
+            }
 
             // Optionally persist delivery address to user address book (skip synthetic takeaway fallback)
             if ($request->boolean('save_address') && !$isTakeawaySubmission && Auth::check() && Schema::hasTable('addresses')) {

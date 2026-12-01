@@ -54,6 +54,7 @@ class FoodMenuController extends Controller
 
         $operationalStatus = $foodService->getRestaurantOperationalStatus($vendor);
         $settings = $vendor->settings ?? VendorSetting::firstOrCreate(['vendor_id' => $vendor->id]);
+        $kitchenStations = \App\Models\KitchenStation::where('vendor_id', $vendor->id)->orderBy('sort_order')->get();
 
         return view('vendor.food.menu', compact(
             'vendor',
@@ -62,7 +63,8 @@ class FoodMenuController extends Controller
             'uncategorizedDishes',
             'allDishesCount',
             'availableDishesCount',
-            'operationalStatus'
+            'operationalStatus',
+            'kitchenStations'
         ));
     }
 
@@ -81,7 +83,15 @@ class FoodMenuController extends Controller
             'description' => 'nullable|string|max:255',
             'sort_order' => 'nullable|integer|min:0|max:9999',
             'is_active' => 'nullable|boolean',
+            'default_kitchen_station_id' => 'nullable|integer|exists:kitchen_stations,id',
         ]);
+
+        if (!empty($validated['default_kitchen_station_id'])) {
+            $stationOwned = \App\Models\KitchenStation::where('vendor_id', $vendor->id)->where('id', $validated['default_kitchen_station_id'])->exists();
+            if (!$stationOwned) {
+                return back()->with('error', 'Invalid kitchen station selected.');
+            }
+        }
 
         $baseSlug = Str::slug($validated['name']) ?: 'menu-section';
         $slug = $baseSlug;
@@ -99,6 +109,7 @@ class FoodMenuController extends Controller
             'description' => !empty($validated['description']) ? trim($validated['description']) : null,
             'sort_order' => $validated['sort_order'] ?? ($maxOrder + 1),
             'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
+            'default_kitchen_station_id' => $validated['default_kitchen_station_id'] ?? null,
         ]);
 
         $vendor->bumpWebsiteCache();
@@ -129,13 +140,24 @@ class FoodMenuController extends Controller
             'description' => 'nullable|string|max:255',
             'sort_order' => 'nullable|integer|min:0|max:9999',
             'is_active' => 'nullable|boolean',
+            'default_kitchen_station_id' => 'nullable|integer|exists:kitchen_stations,id',
         ]);
+
+        if (!empty($validated['default_kitchen_station_id'])) {
+            $stationOwned = \App\Models\KitchenStation::where('vendor_id', $vendor->id)->where('id', $validated['default_kitchen_station_id'])->exists();
+            if (!$stationOwned) {
+                return back()->with('error', 'Invalid kitchen station selected.');
+            }
+        }
 
         $category->update([
             'name' => trim($validated['name']),
             'description' => !empty($validated['description']) ? trim($validated['description']) : null,
             'sort_order' => $validated['sort_order'] ?? $category->sort_order,
             'is_active' => $request->has('is_active') ? $request->boolean('is_active') : $category->is_active,
+            'default_kitchen_station_id' => array_key_exists('default_kitchen_station_id', $validated)
+                ? $validated['default_kitchen_station_id']
+                : $category->default_kitchen_station_id,
         ]);
 
         $vendor->bumpWebsiteCache();

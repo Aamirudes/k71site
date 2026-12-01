@@ -18,8 +18,10 @@ class CartItem extends Model
         'booking_date_time',
         'special_instructions',
         'vendor_id',
+        'table_session_id',
         'quantity',
         'price_at_add',
+        'allergy_notes',
     ];
 
     protected $casts = [

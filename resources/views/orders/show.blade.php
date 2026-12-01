@@ -195,6 +195,29 @@
                                 <span><strong>Special Kitchen Request:</strong> {{ $order->kitchen_notes }}</span>
                             </div>
                         @endif
+
+                        @if($order->allergy_notes)
+                            <div class="mt-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 flex items-center gap-2">
+                                <span>⚠️</span>
+                                <span><strong>Allergy Warning:</strong> {{ $order->allergy_notes }} @if($order->allergy_acknowledged_at)<em class="text-emerald-700 font-semibold">(Acknowledged by kitchen)</em>@endif</span>
+                            </div>
+                        @endif
+
+                        @if($order->table)
+                            <div class="mt-2 p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900 flex items-center justify-between gap-2">
+                                <span>🪑 <strong>Dine-In Table:</strong> {{ $order->table->label }}</span>
+                                <a href="{{ route('food.table.scan', $order->table->qr_token) }}" class="font-bold underline">Open Table Hub →</a>
+                            </div>
+                        @endif
+
+                        <div x-data="{ liveStage: @js($order->food_fulfillment_stage ?? $order->status) }"
+                             x-init="setInterval(() => { fetch('{{ route('food.orders.live', $order->id) }}').then(r => r.ok ? r.json() : null).then(d => { if(d && d.success) liveStage = d.food_fulfillment_stage || d.status; }).catch(()=>{}); }, 10000)"
+                             class="mt-3 text-[11px] font-semibold text-stone-500 flex items-center justify-between">
+                            <span>Kitchen Stage: <strong class="uppercase text-stone-800" x-text="String(liveStage).replace('_', ' ')"></strong></span>
+                            @if($order->is_scheduled && $order->scheduled_for)
+                                <span>Scheduled For: <strong class="text-stone-800">{{ $order->scheduled_for->format('d M, h:i A') }}</strong></span>
+                            @endif
+                        </div>
                     </div>
                 @else
                     <div class="px-6 sm:px-8 pt-6 pb-4 border-b border-black/6 bg-white">

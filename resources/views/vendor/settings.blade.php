@@ -191,6 +191,40 @@
                         <p class="text-xs text-gray-500 mt-1">Updating the license number resets verification until re-approved by Master Admin.</p>
                     </div>
                 </div>
+
+                <!-- K71 Food Operating System: Dine-In, QR, KDS, Taxes & Allergen Notices -->
+                <div class="p-4 rounded-xl border border-orange-200 bg-orange-50/40 space-y-4">
+                    <div class="text-xs font-black uppercase tracking-wider text-orange-900">K71 Food OS — Dine-In, QR Ordering &amp; Kitchen Policies</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs font-semibold text-gray-800">
+                        <label class="inline-flex items-center gap-2"><input type="checkbox" name="dine_in_enabled" value="1" {{ old('dine_in_enabled', $settings->dine_in_enabled ?? true) ? 'checked' : '' }}> Enable Dine-In Service</label>
+                        <label class="inline-flex items-center gap-2"><input type="checkbox" name="qr_ordering_enabled" value="1" {{ old('qr_ordering_enabled', $settings->qr_ordering_enabled ?? true) ? 'checked' : '' }}> Enable QR Table Ordering</label>
+                        <label class="inline-flex items-center gap-2"><input type="checkbox" name="pickup_enabled" value="1" {{ old('pickup_enabled', $settings->pickup_enabled ?? true) ? 'checked' : '' }}> Enable Curbside / Pickup</label>
+                        <label class="inline-flex items-center gap-2"><input type="checkbox" name="scheduled_orders_enabled" value="1" {{ old('scheduled_orders_enabled', $settings->scheduled_orders_enabled ?? false) ? 'checked' : '' }}> Allow Scheduled Pre-Orders</label>
+                        <label class="inline-flex items-center gap-2"><input type="checkbox" name="tips_enabled" value="1" {{ old('tips_enabled', $settings->tips_enabled ?? true) ? 'checked' : '' }}> Allow Guest Tips on QR Bill</label>
+                        <label class="inline-flex items-center gap-2"><input type="checkbox" name="kds_coordinated_prep" value="1" {{ old('kds_coordinated_prep', $settings->kds_coordinated_prep ?? true) ? 'checked' : '' }}> Coordinated Multi-Station Prep</label>
+                        <label class="inline-flex items-center gap-2"><input type="checkbox" name="require_table_access_code" value="1" {{ old('require_table_access_code', $settings->require_table_access_code ?? false) ? 'checked' : '' }}> Require Table PIN to Order</label>
+                        <label class="inline-flex items-center gap-2"><input type="checkbox" name="table_games_enabled" value="1" {{ old('table_games_enabled', $settings->table_games_enabled ?? false) ? 'checked' : '' }}> Enable Table Trivia Game</label>
+                        <label class="inline-flex items-center gap-2"><input type="checkbox" name="require_dine_in_email" value="1" {{ old('require_dine_in_email', $settings->require_dine_in_email ?? false) ? 'checked' : '' }}> Require Email for Digital Receipts</label>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Table Service Charge (%)</label>
+                            <input type="number" step="0.1" min="0" max="25" name="table_service_charge_percent" value="{{ old('table_service_charge_percent', $settings->table_service_charge_percent ?? 0) }}" class="w-full rounded-lg border-gray-300 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Dine-In Tax (%)</label>
+                            <input type="number" step="0.1" min="0" max="28" name="dine_in_tax_percent" value="{{ old('dine_in_tax_percent', $settings->dine_in_tax_percent ?? 5) }}" class="w-full rounded-lg border-gray-300 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">KDS Rush Alert (Mins)</label>
+                            <input type="number" min="3" max="120" name="kds_rush_threshold_mins" value="{{ old('kds_rush_threshold_mins', $settings->kds_rush_threshold_mins ?? 18) }}" class="w-full rounded-lg border-gray-300 text-xs">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Allergen &amp; Kitchen Cross-Contact Disclaimer</label>
+                        <textarea name="allergen_cross_contact_disclaimer" rows="2" placeholder="e.g., Our kitchen handles nuts, dairy, and gluten on shared surfaces." class="w-full rounded-lg border-gray-300 text-xs">{{ old('allergen_cross_contact_disclaimer', $settings->allergen_cross_contact_disclaimer) }}</textarea>
+                    </div>
+                </div>
             </div>
             @elseif($vendor->isServices())
             <!-- Services Provider Settings -->

@@ -175,3 +175,77 @@ Route::middleware(['auth', 'vendor.own'])->prefix('vendor')->name('vendor.')->gr
         });
     });
 });
+
+// K71 Food Operating System — Role-Based Operations Portal (Accessible to Restaurant Owners & Permitted Staff)
+Route::middleware(['auth'])->prefix('vendor/food')->name('vendor.food.')->group(function () {
+    // Tables, Floor Plan, QR Ordering & Waiter Calls
+    Route::middleware(['restaurant.access:manage_tables,allow_qr_ordering'])->group(function () {
+        Route::get('/tables', [\App\Http\Controllers\Vendor\FoodTableController::class, 'index'])->name('tables');
+        Route::post('/areas', [\App\Http\Controllers\Vendor\FoodTableController::class, 'storeArea'])->name('areas.store');
+        Route::post('/tables', [\App\Http\Controllers\Vendor\FoodTableController::class, 'storeTable'])->name('tables.store');
+        Route::put('/tables/{table}', [\App\Http\Controllers\Vendor\FoodTableController::class, 'updateTable'])->name('tables.update');
+        Route::post('/tables/{table}/regenerate-qr', [\App\Http\Controllers\Vendor\FoodTableController::class, 'regenerateQr'])->name('tables.regenerate_qr');
+        Route::get('/tables/qr-sheet', [\App\Http\Controllers\Vendor\FoodTableController::class, 'printQrSheet'])->name('tables.qr_sheet');
+        Route::post('/tables/{table}/open-session', [\App\Http\Controllers\Vendor\FoodTableController::class, 'openSession'])->name('tables.open_session');
+        Route::post('/sessions/{session}/close', [\App\Http\Controllers\Vendor\FoodTableController::class, 'closeSession'])->name('sessions.close');
+        Route::post('/sessions/{session}/reassign', [\App\Http\Controllers\Vendor\FoodTableController::class, 'reassignSession'])->name('sessions.reassign');
+        Route::patch('/service-requests/{serviceRequest}', [\App\Http\Controllers\Vendor\FoodTableController::class, 'updateServiceRequest'])->name('service_requests.update');
+    });
+
+    // Multi-Station Kitchen Display System (KDS)
+    Route::middleware(['restaurant.access:manage_kds,allow_kds'])->group(function () {
+        Route::get('/kds', [\App\Http\Controllers\Vendor\FoodKdsController::class, 'index'])->name('kds');
+        Route::get('/kds/feed', [\App\Http\Controllers\Vendor\FoodKdsController::class, 'feed'])->name('kds.feed');
+        Route::post('/kds/stations', [\App\Http\Controllers\Vendor\FoodKdsController::class, 'storeStation'])->name('kds.stations.store');
+        Route::patch('/kds/items/{item}/status', [\App\Http\Controllers\Vendor\FoodKdsController::class, 'updateItemStatus'])->name('kds.items.status');
+        Route::post('/kds/items/{item}/cancel', [\App\Http\Controllers\Vendor\FoodKdsController::class, 'cancelItem'])->name('kds.items.cancel');
+        Route::post('/kds/orders/{order}/priority', [\App\Http\Controllers\Vendor\FoodKdsController::class, 'togglePriority'])->name('kds.orders.priority');
+        Route::post('/kds/orders/{order}/acknowledge-allergy', [\App\Http\Controllers\Vendor\FoodKdsController::class, 'acknowledgeAllergy'])->name('kds.orders.acknowledge_allergy');
+    });
+
+    // Unified Order Queue & POS Quick Order
+    Route::middleware(['restaurant.access:manage_orders'])->group(function () {
+        Route::get('/orders', [\App\Http\Controllers\Vendor\FoodOperationsController::class, 'ordersIndex'])->name('orders');
+        Route::post('/pos/orders', [\App\Http\Controllers\Vendor\FoodOperationsController::class, 'createPosOrder'])->name('pos.orders.store');
+        Route::get('/orders/{order}/kot', [\App\Http\Controllers\Vendor\FoodOperationsController::class, 'printKot'])->name('orders.kot');
+    });
+
+    // Transactional Billing, Split Payments & Digital Receipts
+    Route::middleware(['restaurant.access:manage_billing'])->group(function () {
+        Route::get('/billing', [\App\Http\Controllers\Vendor\FoodOperationsController::class, 'billingIndex'])->name('billing');
+        Route::get('/billing/{bill}', [\App\Http\Controllers\Vendor\FoodOperationsController::class, 'showBill'])->name('billing.show');
+        Route::post('/billing/{bill}/pay', [\App\Http\Controllers\Vendor\FoodOperationsController::class, 'recordBillPayment'])->name('billing.pay');
+        Route::post('/billing/{bill}/receipt', [\App\Http\Controllers\Vendor\FoodOperationsController::class, 'issueReceipt'])->name('billing.receipt');
+    });
+    Route::post('/billing/{bill}/refund', [\App\Http\Controllers\Vendor\FoodOperationsController::class, 'refundBillPayment'])
+        ->middleware(['restaurant.access:refund_payments'])
+        ->name('billing.refund');
+
+    // Restaurant Team & RBAC Management
+    Route::middleware(['restaurant.access:manage_staff'])->group(function () {
+        Route::get('/staff', [\App\Http\Controllers\Vendor\FoodStaffController::class, 'index'])->name('staff');
+        Route::post('/staff', [\App\Http\Controllers\Vendor\FoodStaffController::class, 'store'])->name('staff.store');
+        Route::patch('/staff/{staff}/toggle', [\App\Http\Controllers\Vendor\FoodStaffController::class, 'toggleActive'])->name('staff.toggle');
+    });
+
+    // Ingredient Inventory & Recipe Costing
+    Route::middleware(['restaurant.access:manage_inventory,allow_inventory'])->group(function () {
+        Route::get('/inventory', [\App\Http\Controllers\Vendor\FoodInventoryController::class, 'index'])->name('inventory');
+        Route::post('/inventory/ingredients', [\App\Http\Controllers\Vendor\FoodInventoryController::class, 'storeIngredient'])->name('inventory.ingredients.store');
+        Route::post('/inventory/ingredients/{ingredient}/adjust', [\App\Http\Controllers\Vendor\FoodInventoryController::class, 'adjustStock'])->name('inventory.ingredients.adjust');
+        Route::post('/inventory/products/{product}/recipe', [\App\Http\Controllers\Vendor\FoodInventoryController::class, 'attachRecipe'])->name('inventory.recipe.attach');
+    });
+
+    // Table Reservations
+    Route::middleware(['restaurant.access:manage_reservations,allow_reservations'])->group(function () {
+        Route::get('/reservations', [\App\Http\Controllers\Vendor\FoodReservationController::class, 'index'])->name('reservations');
+        Route::post('/reservations', [\App\Http\Controllers\Vendor\FoodReservationController::class, 'store'])->name('reservations.store');
+        Route::patch('/reservations/{reservation}/status', [\App\Http\Controllers\Vendor\FoodReservationController::class, 'updateStatus'])->name('reservations.status');
+    });
+
+    // Restaurant Analytics & CSV Exports
+    Route::middleware(['restaurant.access:view_analytics'])->group(function () {
+        Route::get('/analytics', [\App\Http\Controllers\Vendor\FoodAnalyticsController::class, 'index'])->name('analytics');
+        Route::get('/analytics/export', [\App\Http\Controllers\Vendor\FoodAnalyticsController::class, 'exportCsv'])->name('analytics.export');
+    });
+});

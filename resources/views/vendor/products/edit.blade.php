@@ -412,6 +412,31 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">Available Until (Optional)</label>
                             <input type="time" name="available_until" value="{{ old('available_until', $product->available_until) }}" class="block w-full rounded-xl border-gray-200 shadow-sm focus:border-orange-500 focus:ring-orange-500 text-sm font-mono py-2.5 px-3">
                         </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">KDS Kitchen Station</label>
+                            @php $curStationId = old('kitchen_station_id', $product->kitchen_station_id); @endphp
+                            <select name="kitchen_station_id" class="block w-full rounded-xl border-gray-200 shadow-sm focus:border-orange-500 focus:ring-orange-500 text-sm py-2.5 px-3">
+                                <option value="">Use Category / Default Station</option>
+                                @foreach($vendor->kitchenStations()->orderBy('sort_order')->get() as $st)
+                                    <option value="{{ $st->id }}" {{ (string)$curStationId === (string)$st->id ? 'selected' : '' }}>{{ $st->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-gray-100 space-y-2.5">
+                        @php $curAllergens = old('_token') ? (array) old('allergens', []) : ($product->allergens_list ?? []); @endphp
+                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700">Allergens Disclosure</label>
+                        <div class="flex flex-wrap gap-3 text-xs text-gray-800">
+                            @foreach(['milk' => 'Milk/Dairy', 'peanuts' => 'Peanuts', 'tree_nuts' => 'Tree Nuts', 'gluten' => 'Gluten', 'soy' => 'Soy', 'eggs' => 'Eggs', 'fish' => 'Fish', 'shellfish' => 'Shellfish', 'sesame' => 'Sesame'] as $aKey => $aLabel)
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                    <input type="checkbox" name="allergens[]" value="{{ $aKey }}" {{ in_array($aKey, $curAllergens) ? 'checked' : '' }} class="rounded text-orange-600">
+                                    <span>{{ $aLabel }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        <input type="text" name="cross_contact_warning" value="{{ old('cross_contact_warning', $product->cross_contact_warning) }}" placeholder="Optional cross-contact warning" class="block w-full rounded-xl border-gray-200 shadow-sm text-xs py-2 px-3">
                     </div>
 
                     <div class="pt-3 border-t border-gray-100">

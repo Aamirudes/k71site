@@ -1,0 +1,579 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\CommissionRule;
+use App\Models\FoodMenuCategory;
+use App\Models\Ingredient;
+use App\Models\KitchenStation;
+use App\Models\Order;
+use App\Models\OrderCommission;
+use App\Models\Product;
+use App\Models\ProductModifier;
+use App\Models\ProductOptionGroup;
+use App\Models\ProductVariant;
+use App\Models\RestaurantArea;
+use App\Models\RestaurantBill;
+use App\Models\RestaurantReservation;
+use App\Models\RestaurantStaff;
+use App\Models\RestaurantTable;
+use App\Models\Role;
+use App\Models\Setting;
+use App\Models\SubscriptionPlan;
+use App\Models\User;
+use App\Models\Vendor;
+use App\Models\VendorSetting;
+use App\Models\VendorSubscription;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Tests\TestCase;
+
+class K71FoodOperatingSystemTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function createFoodRestaurant(string $name = 'Spice Atelier', bool $withActivePlan = true): array
+    {
+        $owner = User::factory()->create([
+            'email' => strtolower(str_replace(' ', '', $name)) . uniqid() . '@k71.in',
+        ]);
+        $vendorRole = Role::firstOrCreate(['name' => 'vendor'], ['guard_name' => 'web']);
+        $owner->roles()->syncWithoutDetaching([$vendorRole->id]);
+
+        $vendor = Vendor::create([
+            'user_id' => $owner->id,
+            'shop_name' => $name,
+            'slug' => strtolower(str_replace(' ', '-', $name)) . '-' . uniqid(),
+            'vendor_type' => 'food',
+            'status' => 'approved',
+            'city' => 'Kishangarh',
+            'state' => 'Rajasthan',
+            'pincode' => '305801',
+            'verification_status' => 'verified',
+            'operating_sectors' => ['food'],
+        ]);
+
+        $settings = VendorSetting::create([
+            'vendor_id' => $vendor->id,
+            'is_restaurant' => true,
+            'is_accepting_food_orders' => true,
+            'dine_in_enabled' => true,
+            'qr_ordering_enabled' => true,
+            'pickup_enabled' => true,
+            'scheduled_orders_enabled' => true,
+            'table_service_charge_percent' => 10.0,
+            'dine_in_tax_percent' => 5.0,
+            'tips_enabled' => true,
+            'kds_coordinated_prep' => true,
+            'table_games_enabled' => true,
+            'allergen_cross_contact_disclaimer' => 'Kitchen handles milk, tree nuts, and gluten.',
+            'upi_enabled' => true,
+            'cod_enabled' => true,
+            'food_delivery_mode' => 'both',
+            'avg_prep_time_mins' => 20,
+            'fssai_license_number' => '12345678901234',
+            'fssai_verified' => true,
+            'fssai_verified_at' => now(),
+        ]);
+
+        if ($withActivePlan) {
+            $this->grantVendorTestSubscription($vendor, 'food');
+        }
+
+        return [$owner, $vendor, $settings];
+    }
+
+    private function createDish(Vendor $vendor, string $title = 'Royal Paneer Tikka', int $pricePaise = 30000, array $extra = []): Product
+    {
+        $category = Category::firstOrCreate(
+            ['slug' => 'food-dishes'],
+            ['name' => 'Food Dishes', 'vertical' => 'food', 'is_active' => true]
+        );
+
+        return Product::create(array_merge([
+            'vendor_id' => $vendor->id,
+            'category_id' => $category->id,
+            'vertical' => 'food',
+            'vertical_type' => 'food',
+            'listing_type' => 'purchase',
+            'title' => $title,
+            'slug' => strtolower(str_replace(' ', '-', $title)) . '-' . uniqid(),
+            'description' => 'Freshly grilled cottage cheese delicacy.',
+            'base_price' => $pricePaise,
+            'gst_rate' => 5,
+            'total_stock' => 100,
+            'status' => 'active',
+            'is_dish_available' => true,
+            'dietary_label' => 'veg',
+            'prep_time_mins' => 18,
+            'published_at' => now(),
+        ], $extra));
+    }
+
+    public function test_full_qr_dine_in_to_multi_station_kds_waiter_call_split_bill_and_receipt_flow(): void
+    {
+        [$owner, $vendor] = $this->createFoodRestaurant('Bistro Royal');
+
+        $grill = KitchenStation::create(['vendor_id' => $vendor->id, 'name' => 'Grill Station', 'code' => 'GRILL']);
+        $bar = KitchenStation::create(['vendor_id' => $vendor->id, 'name' => 'Beverage Bar', 'code' => 'BAR']);
+
+        $dish = $this->createDish($vendor, 'Smoked Paneer', 40000, ['kitchen_station_id' => $grill->id, 'allergens_json' => ['milk']]);
+        $drink = $this->createDish($vendor, 'Mint Cooler', 10000, ['kitchen_station_id' => $bar->id, 'dietary_label' => 'vegan']);
+
+        $area = RestaurantArea::create(['vendor_id' => $vendor->id, 'name' => 'Patio']);
+        $table = RestaurantTable::create([
+            'vendor_id' => $vendor->id,
+            'area_id' => $area->id,
+            'label' => 'Table P1',
+            'table_code' => 'TP1',
+            'capacity' => 4,
+            'status' => 'available',
+            'qr_token' => RestaurantTable::generateUniqueToken(),
+        ]);
+
+        // 1. Scan QR Code opens active session & renders menu with allergen disclosure
+        $scanRes = $this->get(route('food.table.scan', $table->qr_token));
+        $scanRes->assertStatus(200);
+        $scanRes->assertSee('Table P1');
+        $scanRes->assertSee('Smoked Paneer');
+        $scanRes->assertSee('Kitchen handles milk, tree nuts, and gluten.');
+
+        $table->refresh();
+        $this->assertEquals('occupied', $table->status);
+        $this->assertNotNull($table->activeSession);
+
+        // 2. Customer submits dine-in order with allergy note and idempotency key
+        $orderPayload = [
+            'idempotency_key' => 'qr-ord-unique-1',
+            'guest_name' => 'Rohan',
+            'guest_count' => 2,
+            'allergy_notes' => 'Severe peanut allergy',
+            'items' => [
+                ['product_id' => $dish->id, 'quantity' => 1],
+                ['product_id' => $drink->id, 'quantity' => 2],
+            ],
+        ];
+        $ordRes = $this->postJson(route('food.table.order', $table->qr_token), $orderPayload)
+            ->assertStatus(201)
+            ->assertJson(['success' => true]);
+        $orderId = $ordRes->json('order.id');
+
+        // Idempotent retry returns same order without duplicating
+        $dupRes = $this->postJson(route('food.table.order', $table->qr_token), $orderPayload);
+        $dupRes->assertStatus(200);
+        $this->assertEquals($orderId, $dupRes->json('order.id'));
+        $this->assertEquals(1, Order::where('table_session_id', $table->activeSession->id)->count());
+
+        // 3. Kitchen KDS acknowledges allergy and bumps multi-station items
+        $order = Order::with('items')->findOrFail($orderId);
+        $this->actingAs($owner)
+            ->postJson(route('vendor.food.kds.orders.acknowledge_allergy', $order->id))
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        foreach ($order->items as $it) {
+            $this->actingAs($owner)
+                ->patchJson(route('vendor.food.kds.items.status', $it->id), ['kds_status' => 'preparing'])
+                ->assertOk();
+            $this->actingAs($owner)
+                ->patchJson(route('vendor.food.kds.items.status', $it->id), ['kds_status' => 'ready'])
+                ->assertOk();
+        }
+        $order->refresh();
+        $this->assertEquals('ready_for_pickup', $order->status);
+
+        // 4. Customer triggers Waiter Call, then hits anti-spam cooldown if spammed immediately
+        $srRes = $this->postJson(route('food.table.service_request', $table->qr_token), [
+            'request_type' => 'waiter',
+            'custom_message' => 'Extra napkins please',
+        ]);
+        $srRes->assertStatus(201)->assertJson(['success' => true]);
+
+        $spamRes = $this->postJson(route('food.table.service_request', $table->qr_token), [
+            'request_type' => 'waiter',
+        ]);
+        $spamRes->assertStatus(200)->assertJson(['cooldown_active' => true]);
+
+        // 5. Split Bill + Tip + Verified Partial Cash & UPI Settlement + Commission + Close Session
+        $bill = RestaurantBill::where('table_session_id', $table->activeSession->id)->firstOrFail();
+        // Subtotal: 40000 + 20000 = 60000 paise; 10% service charge = 6000; tax = 5% inclusive already embedded or added? Let's verify server math > 60000
+        $this->assertGreaterThan(60000, $bill->total_paise);
+
+        // Customer adds ₹50 tip
+        $this->postJson(route('food.table.settle', $table->qr_token), [
+            'tip_paise' => 5000,
+            'split_mode' => 'equal',
+            'split_ways' => 2,
+        ])->assertOk();
+
+        $bill->refresh();
+        $half = intdiv($bill->total_paise, 2);
+        $remainder = $bill->total_paise - $half;
+
+        // Staff records Split 1 (Cash) & Split 2 (UPI)
+        $this->actingAs($owner)->postJson(route('vendor.food.billing.pay', $bill->id), [
+            'amount_paise' => $half,
+            'payment_method' => 'cash',
+            'guest_name' => 'Rohan',
+            'close_session_on_settle' => false,
+        ])->assertOk();
+
+        $bill->refresh();
+        $this->assertEquals('partially_paid', $bill->status);
+
+        $this->actingAs($owner)->postJson(route('vendor.food.billing.pay', $bill->id), [
+            'amount_paise' => $remainder,
+            'payment_method' => 'upi',
+            'guest_name' => 'Friend',
+            'close_session_on_settle' => true,
+        ])->assertOk();
+
+        $bill->refresh();
+        $table->refresh();
+        $this->assertEquals('paid', $bill->status);
+        $this->assertEquals('cleaning', $table->status);
+        $this->assertEquals(
+            1,
+            OrderCommission::where('transaction_type', 'order')->where('transaction_id', $order->id)->count()
+        );
+
+        // Staff marks table cleaned -> available
+        $this->actingAs($owner)->put(route('vendor.food.tables.update', $table->id), [
+            'status' => 'available',
+        ])->assertRedirect();
+        $this->assertEquals('available', $table->fresh()->status);
+
+        // Digital receipt download copy works reliably even if SMTP isn't used
+        $recRes = $this->actingAs($owner)->postJson(route('vendor.food.billing.receipt', $bill->id), [
+            'channel' => 'download',
+        ]);
+        $recRes->assertOk()->assertJson(['success' => true]);
+    }
+
+    public function test_qr_token_rotation_revokes_old_token_and_pin_protects_table(): void
+    {
+        [$owner, $vendor] = $this->createFoodRestaurant('Vault Kitchen');
+        $table = RestaurantTable::create([
+            'vendor_id' => $vendor->id,
+            'label' => 'VIP 1',
+            'table_code' => 'VIP1',
+            'capacity' => 6,
+            'status' => 'available',
+            'access_code_hash' => bcrypt('4829'),
+            'qr_token' => RestaurantTable::generateUniqueToken(),
+        ]);
+
+        // Scanning requires PIN screen before exposing ordering menu
+        $this->get(route('food.table.scan', $table->qr_token))
+            ->assertOk()
+            ->assertSee('Table Access Code');
+
+        // Wrong PIN rejected
+        $this->post(route('food.table.pin', $table->qr_token), ['access_code' => '0000'])
+            ->assertSessionHasErrors('access_code');
+
+        // Correct PIN unlocks menu
+        $this->post(route('food.table.pin', $table->qr_token), ['access_code' => '4829'])
+            ->assertRedirect(route('food.table.scan', $table->qr_token));
+
+        $oldToken = $table->qr_token;
+
+        // Rotating QR immediately revokes old token
+        $this->actingAs($owner)->post(route('vendor.food.tables.regenerate_qr', $table->id))->assertRedirect();
+        $table->refresh();
+        $this->assertNotEquals($oldToken, $table->qr_token);
+        $this->get(route('food.table.scan', $oldToken))->assertStatus(404);
+    }
+
+    public function test_kitchen_item_cancellation_and_split_overpayment_guard(): void
+    {
+        [$owner, $vendor] = $this->createFoodRestaurant('Tandoor Guild');
+        $dishA = $this->createDish($vendor, 'Naan', 5000);
+        $dishB = $this->createDish($vendor, 'Dal Makhani', 25000);
+        $table = RestaurantTable::create([
+            'vendor_id' => $vendor->id,
+            'label' => 'T2',
+            'table_code' => 'T2',
+            'capacity' => 4,
+            'status' => 'available',
+            'qr_token' => RestaurantTable::generateUniqueToken(),
+        ]);
+
+        $ordRes = $this->postJson(route('food.table.order', $table->qr_token), [
+            'items' => [
+                ['product_id' => $dishA->id, 'quantity' => 1],
+                ['product_id' => $dishB->id, 'quantity' => 1],
+            ],
+        ])->assertStatus(201);
+
+        $order = Order::with('items')->findOrFail($ordRes->json('order.id'));
+        $naanItem = $order->items->firstWhere('product_id', $dishA->id);
+
+        // Cancel one item in KDS -> total recalculates & KitchenTicketEvent recorded
+        $this->actingAs($owner)
+            ->postJson(route('vendor.food.kds.items.cancel', $naanItem->id), ['reason' => 'Guest cancelled naan'])
+            ->assertOk();
+
+        $order->refresh();
+        $this->assertEquals(25000, $order->subtotal);
+
+        $bill = RestaurantBill::where('table_session_id', $order->table_session_id)->firstOrFail();
+
+        // Attempting to overpay remaining_paise is rejected cleanly
+        $this->actingAs($owner)->postJson(route('vendor.food.billing.pay', $bill->id), [
+            'amount_paise' => $bill->remaining_paise + 1000,
+            'payment_method' => 'cash',
+        ])->assertStatus(422);
+
+        // Settle exact amount then test partial refund
+        $totalBeforePay = $bill->total_paise;
+        $this->actingAs($owner)->postJson(route('vendor.food.billing.pay', $bill->id), [
+            'amount_paise' => $totalBeforePay,
+            'payment_method' => 'card',
+        ])->assertOk();
+
+        $this->actingAs($owner)->postJson(route('vendor.food.billing.refund', $bill->id), [
+            'amount_paise' => 5000,
+            'reason' => 'Spill goodwill refund',
+        ])->assertOk();
+
+        $bill->refresh();
+        $this->assertEquals(5000, $bill->refunded_paise);
+        $this->assertEquals($totalBeforePay - 5000, $bill->paid_paise - $bill->refunded_paise);
+    }
+
+    public function test_staff_rbac_and_tenant_idor_isolation(): void
+    {
+        [$ownerA, $vendorA] = $this->createFoodRestaurant('Kitchen Alpha');
+        [$ownerB, $vendorB] = $this->createFoodRestaurant('Kitchen Beta');
+
+        $waiterRes = $this->actingAs($ownerA)->post(route('vendor.food.staff.store'), [
+            'name' => 'Waiter Sam',
+            'email' => 'waiter.sam@k71.in',
+            'role' => 'waiter',
+            'password' => 'secret123',
+        ]);
+        $waiterRes->assertRedirect();
+
+        $waiter = User::where('email', 'waiter.sam@k71.in')->firstOrFail();
+
+        $tableA = RestaurantTable::create([
+            'vendor_id' => $vendorA->id,
+            'label' => 'A1',
+            'table_code' => 'A1',
+            'capacity' => 2,
+            'qr_token' => RestaurantTable::generateUniqueToken(),
+        ]);
+        $billB = RestaurantBill::create([
+            'vendor_id' => $vendorB->id,
+            'bill_number' => 'BILL-BETA-1',
+            'subtotal_paise' => 10000,
+            'total_paise' => 10000,
+            'status' => 'open',
+        ]);
+
+        // Waiter can access tables & print QR sheet for Kitchen Alpha
+        $this->actingAs($waiter)->get(route('vendor.food.tables'))->assertOk();
+        $this->actingAs($waiter)->get(route('vendor.food.tables.qr_sheet'))->assertOk();
+
+        // Waiter CANNOT manage staff, access inventory, or issue refunds
+        $this->actingAs($waiter)->get(route('vendor.food.staff'))->assertStatus(403);
+        $this->actingAs($waiter)->get(route('vendor.food.inventory'))->assertStatus(403);
+        $this->actingAs($waiter)->post(route('vendor.food.billing.refund', $billB->id), [
+            'amount_paise' => 100,
+            'reason' => 'Unauthorized',
+        ])->assertStatus(403);
+
+        // Tenant IDOR: Owner A cannot open/show/pay Restaurant B's bill
+        $this->actingAs($ownerA)->get(route('vendor.food.billing.show', $billB->id))->assertStatus(403);
+        $this->actingAs($ownerA)->post(route('vendor.food.tables.regenerate_qr', $tableA->id))->assertRedirect();
+        $this->actingAs($ownerB)->post(route('vendor.food.tables.regenerate_qr', $tableA->id))->assertStatus(403);
+    }
+
+    public function test_subscription_quota_blocks_exceeding_max_qr_tables_and_expired_plan(): void
+    {
+        config()->set('k71.enforce_monetization', true);
+
+        [$owner, $vendor] = $this->createFoodRestaurant('Limited Bistro', false);
+
+        $sub = $this->grantVendorTestSubscription($vendor, 'food', [
+            'max_qr_tables' => 1,
+            'allow_qr_ordering' => true,
+            'allow_kds' => true,
+        ]);
+
+        // Table 1 succeeds
+        $this->actingAs($owner)->post(route('vendor.food.tables.store'), [
+            'label' => 'T1',
+            'seating_capacity' => 4,
+        ])->assertRedirect()->assertSessionHas('success');
+
+        // Table 2 blocked by max_qr_tables = 1
+        $this->actingAs($owner)->post(route('vendor.food.tables.store'), [
+            'label' => 'T2',
+            'seating_capacity' => 4,
+        ])->assertRedirect()->assertSessionHas('error');
+
+        $this->assertEquals(1, RestaurantTable::where('vendor_id', $vendor->id)->count());
+
+        // Expired subscription locks operations routes cleanly
+        $sub->update(['status' => 'expired', 'ends_at' => now()->subMinute()]);
+        $this->actingAs($owner)->get(route('vendor.food.kds'))->assertStatus(403);
+    }
+
+    public function test_inventory_recipe_deduction_and_reservation_double_booking_guard(): void
+    {
+        [$owner, $vendor] = $this->createFoodRestaurant('Inventory Grill');
+
+        $dish = $this->createDish($vendor, 'Paneer Bowl', 25000);
+        $paneer = Ingredient::create([
+            'vendor_id' => $vendor->id,
+            'name' => 'Paneer',
+            'unit' => 'g',
+            'current_stock' => 1000,
+            'low_stock_threshold' => 250,
+            'cost_per_unit_paise' => 50,
+        ]);
+
+        $this->actingAs($owner)->post(route('vendor.food.inventory.recipe.attach', $dish->id), [
+            'ingredient_id' => $paneer->id,
+            'quantity_required' => 200,
+        ])->assertRedirect();
+
+        $table = RestaurantTable::create([
+            'vendor_id' => $vendor->id,
+            'label' => 'R1',
+            'table_code' => 'R1',
+            'capacity' => 4,
+            'qr_token' => RestaurantTable::generateUniqueToken(),
+        ]);
+
+        // Ordering 2 Paneer Bowls deducts 400g -> 600g remaining
+        $this->postJson(route('food.table.order', $table->qr_token), [
+            'items' => [['product_id' => $dish->id, 'quantity' => 2]],
+        ])->assertStatus(201);
+
+        $paneer->refresh();
+        $this->assertEquals(600.0, (float) $paneer->current_stock);
+
+        // Reservation conflict guard
+        $slot = now()->addDay()->setTime(19, 0)->format('Y-m-d\TH:i');
+        $this->actingAs($owner)->post(route('vendor.food.reservations.store'), [
+            'table_id' => $table->id,
+            'customer_name' => 'Ananya',
+            'customer_phone' => '9876543210',
+            'party_size' => 4,
+            'reserved_for' => $slot,
+            'duration_minutes' => 90,
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $overlapSlot = now()->addDay()->setTime(19, 45)->format('Y-m-d\TH:i');
+        $this->actingAs($owner)->post(route('vendor.food.reservations.store'), [
+            'table_id' => $table->id,
+            'customer_name' => 'Vikram',
+            'customer_phone' => '9876543211',
+            'party_size' => 2,
+            'reserved_for' => $overlapSlot,
+            'duration_minutes' => 60,
+        ])->assertSessionHasErrors('reserved_for');
+    }
+
+    public function test_marketplace_filters_analytics_empty_vs_real_and_admin_control_center(): void
+    {
+        [$owner, $vendor] = $this->createFoodRestaurant('Filter Garden');
+        $admin = User::factory()->create();
+        $adminRole = Role::firstOrCreate(['name' => 'admin'], ['guard_name' => 'web']);
+        $admin->roles()->syncWithoutDetaching([$adminRole->id]);
+
+        $nutDish = $this->createDish($vendor, 'Peanut Curry', 20000, ['allergens_json' => ['peanuts']]);
+        $safeDish = $this->createDish($vendor, 'Vegan Buddha Bowl', 22000, ['dietary_label' => 'vegan', 'allergens_json' => []]);
+
+        // Public allergen exclusion filter hides Peanut Curry and keeps Vegan Buddha Bowl
+        $pubRes = $this->get(route('food.index', ['allergen_exclude' => ['peanuts'], 'dietary' => 'vegan']));
+        $pubRes->assertOk();
+        $pubRes->assertSee('Vegan Buddha Bowl');
+        $pubRes->assertDontSee('Peanut Curry');
+
+        // Empty analytics renders honest zero state (no dummy data)
+        $emptyAnalytics = $this->actingAs($owner)->get(route('vendor.food.analytics'));
+        $emptyAnalytics->assertOk()->assertSee('No Food Orders Recorded in This Period');
+
+        // CSV export responds with text/csv download
+        $csvRes = $this->actingAs($owner)->get(route('vendor.food.analytics.export'));
+        $csvRes->assertOk();
+        $this->assertStringContainsString('text/csv', (string) $csvRes->headers->get('content-type'));
+
+        // Admin Control Center renders & updates Food OS settings
+        $this->actingAs($admin)->get(route('admin.food.index'))
+            ->assertOk()
+            ->assertSee('K71 Food Operating System Control Center')
+            ->assertSee('Filter Garden');
+
+        $this->actingAs($admin)->post(route('admin.food.settings'), [
+            'enable_qr_dine_in' => 1,
+            'enable_table_games' => 0,
+            'max_service_charge_percent' => 12,
+            'default_food_tax_percent' => 5,
+            'default_commission_percent' => 8,
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $this->assertEquals('12', Setting::get('max_service_charge_percent'));
+    }
+
+    public function test_pos_order_kds_kot_all_dashboards_live_status_and_table_game_render_cleanly(): void
+    {
+        [$owner, $vendor, $settings] = $this->createFoodRestaurant('Full Render Cafe');
+        $dish = $this->createDish($vendor, 'Truffle Pasta', 38000);
+        Ingredient::create([
+            'vendor_id' => $vendor->id,
+            'name' => 'Pasta',
+            'unit' => 'g',
+            'current_stock' => 500,
+            'low_stock_threshold' => 100,
+        ]);
+
+        $table = RestaurantTable::create([
+            'vendor_id' => $vendor->id,
+            'label' => 'Lounge 1',
+            'table_code' => 'L1',
+            'capacity' => 4,
+            'qr_token' => RestaurantTable::generateUniqueToken(),
+        ]);
+
+        // Create POS Dine-In Order
+        $this->actingAs($owner)->post(route('vendor.food.pos.orders.store'), [
+            'service_mode' => 'dine_in',
+            'table_id' => $table->id,
+            'customer_name' => 'Meera',
+            'items' => [['product_id' => $dish->id, 'quantity' => 1]],
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $order = Order::where('vendor_id', $vendor->id)->latest('id')->firstOrFail();
+        $bill = RestaurantBill::where('vendor_id', $vendor->id)->latest('id')->firstOrFail();
+
+        // Render all Restaurant Operations Views & Live Feeds
+        $this->actingAs($owner)->get(route('vendor.food.orders'))->assertOk()->assertSee($order->order_number);
+        $this->actingAs($owner)->get(route('vendor.food.orders.kot', $order->id))->assertOk()->assertSee('Truffle Pasta');
+        $this->actingAs($owner)->get(route('vendor.food.kds'))->assertOk()->assertSee($vendor->shop_name);
+        $this->actingAs($owner)->getJson(route('vendor.food.kds.feed'))->assertOk()->assertJson(['success' => true]);
+        $this->actingAs($owner)->get(route('vendor.food.billing'))->assertOk()->assertSee($bill->bill_number);
+        $this->actingAs($owner)->get(route('vendor.food.billing.show', $bill->id))->assertOk()->assertSee($bill->bill_number);
+        $this->actingAs($owner)->get(route('vendor.food.staff'))->assertOk()->assertSee('Team Roster');
+        $this->actingAs($owner)->get(route('vendor.food.inventory'))->assertOk()->assertSee('Pasta');
+        $this->actingAs($owner)->get(route('vendor.food.reservations'))->assertOk()->assertSee('Create Reservation');
+
+        // Guest Live Table Polling, Trivia Game & Order Live Status
+        $this->getJson(route('food.table.live', $table->qr_token))->assertOk()->assertJson(['success' => true]);
+        $this->postJson(route('food.table.game', $table->qr_token), [
+            'guest_name' => 'Meera',
+            'points_earned' => 20,
+        ])->assertOk()->assertJson(['success' => true]);
+
+        $this->actingAs($owner)->getJson(route('food.orders.live', $order->id))->assertOk()->assertJson(['success' => true]);
+
+        // Disabled table renders Table Unavailable state cleanly
+        $table->update(['is_active' => false]);
+        $this->get(route('food.table.scan', $table->qr_token))->assertOk()->assertSee('QR ordering is currently unavailable');
+    }
+}

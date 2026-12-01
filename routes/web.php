@@ -12,6 +12,7 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\FoodController;
+use App\Http\Controllers\FoodDineInController;
 use App\Http\Controllers\ProductViewController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\ShortsController;
@@ -95,6 +96,17 @@ Route::get('/food/restaurant/{slug}', [FoodController::class, 'restaurant'])->na
 Route::get('/food/{slug}/live-status', [FoodController::class, 'liveStatus'])->name('food.live_status');
 Route::post('/food/reorder/{order}', [FoodController::class, 'reorder'])->middleware('auth')->name('food.reorder');
 Route::post('/food/orders/{order}/review', [\App\Http\Controllers\ReviewController::class, 'storeFoodReview'])->middleware('auth')->name('food.orders.review');
+Route::get('/food/orders/{order}/live', [FoodController::class, 'orderLiveStatus'])->middleware('auth')->name('food.orders.live');
+
+// K71 Food QR Dine-In Table Ordering & Session Experience
+Route::get('/food/table/{token}', [FoodDineInController::class, 'scan'])->name('food.table.scan');
+Route::post('/food/table/{token}/pin', [FoodDineInController::class, 'verifyPin'])->middleware('throttle:20,1')->name('food.table.pin');
+Route::post('/food/table/{token}/order', [FoodDineInController::class, 'submitOrder'])->middleware('throttle:30,1')->name('food.table.order');
+Route::post('/food/table/{token}/service-request', [FoodDineInController::class, 'submitServiceRequest'])->middleware('throttle:20,1')->name('food.table.service_request');
+Route::get('/food/table/{token}/live', [FoodDineInController::class, 'liveStatus'])->middleware('throttle:60,1')->name('food.table.live');
+Route::post('/food/table/{token}/settle', [FoodDineInController::class, 'settleOrSplit'])->middleware('throttle:30,1')->name('food.table.settle');
+Route::post('/food/table/{token}/receipt', [FoodDineInController::class, 'requestReceipt'])->middleware('throttle:20,1')->name('food.table.receipt');
+Route::post('/food/table/{token}/game', [FoodDineInController::class, 'submitGameAnswer'])->middleware('throttle:60,1')->name('food.table.game');
 
 // Used Items Marketplace & Offers Routes
 Route::get('/used', [\App\Http\Controllers\UsedController::class, 'index'])->name('used.index');
@@ -321,6 +333,7 @@ Route::get('/products', function() { return redirect()->route('catalog.index'); 
 // Vertical Storefront Proxies (handles subdomains routed via Cloudflare/Hostinger proxying as /s/{vertical})
 Route::get('/s/food', [FoodController::class, 'index'])->name('storefront.food');
 Route::get('/s/food/restaurant/{slug}', [FoodController::class, 'restaurant'])->name('storefront.food.restaurant');
+Route::get('/s/food/table/{token}', [FoodDineInController::class, 'scan'])->name('storefront.food.table.scan');
 
 Route::get('/s/services', [\App\Http\Controllers\ServicesController::class, 'index'])->name('storefront.services');
 Route::get('/s/services/provider/{slug}', [\App\Http\Controllers\ServicesController::class, 'provider'])->name('storefront.services.provider');
@@ -413,6 +426,10 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     Route::post('/vendors/{vendor}/verify-fssai', [\App\Http\Controllers\AdminController::class, 'verifyFssai'])->name('vendors.verify_fssai');
     Route::post('/vendors/{vendor}/toggle-kinetic-scroll', [\App\Http\Controllers\AdminController::class, 'toggleKineticScroll'])->name('vendors.toggle_kinetic_scroll');
     Route::delete('/vendors/{vendor}', [\App\Http\Controllers\AdminController::class, 'deleteVendor'])->name('vendors.destroy');
+
+    // K71 Food Operating System Control Center
+    Route::get('/food', [\App\Http\Controllers\Admin\FoodAdminController::class, 'index'])->name('food.index');
+    Route::post('/food/settings', [\App\Http\Controllers\Admin\FoodAdminController::class, 'updateSettings'])->name('food.settings');
 
     // Products Control
     Route::get('/products', [\App\Http\Controllers\AdminController::class, 'products'])->name('products');

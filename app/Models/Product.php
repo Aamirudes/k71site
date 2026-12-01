@@ -26,7 +26,12 @@ class Product extends Model
         'user_id',
         'category_id',
         'food_menu_category_id',
+        'kitchen_station_id',
         'dietary_label',
+        'allergens_json',
+        'allergen_notes',
+        'cross_contact_warning',
+        'is_allergen_free_verified',
         'prep_time_mins',
         'menu_sort_order',
         'is_dish_available',
@@ -152,6 +157,10 @@ class Product extends Model
         'is_website_featured' => 'boolean',
         'show_on_website' => 'boolean',
         'food_menu_category_id' => 'integer',
+        'kitchen_station_id' => 'integer',
+        'allergens_json' => 'array',
+        'cross_contact_warning' => 'boolean',
+        'is_allergen_free_verified' => 'boolean',
         'prep_time_mins' => 'integer',
         'menu_sort_order' => 'integer',
         'is_dish_available' => 'boolean',
@@ -1112,5 +1121,32 @@ class Product extends Model
     public function getServingSizeAttribute(): ?string
     {
         return $this->custom_fields['serving_size'] ?? null;
+    }
+
+    public function kitchenStation(): BelongsTo
+    {
+        return $this->belongsTo(KitchenStation::class, 'kitchen_station_id');
+    }
+
+    public function recipeIngredients(): HasMany
+    {
+        return $this->hasMany(MenuItemIngredient::class, 'product_id');
+    }
+
+    public function getAllergensListAttribute(): array
+    {
+        $raw = $this->allergens_json;
+        if (is_array($raw)) {
+            return array_values(array_filter(array_map('strval', $raw)));
+        }
+        return [];
+    }
+
+    public function resolvedKitchenStationId(): ?int
+    {
+        if (!empty($this->kitchen_station_id)) {
+            return (int) $this->kitchen_station_id;
+        }
+        return $this->foodMenuCategory?->default_kitchen_station_id ? (int) $this->foodMenuCategory->default_kitchen_station_id : null;
     }
 }

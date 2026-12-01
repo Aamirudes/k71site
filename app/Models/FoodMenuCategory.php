@@ -17,13 +17,20 @@ class FoodMenuCategory extends Model
         'slug',
         'description',
         'sort_order',
+        'default_kitchen_station_id',
         'is_active',
     ];
 
     protected $casts = [
         'sort_order' => 'integer',
+        'default_kitchen_station_id' => 'integer',
         'is_active' => 'boolean',
     ];
+
+    public function defaultStation(): BelongsTo
+    {
+        return $this->belongsTo(KitchenStation::class, 'default_kitchen_station_id');
+    }
 
     public function vendor(): BelongsTo
     {

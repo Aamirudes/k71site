@@ -70,6 +70,20 @@ class SettingsController extends Controller
             'fssai_license_number' => ['nullable', 'string', 'max:30'],
             'food_tax_percent' => ['nullable', 'numeric', 'min:0', 'max:28'],
             'food_settings_submitted' => ['nullable', 'boolean'],
+            'dine_in_enabled' => ['nullable', 'boolean'],
+            'qr_ordering_enabled' => ['nullable', 'boolean'],
+            'pickup_enabled' => ['nullable', 'boolean'],
+            'scheduled_orders_enabled' => ['nullable', 'boolean'],
+            'table_service_charge_percent' => ['nullable', 'numeric', 'min:0', 'max:25'],
+            'dine_in_tax_percent' => ['nullable', 'numeric', 'min:0', 'max:28'],
+            'tips_enabled' => ['nullable', 'boolean'],
+            'kds_coordinated_prep' => ['nullable', 'boolean'],
+            'kds_rush_threshold_mins' => ['nullable', 'integer', 'min:3', 'max:120'],
+            'require_table_access_code' => ['nullable', 'boolean'],
+            'require_dine_in_email' => ['nullable', 'boolean'],
+            'table_games_enabled' => ['nullable', 'boolean'],
+            'loyalty_enabled' => ['nullable', 'boolean'],
+            'allergen_cross_contact_disclaimer' => ['nullable', 'string', 'max:1000'],
             // Services specific settings
             'service_radius_km' => ['nullable', 'integer', 'min:1', 'max:200'],
             'service_experience_years' => ['nullable', 'integer', 'min:0', 'max:60'],
@@ -104,6 +118,23 @@ class SettingsController extends Controller
 
             if ($request->has('food_settings_submitted') || $request->has('enforce_operating_hours')) {
                 $validated['enforce_operating_hours'] = $request->boolean('enforce_operating_hours');
+            }
+
+            foreach ([
+                'dine_in_enabled',
+                'qr_ordering_enabled',
+                'pickup_enabled',
+                'scheduled_orders_enabled',
+                'tips_enabled',
+                'kds_coordinated_prep',
+                'require_table_access_code',
+                'require_dine_in_email',
+                'table_games_enabled',
+                'loyalty_enabled',
+            ] as $foodBoolFlag) {
+                if ($request->has('food_settings_submitted') || $request->has($foodBoolFlag)) {
+                    $validated[$foodBoolFlag] = $request->boolean($foodBoolFlag);
+                }
             }
 
             if ($request->has('food_delivery_fee')) {

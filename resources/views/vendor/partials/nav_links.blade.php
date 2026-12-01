@@ -1,8 +1,10 @@
 @php
-    $curVendor = auth()->user()?->vendor;
+    $curUser = auth()->user();
+    $curVendor = $curUser?->vendor ?? $curUser?->resolveRestaurantVendor();
+    $isStaffOnly = $curUser && !$curUser->vendor && $curVendor;
     $vType = $curVendor?->vendor_type ?? 'clothing';
     $sec = $curVendor ? $curVendor->getSectorConfig() : null;
-    $isServiceProvider = $curVendor?->isServices() ?? false;
+    $isServiceProvider = (!$isStaffOnly) && ($curVendor?->isServices() ?? false);
 @endphp
 
 @if($isServiceProvider)
@@ -113,6 +115,51 @@
         </div>
     </div>
 </div>
+@elseif($isStaffOnly)
+<div class="space-y-6">
+    <div>
+        <div class="px-3 mb-2 text-[10px] font-black uppercase tracking-wider text-slate-400">
+            Restaurant Shift Portal
+        </div>
+        <div class="space-y-1">
+            @if($curUser->hasRestaurantPermission('manage_tables', $curVendor))
+                <a href="{{ route('vendor.food.tables') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold {{ request()->routeIs('vendor.food.tables*') ? 'bg-stone-900 text-white font-bold' : 'text-slate-600 hover:bg-slate-100' }}">
+                    <span>🪑</span><span>Tables &amp; QR Calls</span>
+                </a>
+            @endif
+            @if($curUser->hasRestaurantPermission('manage_kds', $curVendor))
+                <a href="{{ route('vendor.food.kds') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold {{ request()->routeIs('vendor.food.kds*') ? 'bg-stone-900 text-white font-bold' : 'text-slate-600 hover:bg-slate-100' }}">
+                    <span>📺</span><span>Kitchen Display (KDS)</span>
+                </a>
+            @endif
+            @if($curUser->hasRestaurantPermission('manage_orders', $curVendor))
+                <a href="{{ route('vendor.food.orders') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold {{ request()->routeIs('vendor.food.orders*') ? 'bg-stone-900 text-white font-bold' : 'text-slate-600 hover:bg-slate-100' }}">
+                    <span>🧾</span><span>Orders &amp; POS</span>
+                </a>
+            @endif
+            @if($curUser->hasRestaurantPermission('manage_billing', $curVendor))
+                <a href="{{ route('vendor.food.billing') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold {{ request()->routeIs('vendor.food.billing*') ? 'bg-stone-900 text-white font-bold' : 'text-slate-600 hover:bg-slate-100' }}">
+                    <span>💳</span><span>Billing &amp; Splits</span>
+                </a>
+            @endif
+            @if($curUser->hasRestaurantPermission('manage_inventory', $curVendor))
+                <a href="{{ route('vendor.food.inventory') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold {{ request()->routeIs('vendor.food.inventory*') ? 'bg-stone-900 text-white font-bold' : 'text-slate-600 hover:bg-slate-100' }}">
+                    <span>📦</span><span>Inventory &amp; Recipes</span>
+                </a>
+            @endif
+            @if($curUser->hasRestaurantPermission('manage_reservations', $curVendor))
+                <a href="{{ route('vendor.food.reservations') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold {{ request()->routeIs('vendor.food.reservations*') ? 'bg-stone-900 text-white font-bold' : 'text-slate-600 hover:bg-slate-100' }}">
+                    <span>📅</span><span>Reservations</span>
+                </a>
+            @endif
+            @if($curUser->hasRestaurantPermission('view_analytics', $curVendor))
+                <a href="{{ route('vendor.food.analytics') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold {{ request()->routeIs('vendor.food.analytics*') ? 'bg-stone-900 text-white font-bold' : 'text-slate-600 hover:bg-slate-100' }}">
+                    <span>📈</span><span>Restaurant Analytics</span>
+                </a>
+            @endif
+        </div>
+    </div>
+</div>
 @else
 <div class="space-y-6">
     <!-- Core Management -->
@@ -145,14 +192,55 @@
 
             @if($vType === 'food' || ($curVendor && $curVendor->isFood()))
             <a href="{{ route('vendor.food.menu') }}"
-               class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 {{ request()->routeIs('vendor.food.*') ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900 shadow-sm font-bold' : 'text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-white/[0.05] hover:text-slate-900 dark:hover:text-white' }}">
+               class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 {{ request()->routeIs('vendor.food.menu') ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900 shadow-sm font-bold' : 'text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-white/[0.05] hover:text-slate-900 dark:hover:text-white' }}">
                 <span class="flex items-center gap-2.5">
                     <span class="text-base">🍽️</span>
                     <span>Menu Builder &amp; Sections</span>
                 </span>
-                <span class="text-[9px] uppercase font-black px-1.5 py-0.5 rounded {{ request()->routeIs('vendor.food.*') ? 'bg-white/20 text-white dark:bg-stone-900/10 dark:text-stone-900' : 'bg-orange-100 text-orange-800 border border-orange-200' }}">
+                <span class="text-[9px] uppercase font-black px-1.5 py-0.5 rounded {{ request()->routeIs('vendor.food.menu') ? 'bg-white/20 text-white dark:bg-stone-900/10 dark:text-stone-900' : 'bg-orange-100 text-orange-800 border border-orange-200' }}">
                     Kitchen
                 </span>
+            </a>
+
+            <a href="{{ route('vendor.food.tables') }}"
+               class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 {{ request()->routeIs('vendor.food.tables*') ? 'bg-stone-900 text-white shadow-sm font-bold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                <span class="flex items-center gap-2.5"><span class="text-base">🪑</span><span>Tables, Floor Plan &amp; QR</span></span>
+            </a>
+
+            <a href="{{ route('vendor.food.kds') }}"
+               class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 {{ request()->routeIs('vendor.food.kds*') ? 'bg-stone-900 text-white shadow-sm font-bold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                <span class="flex items-center gap-2.5"><span class="text-base">📺</span><span>Kitchen Display (KDS)</span></span>
+                <span class="text-[9px] uppercase font-black px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">Live</span>
+            </a>
+
+            <a href="{{ route('vendor.food.orders') }}"
+               class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 {{ request()->routeIs('vendor.food.orders*') ? 'bg-stone-900 text-white shadow-sm font-bold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                <span class="flex items-center gap-2.5"><span class="text-base">🧾</span><span>POS &amp; Unified Orders</span></span>
+            </a>
+
+            <a href="{{ route('vendor.food.billing') }}"
+               class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 {{ request()->routeIs('vendor.food.billing*') ? 'bg-stone-900 text-white shadow-sm font-bold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                <span class="flex items-center gap-2.5"><span class="text-base">💳</span><span>Billing &amp; Split Checks</span></span>
+            </a>
+
+            <a href="{{ route('vendor.food.reservations') }}"
+               class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 {{ request()->routeIs('vendor.food.reservations*') ? 'bg-stone-900 text-white shadow-sm font-bold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                <span class="flex items-center gap-2.5"><span class="text-base">📅</span><span>Table Reservations</span></span>
+            </a>
+
+            <a href="{{ route('vendor.food.inventory') }}"
+               class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 {{ request()->routeIs('vendor.food.inventory*') ? 'bg-stone-900 text-white shadow-sm font-bold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                <span class="flex items-center gap-2.5"><span class="text-base">📦</span><span>Inventory &amp; Recipes</span></span>
+            </a>
+
+            <a href="{{ route('vendor.food.staff') }}"
+               class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 {{ request()->routeIs('vendor.food.staff*') ? 'bg-stone-900 text-white shadow-sm font-bold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                <span class="flex items-center gap-2.5"><span class="text-base">👥</span><span>Restaurant Staff &amp; Roles</span></span>
+            </a>
+
+            <a href="{{ route('vendor.food.analytics') }}"
+               class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 {{ request()->routeIs('vendor.food.analytics*') ? 'bg-stone-900 text-white shadow-sm font-bold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                <span class="flex items-center gap-2.5"><span class="text-base">📈</span><span>Food OS Analytics</span></span>
             </a>
             @endif
 

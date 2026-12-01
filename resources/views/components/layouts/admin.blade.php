@@ -176,6 +176,15 @@
                             </div>
                         </a>
 
+                        <a href="{{ route('admin.food.index') }}" 
+                           class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-colors {{ request()->routeIs('admin.food*') ? 'bg-zinc-950 text-white shadow-xs' : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950' }}">
+                            <div class="flex items-center gap-3">
+                                <span class="text-sm">🍽️</span>
+                                <span>K71 Food OS</span>
+                            </div>
+                            <span class="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-800">Food</span>
+                        </a>
+
                         <a href="{{ route('admin.vendors') }}" 
                            class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-colors {{ request()->routeIs('admin.vendors*') ? 'bg-zinc-950 text-white shadow-xs' : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950' }}">
                             <div class="flex items-center gap-3">

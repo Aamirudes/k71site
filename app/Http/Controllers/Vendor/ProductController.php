@@ -572,12 +572,18 @@ class ProductController extends Controller
             'variants.*.size' => ['nullable', 'string', 'max:50'],
             'variants.*.image_url' => ['nullable', 'string', 'max:500'],
             'food_menu_category_id' => ['nullable', 'integer', 'exists:food_menu_categories,id'],
+            'kitchen_station_id' => ['nullable', 'integer', 'exists:kitchen_stations,id'],
             'dietary_label' => ['nullable', 'string', 'in:veg,non_veg,egg,vegan,jain,pure_veg'],
             'prep_time_mins' => ['nullable', 'integer', 'min:1', 'max:240'],
             'menu_sort_order' => ['nullable', 'integer', 'min:0', 'max:99999'],
             'is_dish_available' => ['nullable', 'boolean'],
             'available_from' => ['nullable', 'string', 'max:10'],
             'available_until' => ['nullable', 'string', 'max:10'],
+            'allergens' => ['nullable', 'array'],
+            'allergens.*' => ['string', 'max:40'],
+            'allergen_notes' => ['nullable', 'string', 'max:500'],
+            'cross_contact_warning' => ['nullable', 'string', 'max:500'],
+            'is_allergen_free_verified' => ['nullable', 'boolean'],
             'food_portions' => ['nullable', 'array'],
             'option_groups' => ['nullable', 'array'],
             'modifiers' => ['nullable', 'array'],
@@ -626,6 +632,17 @@ class ProductController extends Controller
                 return back()->withInput()->withErrors(['food_menu_category_id' => 'Invalid menu section selected.']);
             }
         }
+        if (!empty($validated['kitchen_station_id'])) {
+            $ownedStation = \App\Models\KitchenStation::where('vendor_id', $vendor->id)->find($validated['kitchen_station_id']);
+            if (!$ownedStation) {
+                return back()->withInput()->withErrors(['kitchen_station_id' => 'Invalid kitchen station selected.']);
+            }
+        }
+        if ($request->has('allergens') || $request->boolean('food_settings_present')) {
+            $validated['allergens_json'] = array_values(array_unique(array_filter(array_map('strtolower', (array) ($validated['allergens'] ?? [])))));
+        }
+        unset($validated['allergens']);
+        $validated['is_allergen_free_verified'] = $request->boolean('is_allergen_free_verified');
         $validated['is_dish_available'] = $request->has('is_dish_available') ? $request->boolean('is_dish_available') : true;
         $validated['menu_sort_order'] = (int) ($validated['menu_sort_order'] ?? 0);
         if (empty($validated['dietary_label']) && !empty($validated['custom_fields']['dietary_type'])) {
@@ -1098,12 +1115,18 @@ class ProductController extends Controller
             'variants.*.size' => ['nullable', 'string', 'max:50'],
             'variants.*.image_url' => ['nullable', 'string', 'max:500'],
             'food_menu_category_id' => ['nullable', 'integer', 'exists:food_menu_categories,id'],
+            'kitchen_station_id' => ['nullable', 'integer', 'exists:kitchen_stations,id'],
             'dietary_label' => ['nullable', 'string', 'in:veg,non_veg,egg,vegan,jain,pure_veg'],
             'prep_time_mins' => ['nullable', 'integer', 'min:1', 'max:240'],
             'menu_sort_order' => ['nullable', 'integer', 'min:0', 'max:99999'],
             'is_dish_available' => ['nullable', 'boolean'],
             'available_from' => ['nullable', 'string', 'max:10'],
             'available_until' => ['nullable', 'string', 'max:10'],
+            'allergens' => ['nullable', 'array'],
+            'allergens.*' => ['string', 'max:40'],
+            'allergen_notes' => ['nullable', 'string', 'max:500'],
+            'cross_contact_warning' => ['nullable', 'string', 'max:500'],
+            'is_allergen_free_verified' => ['nullable', 'boolean'],
             'food_portions' => ['nullable', 'array'],
             'option_groups' => ['nullable', 'array'],
             'modifiers' => ['nullable', 'array'],
@@ -1151,6 +1174,19 @@ class ProductController extends Controller
             if (!$ownedCat) {
                 return back()->withInput()->withErrors(['food_menu_category_id' => 'Invalid menu section selected.']);
             }
+        }
+        if (!empty($validated['kitchen_station_id'])) {
+            $ownedStation = \App\Models\KitchenStation::where('vendor_id', $vendor->id)->find($validated['kitchen_station_id']);
+            if (!$ownedStation) {
+                return back()->withInput()->withErrors(['kitchen_station_id' => 'Invalid kitchen station selected.']);
+            }
+        }
+        if ($request->has('allergens') || $request->has('food_settings_present')) {
+            $validated['allergens_json'] = array_values(array_unique(array_filter(array_map('strtolower', (array) ($validated['allergens'] ?? [])))));
+        }
+        unset($validated['allergens']);
+        if ($request->has('food_settings_present') || $request->has('is_allergen_free_verified')) {
+            $validated['is_allergen_free_verified'] = $request->boolean('is_allergen_free_verified');
         }
         if ($request->has('food_settings_present') || $request->has('is_dish_available')) {
             $validated['is_dish_available'] = $request->boolean('is_dish_available');

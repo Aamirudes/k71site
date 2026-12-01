@@ -51,7 +51,9 @@
     </div>
 
     @php
-        $curVendor = auth()->user()?->vendor;
+        $curAuthUser = auth()->user();
+        $curVendor = $curAuthUser?->vendor ?? $curAuthUser?->resolveRestaurantVendor();
+        $isStaffPortalUser = $curAuthUser && !$curAuthUser->vendor && $curVendor;
         $currentVInfo = $curVendor ? $curVendor->getSectorConfig() : [
             'key' => 'clothing',
             'icon' => '🏪',
@@ -137,7 +139,7 @@
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                        <a href="{{ route('vendor.dashboard') }}" class="font-display text-sm font-bold text-zinc-950 dark:text-white truncate block max-w-[150px] tracking-tight hover:underline transition-colors">
+                        <a href="{{ $isStaffPortalUser ? route('vendor.food.orders') : route('vendor.dashboard') }}" class="font-display text-sm font-bold text-zinc-950 dark:text-white truncate block max-w-[150px] tracking-tight hover:underline transition-colors">
                             {{ $curVendor?->shop_name ?? 'Merchant Portal' }}
                         </a>
                     </div>

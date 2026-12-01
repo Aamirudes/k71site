@@ -15,20 +15,30 @@ class Order extends Model
     protected $fillable = [
         'user_id',
         'vendor_id',
+        'branch_id',
+        'table_id',
+        'table_session_id',
         'order_number',
         'order_type',
+        'service_mode',
+        'is_scheduled',
+        'scheduled_for',
         'pickup_code',
         'item_count',
         'subtotal',
         'shipping_amount',
         'packaging_amount',
+        'service_charge_amount',
+        'tip_amount',
         'tax_amount',
         'discount_amount',
         'total_amount',
         'status',
         'food_fulfillment_stage',
+        'priority',
         'payment_method',
         'payment_status',
+        'bill_status',
         'address_snapshot',
         'tracking_number',
         'tracking_url',
@@ -39,9 +49,13 @@ class Order extends Model
         'cancel_reason',
         'shipped_at',
         'delivered_at',
+        'completed_at',
         'packed_at',
         'estimated_delivery_time',
         'kitchen_notes',
+        'allergy_notes',
+        'allergy_acknowledged_at',
+        'allergy_acknowledged_by',
         'settlement_status',
         'settlement_expected_at',
         'settled_at',
@@ -54,6 +68,7 @@ class Order extends Model
         'accepted_at',
         'preparing_at',
         'ready_at',
+        'served_at',
         'out_for_delivery_at',
         'vendor_rejected_at',
         'vendor_rejection_reason',
@@ -62,11 +77,17 @@ class Order extends Model
     protected $casts = [
         'address_snapshot' => 'json',
         'packaging_amount' => 'integer',
+        'service_charge_amount' => 'integer',
+        'tip_amount' => 'integer',
+        'is_scheduled' => 'boolean',
+        'scheduled_for' => 'datetime',
         'cancelled_at' => 'datetime',
         'shipped_at' => 'datetime',
         'delivered_at' => 'datetime',
+        'completed_at' => 'datetime',
         'packed_at' => 'datetime',
         'estimated_delivery_time' => 'datetime',
+        'allergy_acknowledged_at' => 'datetime',
         'settlement_expected_at' => 'datetime',
         'settled_at' => 'datetime',
         'vendor_payout_at' => 'datetime',
@@ -74,6 +95,7 @@ class Order extends Model
         'accepted_at' => 'datetime',
         'preparing_at' => 'datetime',
         'ready_at' => 'datetime',
+        'served_at' => 'datetime',
         'out_for_delivery_at' => 'datetime',
         'vendor_rejected_at' => 'datetime',
     ];
@@ -107,7 +129,42 @@ class Order extends Model
      */
     public function isFoodTakeaway(): bool
     {
-        return $this->order_type === 'food_takeaway';
+        return $this->order_type === 'food_takeaway' || $this->service_mode === 'takeaway' || $this->service_mode === 'pickup';
+    }
+
+    public function isFoodDineIn(): bool
+    {
+        return $this->order_type === 'food_dine_in' || $this->service_mode === 'dine_in' || !empty($this->table_id);
+    }
+
+    public function table(): BelongsTo
+    {
+        return $this->belongsTo(RestaurantTable::class, 'table_id');
+    }
+
+    public function tableSession(): BelongsTo
+    {
+        return $this->belongsTo(TableSession::class, 'table_session_id');
+    }
+
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(RestaurantBranch::class, 'branch_id');
+    }
+
+    public function kitchenEvents(): HasMany
+    {
+        return $this->hasMany(KitchenTicketEvent::class)->latest('id');
+    }
+
+    public function bills(): HasMany
+    {
+        return $this->hasMany(RestaurantBill::class);
+    }
+
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(RestaurantReceipt::class)->latest('id');
     }
 
     public function canCustomerCancel(): bool

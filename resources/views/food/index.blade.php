@@ -252,6 +252,26 @@
                         <span>🥡 Takeaway</span>
                     </a>
 
+                    <a href="{{ request()->boolean('dine_in') ? request()->fullUrlWithQuery(['dine_in' => null, 'page' => null]) : request()->fullUrlWithQuery(['dine_in' => 1, 'page' => null]) }}" 
+                       class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 {{ request()->boolean('dine_in') ? 'bg-[#1A1018] text-[#ECD2F3] shadow-sm' : 'bg-white text-[#1A1018] border border-black/10 hover:border-[#623562]/40' }}">
+                        <span>🪑 Dine-In QR</span>
+                    </a>
+
+                    <a href="{{ request()->boolean('scheduled') ? request()->fullUrlWithQuery(['scheduled' => null, 'page' => null]) : request()->fullUrlWithQuery(['scheduled' => 1, 'page' => null]) }}" 
+                       class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 {{ request()->boolean('scheduled') ? 'bg-[#1A1018] text-[#ECD2F3] shadow-sm' : 'bg-white text-[#1A1018] border border-black/10 hover:border-[#623562]/40' }}">
+                        <span>📅 Pre-Order</span>
+                    </a>
+
+                    <a href="{{ ($dietary ?? '') === 'vegan' ? request()->fullUrlWithQuery(['dietary' => null, 'page' => null]) : request()->fullUrlWithQuery(['dietary' => 'vegan', 'page' => null]) }}" 
+                       class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 {{ ($dietary ?? '') === 'vegan' ? 'bg-teal-700 text-white shadow-sm' : 'bg-white text-[#1A1018] border border-black/10 hover:border-[#623562]/40' }}">
+                        <span>🌱 Vegan</span>
+                    </a>
+
+                    <a href="{{ ($dietary ?? '') === 'jain' ? request()->fullUrlWithQuery(['dietary' => null, 'page' => null]) : request()->fullUrlWithQuery(['dietary' => 'jain', 'page' => null]) }}" 
+                       class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 {{ ($dietary ?? '') === 'jain' ? 'bg-lime-700 text-white shadow-sm' : 'bg-white text-[#1A1018] border border-black/10 hover:border-[#623562]/40' }}">
+                        <span>Jain</span>
+                    </a>
+
                     <a href="{{ ($rating ?? '') === '4plus' ? request()->fullUrlWithQuery(['rating' => null, 'page' => null]) : request()->fullUrlWithQuery(['rating' => '4plus', 'page' => null]) }}" 
                        class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 {{ ($rating ?? '') === '4plus' ? 'bg-[#1A1018] text-[#ECD2F3] shadow-sm' : 'bg-white text-[#1A1018] border border-black/10 hover:border-[#623562]/40' }}">
                         <span>★ 4.0+</span>

@@ -61,6 +61,41 @@ class User extends Authenticatable
         return $this->hasOne(Vendor::class);
     }
 
+    public function restaurantStaffMemberships(): HasMany
+    {
+        return $this->hasMany(RestaurantStaff::class)->where('is_active', true);
+    }
+
+    public function activeRestaurantMembership(?int $vendorId = null): ?RestaurantStaff
+    {
+        $query = $this->restaurantStaffMemberships()->with('vendor');
+        if ($vendorId !== null) {
+            $query->where('vendor_id', $vendorId);
+        }
+        return $query->first();
+    }
+
+    public function resolveRestaurantVendor(): ?Vendor
+    {
+        if ($this->vendor) {
+            return $this->vendor;
+        }
+        return $this->activeRestaurantMembership()?->vendor;
+    }
+
+    public function hasRestaurantPermission(string $permission, ?Vendor $vendor = null): bool
+    {
+        $targetVendor = $vendor ?? $this->resolveRestaurantVendor();
+        if (!$targetVendor) {
+            return false;
+        }
+        if ((int) $targetVendor->user_id === (int) $this->id) {
+            return true;
+        }
+        $membership = $this->activeRestaurantMembership($targetVendor->id);
+        return $membership ? $membership->hasPermission($permission) : false;
+    }
+
     public function usedSellerProfile(): HasOne
     {
         return $this->hasOne(UsedSellerProfile::class);

@@ -95,6 +95,9 @@ class FoodController extends Controller
         $pureVegOnly = $request->boolean('pure_veg') || $request->boolean('veg');
         $openNowOnly = $request->boolean('open_now');
         $takeawayOnly = $request->boolean('takeaway');
+        $dineInOnly = $request->boolean('dine_in');
+        $scheduledOnly = $request->boolean('scheduled');
+        $allergenExclude = array_values(array_filter(array_map('trim', (array) $request->query('allergen_exclude', []))));
         $rating = $request->query('rating');
         $deliveryTime = $request->query('delivery_time');
         $budget = $request->query('budget');
@@ -141,7 +144,17 @@ class FoodController extends Controller
         }
 
         if ($takeawayOnly) {
-            $restaurantsQuery->whereHas('settings', fn ($sq) => $sq->whereIn('food_delivery_mode', ['takeaway', 'both']));
+            $restaurantsQuery->whereHas('settings', fn ($sq) => $sq->where(function ($tq) {
+                $tq->whereIn('food_delivery_mode', ['takeaway', 'both'])->orWhere('pickup_enabled', true);
+            }));
+        }
+
+        if ($dineInOnly) {
+            $restaurantsQuery->whereHas('settings', fn ($sq) => $sq->where('dine_in_enabled', true));
+        }
+
+        if ($scheduledOnly) {
+            $restaurantsQuery->whereHas('settings', fn ($sq) => $sq->where('scheduled_orders_enabled', true));
         }
 
         if ($dietary) {
@@ -313,6 +326,16 @@ class FoodController extends Controller
 
         if ($budget === 'under_200') {
             $dishesQuery->where('base_price', '<=', 20000);
+        }
+
+        if (!empty($allergenExclude)) {
+            foreach ($allergenExclude as $allergenKey) {
+                $escapedAlg = addcslashes(strtolower($allergenKey), '%');
+                $dishesQuery->where(function ($aq) use ($escapedAlg) {
+                    $aq->whereNull('allergens_json')
+                       ->orWhere('allergens_json', 'not like', '%"' . $escapedAlg . '"%');
+                });
+            }
         }
 
         if ($sort === 'cost_low') {
@@ -808,6 +831,49 @@ class FoodController extends Controller
             'is_pure_veg' => (bool) ($vendor->settings?->is_pure_veg ?? false),
             'avg_prep_time_mins' => (int) ($vendor->settings?->avg_prep_time_mins ?? 30),
             'operational_status' => $status,
+        ]);
+    }
+
+    /**
+     * Real-time customer tracking payload for an active food order (delivery, takeaway, or dine-in).
+     */
+    public function orderLiveStatus(Request $request, Order $order): JsonResponse
+    {
+        $user = Auth::user();
+        $isOwner = $user && (int) $order->user_id === (int) $user->id;
+        $hasGuestAccess = session("guest_order_{$order->id}") === true;
+        if (!$isOwner && !$hasGuestAccess) {
+            abort(403, 'Unauthorized order tracking request.');
+        }
+
+        $order->load(['vendor:id,shop_name,slug', 'table:id,label,table_code', 'items.kitchenStation', 'bills']);
+
+        return response()->json([
+            'success' => true,
+            'order_id' => $order->id,
+            'order_number' => $order->order_number,
+            'order_type' => $order->order_type,
+            'service_mode' => $order->service_mode,
+            'status' => $order->status,
+            'food_fulfillment_stage' => $order->food_fulfillment_stage,
+            'pickup_code' => $order->pickup_code,
+            'estimated_delivery_time' => $order->estimated_delivery_time?->toIso8601String(),
+            'is_scheduled' => (bool) $order->is_scheduled,
+            'scheduled_for' => $order->scheduled_for?->toIso8601String(),
+            'table_label' => $order->table?->label,
+            'items' => $order->items->map(fn ($item) => [
+                'id' => $item->id,
+                'title' => $item->snapshot['title'] ?? 'Dish',
+                'quantity' => $item->quantity,
+                'kds_status' => $item->kds_status,
+                'station' => $item->kitchenStation?->name,
+            ])->values(),
+            'active_bill' => ($bill = $order->bills->first()) ? [
+                'bill_number' => $bill->bill_number,
+                'status' => $bill->status,
+                'total_paise' => $bill->total_paise,
+                'paid_paise' => $bill->paid_paise,
+            ] : null,
         ]);
     }
 }

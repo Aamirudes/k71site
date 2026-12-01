@@ -347,6 +347,56 @@ class Vendor extends Model
         return $this->hasMany(FoodMenuCategory::class)->orderBy('sort_order')->orderBy('id');
     }
 
+    public function restaurantBranches(): HasMany
+    {
+        return $this->hasMany(RestaurantBranch::class)->orderByDesc('is_primary')->orderBy('id');
+    }
+
+    public function kitchenStations(): HasMany
+    {
+        return $this->hasMany(KitchenStation::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function restaurantAreas(): HasMany
+    {
+        return $this->hasMany(RestaurantArea::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function restaurantTables(): HasMany
+    {
+        return $this->hasMany(RestaurantTable::class)->orderBy('label');
+    }
+
+    public function tableSessions(): HasMany
+    {
+        return $this->hasMany(TableSession::class)->latest('id');
+    }
+
+    public function restaurantStaff(): HasMany
+    {
+        return $this->hasMany(RestaurantStaff::class)->orderBy('id');
+    }
+
+    public function ingredients(): HasMany
+    {
+        return $this->hasMany(Ingredient::class)->orderBy('name');
+    }
+
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(RestaurantReservation::class)->orderBy('reserved_for');
+    }
+
+    public function restaurantBills(): HasMany
+    {
+        return $this->hasMany(RestaurantBill::class)->latest('id');
+    }
+
+    public function serviceRequests(): HasMany
+    {
+        return $this->hasMany(ServiceRequest::class)->latest('id');
+    }
+
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class)->where('is_approved', true)->latest();

@@ -127,13 +127,22 @@
 
             <form action="{{ route('vendor.food.categories.store') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                 @csrf
-                <div class="sm:col-span-4">
+                <div class="sm:col-span-3">
                     <label for="cat-name" class="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">Section Name *</label>
                     <input id="cat-name" type="text" name="name" required placeholder="e.g. Signature Biryanis" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs font-semibold">
                 </div>
-                <div class="sm:col-span-4">
+                <div class="sm:col-span-3">
                     <label for="cat-desc" class="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">Short Subtitle (Optional)</label>
                     <input id="cat-desc" type="text" name="description" placeholder="Slow-cooked in earthen pots" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">Default KDS Station</label>
+                    <select name="default_kitchen_station_id" class="w-full rounded-xl border border-gray-300 px-2.5 py-2 text-xs bg-white">
+                        <option value="">Main Kitchen</option>
+                        @foreach(($kitchenStations ?? collect()) as $ks)
+                            <option value="{{ $ks->id }}">{{ $ks->name }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <div class="sm:col-span-2">
                     <label for="cat-order" class="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">Sort Order</label>

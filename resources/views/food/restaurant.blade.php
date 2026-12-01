@@ -448,6 +448,16 @@
                                                 @endif
                                             </div>
 
+                                            @if(!empty($dish->allergens_list))
+                                                <div class="flex flex-wrap items-center gap-1 pt-0.5">
+                                                    @foreach($dish->allergens_list as $algKey)
+                                                        <span class="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
+                                                            Allergen: {{ ucfirst(str_replace('_', ' ', $algKey)) }}
+                                                        </span>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+
                                             <!-- Dish Name -->
                                             <h3 class="text-base font-bold text-[#1A1018] group-hover:text-[#623562] transition leading-snug">
                                                 {{ $dish->title }}

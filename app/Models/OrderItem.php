@@ -10,11 +10,18 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'product_id',
+        'kitchen_station_id',
         'variant_id',
         'gig_package_id',
         'selected_modifiers_json',
         'booking_date_time',
         'special_instructions',
+        'kds_status',
+        'kds_started_at',
+        'kds_ready_at',
+        'kds_served_at',
+        'modified_after_kitchen',
+        'modification_note',
         'quantity',
         'unit_price',
         'addon_amount',
@@ -34,7 +41,17 @@ class OrderItem extends Model
         'selected_modifiers_json' => 'array',
         'booking_date_time' => 'datetime',
         'addon_amount' => 'integer',
+        'kitchen_station_id' => 'integer',
+        'kds_started_at' => 'datetime',
+        'kds_ready_at' => 'datetime',
+        'kds_served_at' => 'datetime',
+        'modified_after_kitchen' => 'boolean',
     ];
+
+    public function kitchenStation(): BelongsTo
+    {
+        return $this->belongsTo(KitchenStation::class, 'kitchen_station_id');
+    }
 
     public function hasGiftCustomization(): bool
     {

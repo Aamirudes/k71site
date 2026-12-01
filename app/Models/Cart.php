@@ -8,11 +8,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Cart extends Model
 {
-    protected $fillable = ['user_id', 'session_id', 'coupon_codes'];
+    protected $fillable = ['user_id', 'session_id', 'table_session_id', 'coupon_codes'];
 
     protected $casts = [
         'coupon_codes' => 'array',
+        'table_session_id' => 'integer',
     ];
+
+    public function tableSession(): BelongsTo
+    {
+        return $this->belongsTo(TableSession::class, 'table_session_id');
+    }
 
     public function items(): HasMany
     {

@@ -205,6 +205,10 @@ class EntitlementService
             'max_active_shorts' => Short::where('vendor_id', $vendor->id)
                 ->whereIn('status', ['published', 'active'])
                 ->count(),
+            'max_qr_tables' => \App\Models\RestaurantTable::where('vendor_id', $vendor->id)->count(),
+            'max_staff_accounts' => \App\Models\RestaurantStaff::where('vendor_id', $vendor->id)
+                ->where('is_active', true)
+                ->count(),
             default => 0,
         };
     }

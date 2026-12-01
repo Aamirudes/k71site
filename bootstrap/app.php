@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'vendor.own' => \App\Http\Middleware\EnsureVendorOwnership::class,
             'vendor.approved' => \App\Http\Middleware\EnsureVendorApproved::class,
             'sector.sub' => \App\Http\Middleware\EnsureSectorSubscriptionActive::class,
+            'restaurant.access' => \App\Http\Middleware\EnsureRestaurantAccess::class,
             'admin' => \App\Http\Middleware\IsAdmin::class,
         ]);
         
