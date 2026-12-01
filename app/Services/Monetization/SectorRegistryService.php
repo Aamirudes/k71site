@@ -354,19 +354,28 @@ class SectorRegistryService
             'food' => [
                 'starter' => [
                     'max_active_menu_items' => 25, 'max_menu_images' => 4, 'max_active_shorts' => 3,
+                    'max_qr_tables' => 5, 'max_staff_accounts' => 3,
                     'allow_menu_addons' => true, 'allow_food_orders' => true, 'allow_storefront_customization' => true,
+                    'allow_qr_ordering' => true, 'allow_kds' => true, 'allow_split_billing' => true,
+                    'allow_inventory' => false, 'allow_reservations' => true, 'allow_table_games' => false,
                     'allow_coupons' => false, 'allow_shorts' => true, 'allow_short_boosts' => false,
                     'allow_analytics' => false, 'priority_discovery' => false,
                 ],
                 'professional' => [
                     'max_active_menu_items' => 120, 'max_menu_images' => 8, 'max_active_shorts' => 20,
+                    'max_qr_tables' => 25, 'max_staff_accounts' => 15,
                     'allow_menu_addons' => true, 'allow_food_orders' => true, 'allow_storefront_customization' => true,
+                    'allow_qr_ordering' => true, 'allow_kds' => true, 'allow_split_billing' => true,
+                    'allow_inventory' => true, 'allow_reservations' => true, 'allow_table_games' => true,
                     'allow_coupons' => true, 'allow_shorts' => true, 'allow_short_boosts' => true,
                     'allow_analytics' => true, 'priority_discovery' => false,
                 ],
                 'elite' => [
                     'max_active_menu_items' => null, 'max_menu_images' => 12, 'max_active_shorts' => null,
+                    'max_qr_tables' => null, 'max_staff_accounts' => null,
                     'allow_menu_addons' => true, 'allow_food_orders' => true, 'allow_storefront_customization' => true,
+                    'allow_qr_ordering' => true, 'allow_kds' => true, 'allow_split_billing' => true,
+                    'allow_inventory' => true, 'allow_reservations' => true, 'allow_table_games' => true,
                     'allow_coupons' => true, 'allow_shorts' => true, 'allow_short_boosts' => true,
                     'allow_analytics' => true, 'priority_discovery' => true,
                 ],
@@ -423,5 +432,26 @@ class SectorRegistryService
                 ],
             ],
         ];
+    }
+
+    /**
+     * Resolve Food OS entitlement defaults for a plan tier (starter, professional, elite).
+     */
+    public function getFoodOsTierDefaults(string $tierKey = 'elite'): array
+    {
+        $presets = $this->buildDefaultTierEntitlements();
+        $tier = in_array($tierKey, self::TIER_KEYS, true) ? $tierKey : 'elite';
+        $allForTier = $presets['food'][$tier] ?? $presets['food']['elite'];
+
+        return array_intersect_key($allForTier, array_flip([
+            'max_qr_tables',
+            'max_staff_accounts',
+            'allow_qr_ordering',
+            'allow_kds',
+            'allow_split_billing',
+            'allow_inventory',
+            'allow_reservations',
+            'allow_table_games',
+        ]));
     }
 }

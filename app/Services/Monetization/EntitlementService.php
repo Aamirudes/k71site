@@ -44,6 +44,7 @@ class EntitlementService
         $this->syncJustInTimeExpiry($vendor);
 
         $candidates = VendorSubscription::query()
+            ->with('plan')
             ->where('vendor_id', $vendor->id)
             ->whereIn('status', [VendorSubscription::STATUS_ACTIVE, VendorSubscription::STATUS_GRACE_PERIOD])
             ->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
@@ -82,6 +83,7 @@ class EntitlementService
         $this->syncJustInTimeExpiry($vendor);
 
         $candidates = VendorSubscription::query()
+            ->with('plan')
             ->where('vendor_id', $vendor->id)
             ->whereIn('status', [
                 VendorSubscription::STATUS_ACTIVE,
@@ -137,7 +139,7 @@ class EntitlementService
             if (!$sub) {
                 return $defaultIfStrictDisabled;
             }
-            return (bool) data_get($sub->entitlements_snapshot, $featureKey, false);
+            return $this->evaluateSubscriptionFeature($sub, $featureKey);
         }
 
         $sub = $this->resolveEffectiveSubscription($vendor, $sectorKey);
@@ -145,7 +147,71 @@ class EntitlementService
             return false;
         }
 
-        return (bool) data_get($sub->entitlements_snapshot, $featureKey, false);
+        return $this->evaluateSubscriptionFeature($sub, $featureKey);
+    }
+
+    /**
+     * Evaluate a subscription feature flag, respecting explicit snapshot/plan flags while
+     * safely backfilling newly added Food OS capabilities for pre-existing tier subscriptions.
+     */
+    protected function evaluateSubscriptionFeature(VendorSubscription $sub, string $featureKey): bool
+    {
+        $snapshot = is_array($sub->entitlements_snapshot) ? $sub->entitlements_snapshot : [];
+        if (array_key_exists($featureKey, $snapshot)) {
+            return (bool) $snapshot[$featureKey];
+        }
+
+        $plan = $sub->plan;
+        $planFeatures = is_array($plan?->features) ? $plan->features : [];
+        if (array_key_exists($featureKey, $planFeatures)) {
+            return (bool) $planFeatures[$featureKey];
+        }
+
+        // Legacy plan/snapshot predates newly added Food OS capability flags:
+        $foodOsKeys = [
+            'allow_qr_ordering',
+            'allow_kds',
+            'allow_split_billing',
+            'allow_inventory',
+            'allow_reservations',
+            'allow_table_games',
+        ];
+        if (in_array($featureKey, $foodOsKeys, true)) {
+            $tierKey = $this->inferPlanTierKey($plan, $snapshot);
+            $tierDefaults = $this->sectors->getFoodOsTierDefaults($tierKey);
+            return (bool) ($tierDefaults[$featureKey] ?? false);
+        }
+
+        return false;
+    }
+
+    protected function inferPlanTierKey(?\App\Models\SubscriptionPlan $plan, array $snapshot = []): string
+    {
+        $tier = strtolower((string) ($plan?->tier_key ?? ''));
+        if (in_array($tier, SectorRegistryService::TIER_KEYS, true)) {
+            return $tier;
+        }
+
+        $haystack = strtolower(implode(' ', array_filter([
+            $plan?->slug,
+            $plan?->code,
+            $plan?->name,
+        ])));
+
+        if (($plan?->is_cross_sector ?? false) || str_contains($haystack, 'elite') || str_contains($haystack, 'flagship') || str_contains($haystack, 'unlimited') || str_contains($haystack, 'enterprise')) {
+            return 'elite';
+        }
+        if (str_contains($haystack, 'pro') || str_contains($haystack, 'growth')) {
+            return 'professional';
+        }
+        if (!empty($snapshot['priority_discovery']) || !empty($snapshot['allow_kinetic_scroll'])) {
+            return 'elite';
+        }
+        if (!empty($snapshot['allow_analytics']) || !empty($snapshot['allow_coupons'])) {
+            return 'professional';
+        }
+
+        return 'starter';
     }
 
     /**
@@ -498,7 +564,7 @@ class EntitlementService
                     'key' => $key,
                     'label' => $meta['label'],
                     'type' => 'bool',
-                    'allowed' => $sub ? (bool) $val : false,
+                    'allowed' => $sub ? $this->evaluateSubscriptionFeature($sub, $key) : false,
                     'limit' => null,
                     'used' => null,
                 ];

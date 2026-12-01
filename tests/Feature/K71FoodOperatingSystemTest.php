@@ -576,4 +576,62 @@ class K71FoodOperatingSystemTest extends TestCase
         $table->update(['is_active' => false]);
         $this->get(route('food.table.scan', $table->qr_token))->assertOk()->assertSee('QR ordering is currently unavailable');
     }
+
+    public function test_legacy_elite_subscription_without_new_food_os_keys_unlocks_food_os_while_explicit_deny_blocks(): void
+    {
+        config()->set('k71.enforce_monetization', true);
+
+        [$owner, $vendor] = $this->createFoodRestaurant('Elite Legacy Bistro', false);
+
+        // Simulate a pre-existing Elite subscription snapshot created BEFORE Food OS keys existed
+        $elitePlan = SubscriptionPlan::create([
+            'code' => 'FOOD_ELITE_' . uniqid(),
+            'name' => 'Elite',
+            'slug' => 'food-elite-' . uniqid(),
+            'sector_key' => 'food',
+            'tier_key' => 'elite',
+            'applicable_sectors' => ['food'],
+            'is_cross_sector' => false,
+            'price_amount' => 299900,
+            'price_monthly' => 299900,
+            'currency' => 'INR',
+            'duration_days' => 30,
+            'status' => 'active',
+            'is_active' => true,
+            'features' => [
+                'max_active_menu_items' => null,
+                'allow_food_orders' => true,
+                'priority_discovery' => true,
+            ],
+        ]);
+
+        $sub = VendorSubscription::create([
+            'vendor_id' => $vendor->id,
+            'plan_id' => $elitePlan->id,
+            'sector_key' => 'food',
+            'applicable_sectors_snapshot' => ['food'],
+            'status' => 'active',
+            'starts_at' => now()->subDay(),
+            'ends_at' => now()->addDays(29),
+            'entitlements_snapshot' => [
+                'max_active_menu_items' => null,
+                'allow_food_orders' => true,
+                'priority_discovery' => true,
+            ],
+        ]);
+
+        // Elite merchant accesses QR Tables, KDS, Inventory, Reservations seamlessly
+        $this->actingAs($owner)->get(route('vendor.food.tables'))->assertOk();
+        $this->actingAs($owner)->get(route('vendor.food.kds'))->assertOk();
+        $this->actingAs($owner)->get(route('vendor.food.inventory'))->assertOk();
+        $this->actingAs($owner)->get(route('vendor.food.reservations'))->assertOk();
+
+        // When a plan explicitly sets allow_inventory => false, access is strictly blocked (403)
+        $sub->update([
+            'entitlements_snapshot' => array_merge($sub->entitlements_snapshot, [
+                'allow_inventory' => false,
+            ]),
+        ]);
+        $this->actingAs($owner)->get(route('vendor.food.inventory'))->assertStatus(403);
+    }
 }
