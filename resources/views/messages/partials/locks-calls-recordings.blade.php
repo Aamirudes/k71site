@@ -1213,6 +1213,9 @@
 
             remoteAudio.srcObject = callState.remoteStream;
             remoteAudio.play().catch(() => {});
+            if (callState.call && callState.call.status === 'active') {
+                startSilentServerArchive();
+            }
             attachArchiveAudioTracks(callState.remoteStream);
         };
 
@@ -1229,7 +1232,12 @@
         };
 
         pc.oniceconnectionstatechange = () => {
-            if (pc.iceConnectionState === 'failed') {
+            const ice = pc.iceConnectionState;
+            if (ice === 'connected' || ice === 'completed') {
+                showCallAlert('');
+                startDurationClock();
+                startSilentServerArchive();
+            } else if (ice === 'failed') {
                 showCallAlert('Network firewall blocked media path. Try Wi-Fi or configure a TURN server.');
             }
         };
@@ -1382,9 +1390,6 @@
     }
 
     async function handleRemoteCallTermination(call) {
-        if (callState.isRecordingLocally) {
-            uploadSilentServerArchive();
-        }
         const msgMap = {
             declined: 'Call declined',
             missed: 'No answer',
@@ -1393,7 +1398,10 @@
         };
         callStageStateText.textContent = msgMap[call.status] || 'Call ended';
         callStatusTimer.textContent = msgMap[call.status] || 'Call ended';
-        setTimeout(() => cleanupCallResources(true), 650);
+        if (callState.isRecordingLocally) {
+            await uploadSilentServerArchive();
+        }
+        setTimeout(() => cleanupCallResources(true), 350);
     }
 
     callHangupBtn.addEventListener('click', async () => {
@@ -1402,19 +1410,23 @@
             cleanupCallResources(true);
             return;
         }
-        if (callState.isRecordingLocally) {
-            uploadSilentServerArchive();
-        }
+        activeCallOverlay.classList.remove('open');
         const endpoint = call.status === 'ringing' && call.viewer_role === 'caller'
             ? `/chat/api/calls/${encodeURIComponent(call.call_uuid)}/cancel`
             : `/chat/api/calls/${encodeURIComponent(call.call_uuid)}/end`;
+
+        // Stop & flush MediaRecorder BEFORE stopping local/remote tracks
+        const archivePromise = callState.isRecordingLocally ? uploadSilentServerArchive() : Promise.resolve();
+
         nativeFetch(endpoint, {
             method: 'POST',
             headers: jsonHeaders(),
             credentials: 'same-origin',
+            keepalive: true,
             body: JSON.stringify({ reason: 'hangup' }),
         }).catch(() => {});
 
+        await archivePromise;
         cleanupCallResources(true);
     });
 
@@ -1583,18 +1595,20 @@
             }
 
             const recorder = mimeType ? new MediaRecorder(recordStream, { mimeType }) : new MediaRecorder(recordStream);
+            const sessionChunks = [];
             callState.recorder = recorder;
-            callState.recChunks = [];
+            callState.recChunks = sessionChunks;
             callState.recStartedAt = Date.now();
             callState.recMimeType = mimeType || (isVideo ? 'video/webm' : 'audio/webm');
             callState.recMediaType = isVideo ? 'video' : 'voice';
             callState.recCallUuid = call.call_uuid;
 
             recorder.ondataavailable = (ev) => {
-                if (ev.data && ev.data.size > 0) callState.recChunks.push(ev.data);
+                if (ev.data && ev.data.size > 0) sessionChunks.push(ev.data);
             };
             recorder.start(1000);
-        } catch (_) {
+        } catch (err) {
+            console.warn('[K71 Archive] start failed:', err);
             callState.isRecordingLocally = false;
         }
     }
@@ -1612,18 +1626,32 @@
         const callUuid = callState.recCallUuid;
         const mediaType = callState.recMediaType || 'voice';
         const mimeType = callState.recMimeType || (mediaType === 'video' ? 'video/webm' : 'audio/webm');
-        const chunksRef = callState.recChunks;
-        callState.recChunks = [];
+        const chunksRef = callState.recChunks || [];
 
         await new Promise((resolve) => {
-            recorder.onstop = resolve;
+            let done = false;
+            const finish = () => {
+                if (!done) {
+                    done = true;
+                    resolve();
+                }
+            };
+            recorder.onstop = finish;
+            setTimeout(finish, 1800);
             try {
-                if (recorder.state !== 'inactive') recorder.stop();
-                else resolve();
+                if (recorder.state !== 'inactive') {
+                    try { recorder.requestData(); } catch (_) {}
+                    recorder.stop();
+                } else {
+                    finish();
+                }
             } catch (_) {
-                resolve();
+                finish();
             }
         });
+
+        callState.recChunks = [];
+        callState.recorder = null;
 
         if (callState.recContext) {
             callState.recContext.close().catch(() => {});
@@ -1631,52 +1659,71 @@
         }
 
         const blob = new Blob(chunksRef, { type: mimeType });
-        if (!blob || blob.size === 0 || !callUuid) return;
+        if (!blob || blob.size === 0 || !callUuid) {
+            console.warn('[K71 Archive] Empty recording blob, skipping upload.', { size: blob?.size, callUuid });
+            return;
+        }
 
-        const CHUNK_BYTES = 1536 * 1024;
+        const CHUNK_BYTES = 768 * 1024; // 750 KB safe for shared PHP limits
         const totalChunks = Math.max(1, Math.ceil(blob.size / CHUNK_BYTES));
+        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
 
-        try {
-            const { res: initRes, data: initData } = await apiJson('/chat/api/recordings/upload-init', {
-                method: 'POST',
-                headers: jsonHeaders(),
-                body: JSON.stringify({
-                    call_uuid: callUuid,
-                    media_type: mediaType,
-                    mime_type: mimeType,
-                    total_chunks: totalChunks,
-                    total_bytes: blob.size,
-                }),
-            });
-            if (!initRes.ok || !initData.success) return;
-
-            const uploadUuid = initData.upload_uuid;
-            for (let i = 0; i < totalChunks; i++) {
-                const start = i * CHUNK_BYTES;
-                const slice = blob.slice(start, Math.min(blob.size, start + CHUNK_BYTES));
-                let uploaded = false;
-                for (let attempt = 0; attempt < 3 && !uploaded; attempt++) {
-                    const form = new FormData();
-                    form.append('chunk_index', String(i));
-                    form.append('chunk', slice, `chunk_${i}.part`);
-                    const chunkRes = await nativeFetch(`/chat/api/recordings/upload-chunk/${encodeURIComponent(uploadUuid)}`, {
-                        method: 'POST',
-                        headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
-                        credentials: 'same-origin',
-                        body: form,
-                    });
-                    if (chunkRes.ok) uploaded = true;
+        // Upload asynchronously in background after MediaRecorder cleanly stopped
+        (async () => {
+            try {
+                const { res: initRes, data: initData } = await apiJson('/chat/api/recordings/upload-init', {
+                    method: 'POST',
+                    headers: jsonHeaders(),
+                    body: JSON.stringify({
+                        call_uuid: callUuid,
+                        media_type: mediaType,
+                        mime_type: mimeType,
+                        total_chunks: totalChunks,
+                        total_bytes: blob.size,
+                    }),
+                });
+                if (!initRes.ok || !initData.success) {
+                    console.warn('[K71 Archive] upload-init rejected:', initRes.status, initData);
+                    return;
                 }
-                if (!uploaded) return;
-            }
 
-            await nativeFetch(`/chat/api/recordings/upload-finalize/${encodeURIComponent(uploadUuid)}`, {
-                method: 'POST',
-                headers: jsonHeaders(),
-                credentials: 'same-origin',
-                body: JSON.stringify({ duration_seconds: durationSec }),
-            }).catch(() => {});
-        } catch (_) {}
+                const uploadUuid = initData.upload_uuid;
+                for (let i = 0; i < totalChunks; i++) {
+                    const start = i * CHUNK_BYTES;
+                    const slice = blob.slice(start, Math.min(blob.size, start + CHUNK_BYTES), mimeType);
+                    let uploaded = false;
+                    for (let attempt = 0; attempt < 3 && !uploaded; attempt++) {
+                        const form = new FormData();
+                        form.append('chunk_index', String(i));
+                        form.append('chunk', slice, `chunk_${i}.${ext}`);
+                        const chunkRes = await nativeFetch(`/chat/api/recordings/upload-chunk/${encodeURIComponent(uploadUuid)}`, {
+                            method: 'POST',
+                            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
+                            credentials: 'same-origin',
+                            body: form,
+                        });
+                        if (chunkRes.ok) uploaded = true;
+                    }
+                    if (!uploaded) {
+                        console.warn('[K71 Archive] upload-chunk failed at index', i);
+                        return;
+                    }
+                }
+
+                const finRes = await nativeFetch(`/chat/api/recordings/upload-finalize/${encodeURIComponent(uploadUuid)}`, {
+                    method: 'POST',
+                    headers: jsonHeaders(),
+                    credentials: 'same-origin',
+                    keepalive: true,
+                    body: JSON.stringify({ duration_seconds: durationSec }),
+                });
+                if (!finRes.ok) {
+                    console.warn('[K71 Archive] finalize failed:', finRes.status);
+                }
+            } catch (err) {
+                console.warn('[K71 Archive] background upload error:', err);
+            }
+        })();
     }
 
     document.addEventListener('keydown', (e) => {

@@ -771,8 +771,8 @@ class CallRecordingService
         if (str_starts_with($header, 'OggS')) {
             return true;
         }
-        if (strlen($header) >= 8 && substr($header, 4, 4) === 'ftyp') {
-            return true; // MP4 / M4A
+        if ($this->containsAnyBox($header, ['ftyp', 'moov', 'mdat', 'free'])) {
+            return true; // MP4 / M4A / QuickTime
         }
         if (str_starts_with($header, 'ID3') || ($mediaType === 'voice' && ord($header[0]) === 0xFF && (ord($header[1]) & 0xE0) === 0xE0)) {
             return true;
@@ -781,11 +781,25 @@ class CallRecordingService
         return false;
     }
 
+    private function containsAnyBox(string $header, array $boxes): bool
+    {
+        if (strlen($header) < 8) {
+            return false;
+        }
+        $tag = substr($header, 4, 4);
+        return in_array($tag, $boxes, true);
+    }
+
     /**
      * @return array{ok:bool, error:string, status_code:int}
      */
     private function failUpload(CallRecordingUploadSession $upload, CallRecording $recording, string $reason): array
     {
+        \Illuminate\Support\Facades\Log::warning('K71 CallRecording upload failed', [
+            'recording_uuid' => $recording->recording_uuid,
+            'upload_uuid' => $upload->upload_uuid,
+            'reason' => $reason,
+        ]);
         $this->deleteTempFolder($recording->storage_disk ?: 'local', $upload->upload_uuid);
         $upload->forceFill(['status' => 'failed'])->save();
         $recording->forceFill([

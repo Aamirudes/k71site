@@ -462,10 +462,16 @@ class K71MessagesCallRecordingLockTest extends TestCase
         $recordingUuid = $initOk->json('recording_uuid');
 
         $this->actingAs($this->alice)
-            ->call('POST', "/chat/api/recordings/upload-chunk/{$uploadUuid}?chunk_index=0", [], [], [], [], $chunk0)
+            ->post('/chat/api/recordings/upload-chunk/' . $uploadUuid, [
+                'chunk_index' => 0,
+                'chunk' => \Illuminate\Http\UploadedFile::fake()->createWithContent('chunk_0.webm', $chunk0),
+            ])
             ->assertOk();
         $this->actingAs($this->alice)
-            ->call('POST', "/chat/api/recordings/upload-chunk/{$uploadUuid}?chunk_index=1", [], [], [], [], $chunk1)
+            ->post('/chat/api/recordings/upload-chunk/' . $uploadUuid, [
+                'chunk_index' => 1,
+                'chunk' => \Illuminate\Http\UploadedFile::fake()->createWithContent('chunk_1.webm', $chunk1),
+            ])
             ->assertOk();
 
         $finRes = $this->actingAs($this->alice)
