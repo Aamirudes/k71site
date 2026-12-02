@@ -176,10 +176,18 @@ class CallSignalingController extends Controller
             return response()->json(['success' => false, 'error' => 'Unauthorized.'], 401);
         }
 
-        $signalType = trim((string) $request->input('signal_type', ''));
-        $payload = $request->input('payload', []);
-        if (!is_array($payload)) {
-            $payload = [];
+        // Decode raw JSON directly so Laravel TrimStrings / ConvertEmptyStringsToNull
+        // never strips mandatory trailing CRLF (\r\n) from WebRTC SDP or mutates ICE candidates.
+        $rawJson = json_decode((string) $request->getContent(), true);
+        if (is_array($rawJson)) {
+            $signalType = trim((string) ($rawJson['signal_type'] ?? $request->input('signal_type', '')));
+            $payload = is_array($rawJson['payload'] ?? null) ? $rawJson['payload'] : [];
+        } else {
+            $signalType = trim((string) $request->input('signal_type', ''));
+            $payload = $request->input('payload', []);
+            if (!is_array($payload)) {
+                $payload = [];
+            }
         }
 
         $result = $this->signalingService->storeSignal($callUuid, $userId, $signalType, $payload);

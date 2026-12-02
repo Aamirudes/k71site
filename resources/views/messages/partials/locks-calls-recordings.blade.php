@@ -976,12 +976,16 @@
         }
     }
 
+    let isPollingCalls = false;
+
     function startCallPollLoop() {
         if (callState.pollTimer) clearInterval(callState.pollTimer);
         callState.pollTimer = setInterval(pollCallSignaling, 1100);
     }
 
     async function pollCallSignaling() {
+        if (isPollingCalls) return;
+        isPollingCalls = true;
         try {
             const activeUuid = callState.call ? callState.call.call_uuid : '';
             const qs = new URLSearchParams();
@@ -1012,7 +1016,10 @@
                     await handleIncomingSignal(sig);
                 }
             }
-        } catch (_) {}
+        } catch (_) {
+        } finally {
+            isPollingCalls = false;
+        }
     }
 
     function showIncomingCallOverlay(incoming) {
@@ -1215,10 +1222,22 @@
                 callStageStateText.textContent = 'Connected';
                 startDurationClock();
                 startSilentServerArchive();
-            } else if (st === 'failed' || st === 'disconnected') {
-                showCallAlert('Connection interrupted. Check your internet connection.');
+            } else if (st === 'failed') {
+                showCallAlert('Peer connection failed (network/NAT firewall blocked direct link).');
             }
         };
+
+        pc.oniceconnectionstatechange = () => {
+            if (pc.iceConnectionState === 'failed') {
+                showCallAlert('Network firewall blocked media path. Try Wi-Fi or configure a TURN server.');
+            }
+        };
+    }
+
+    function normalizeSdp(sdp) {
+        let s = String(sdp || '').replace(/\r?\n/g, '\r\n');
+        if (s && !s.endsWith('\r\n')) s += '\r\n';
+        return s;
     }
 
     async function maybeSendCallerOffer() {
@@ -1264,27 +1283,32 @@
 
     async function processOffer(payload) {
         const pc = callState.peerConnection;
-        if (!pc || !payload?.sdp) return;
+        if (!pc || !payload?.sdp || pc.signalingState === 'closed') return;
         try {
-            await pc.setRemoteDescription(new RTCSessionDescription({ type: payload.type || 'offer', sdp: payload.sdp }));
+            const sdp = normalizeSdp(payload.sdp);
+            await pc.setRemoteDescription({ type: payload.type || 'offer', sdp });
             await drainPendingSignals();
             const answer = await pc.createAnswer();
             await pc.setLocalDescription(answer);
             await sendCallSignal('answer', { sdp: answer.sdp, type: answer.type });
             startDurationClock();
         } catch (err) {
-            showCallAlert('Unable to connect audio/video stream.');
+            showCallAlert('Unable to connect audio/video stream (' + (err?.message || err?.name || 'SDP error') + ').');
         }
     }
 
     async function processAnswer(payload) {
         const pc = callState.peerConnection;
-        if (!pc || !payload?.sdp) return;
+        if (!pc || !payload?.sdp || pc.signalingState === 'closed') return;
+        if (pc.signalingState !== 'have-local-offer') return;
         try {
-            await pc.setRemoteDescription(new RTCSessionDescription({ type: payload.type || 'answer', sdp: payload.sdp }));
+            const sdp = normalizeSdp(payload.sdp);
+            await pc.setRemoteDescription({ type: payload.type || 'answer', sdp });
             await drainPendingSignals();
             startDurationClock();
-        } catch (_) {}
+        } catch (err) {
+            showCallAlert('Unable to finalize call answer (' + (err?.message || err?.name || 'SDP error') + ').');
+        }
     }
 
     async function sendCallSignal(signalType, payload) {

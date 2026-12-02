@@ -300,28 +300,34 @@ class K71MessagesCallRecordingLockTest extends TestCase
             ->assertOk()
             ->assertJsonPath('call.status', 'active');
 
-        // Offer -> Answer -> ICE Candidate exchange
+        // Offer -> Answer -> ICE Candidate exchange preserving exact WebRTC CRLF endings
+        $rawOfferSdp = "v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\na=sendrecv\r\n";
         $this->actingAs($this->alice)
             ->postJson('/chat/api/calls/' . $callUuid . '/signal', [
                 'signal_type' => 'offer',
-                'payload' => ['type' => 'offer', 'sdp' => 'v=0 fake-sdp-offer'],
+                'payload' => ['type' => 'offer', 'sdp' => $rawOfferSdp],
             ])
             ->assertOk();
 
         $bobPoll = $this->actingAs($this->bob)
             ->getJson('/chat/api/calls/poll?call_uuid=' . $callUuid . '&after_signal_id=0');
-        $bobPoll->assertOk()->assertJsonPath('signals.0.signal_type', 'offer');
+        $bobPoll->assertOk()
+            ->assertJsonPath('signals.0.signal_type', 'offer')
+            ->assertJsonPath('signals.0.payload.sdp', $rawOfferSdp);
 
+        $rawAnswerSdp = "v=0\r\no=- 3 4 IN IP4 127.0.0.1\r\na=sendrecv\r\n";
         $this->actingAs($this->bob)
             ->postJson('/chat/api/calls/' . $callUuid . '/signal', [
                 'signal_type' => 'answer',
-                'payload' => ['type' => 'answer', 'sdp' => 'v=0 fake-sdp-answer'],
+                'payload' => ['type' => 'answer', 'sdp' => $rawAnswerSdp],
             ])
             ->assertOk();
 
         $alicePoll = $this->actingAs($this->alice)
             ->getJson('/chat/api/calls/poll?call_uuid=' . $callUuid . '&after_signal_id=0');
-        $alicePoll->assertOk()->assertJsonPath('signals.0.signal_type', 'answer');
+        $alicePoll->assertOk()
+            ->assertJsonPath('signals.0.signal_type', 'answer')
+            ->assertJsonPath('signals.0.payload.sdp', $rawAnswerSdp);
 
         // End call cleanly
         $this->actingAs($this->alice)
