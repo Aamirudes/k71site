@@ -2449,7 +2449,7 @@
                     </div>
                 </div>
 
-                <!-- Instagram Dual Inbox Segmented Tabs (Primary, Requests, Recordings) -->
+                <!-- Instagram Dual Inbox Segmented Tabs (Primary vs Requests) -->
                 <div class="glass-tabs-bar">
                     <button type="button" class="glass-tab-btn active" id="tabPrimaryBtn" data-tab="primary">
                         <span>Primary</span>
@@ -2457,9 +2457,6 @@
                     <button type="button" class="glass-tab-btn" id="tabRequestsBtn" data-tab="requests">
                         <span>Requests</span>
                         <span class="glass-tab-badge" id="requestsCountBadge" style="display: none;">0</span>
-                    </button>
-                    <button type="button" class="glass-tab-btn" id="tabRecordingsBtn" data-tab="recordings">
-                        <span>Recordings</span>
                     </button>
                 </div>
 
@@ -2729,36 +2726,6 @@
                     </div>
                 </div>
 
-                <!-- 3. INTEGRATED CALL RECORDINGS LIBRARY PANE -->
-                <div id="k71RecordingsPane">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--glass-border,rgba(148,163,184,0.22));padding-bottom:12px;">
-                        <div style="display:flex;align-items:center;gap:10px;">
-                            <button type="button" class="glass-back-btn" id="k71RecMobileBackBtn" title="Back to Inbox" aria-label="Back to Inbox">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="19" y1="12" x2="5" y2="12"></line>
-                                    <polyline points="12 19 5 12 12 5"></polyline>
-                                </svg>
-                            </button>
-                            <div>
-                                <h2 style="margin:0;font-size:18px;font-weight:800;letter-spacing:-0.02em;">Call Recordings</h2>
-                                <p style="margin:2px 0 0;font-size:12px;color:var(--color-text-muted);">Mutual-consent encrypted voice and video recordings stored privately.</p>
-                            </div>
-                        </div>
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                            <select id="k71RecFilterType" class="glass-search-input" style="width:auto;padding:7px 12px;border-radius:12px;border:1px solid var(--glass-border,rgba(148,163,184,0.3));font-size:12.5px;">
-                                <option value="all">All Types</option>
-                                <option value="voice">Voice Calls</option>
-                                <option value="video">Video Calls</option>
-                            </select>
-                            <input type="date" id="k71RecFilterDateFrom" class="glass-search-input" style="width:auto;padding:7px 10px;border-radius:12px;border:1px solid var(--glass-border,rgba(148,163,184,0.3));font-size:12.5px;" title="From Date">
-                            <input type="text" id="k71RecFilterSearch" class="glass-search-input" placeholder="Filter by @username..." style="width:170px;padding:7px 12px;border-radius:12px;border:1px solid var(--glass-border,rgba(148,163,184,0.3));font-size:12.5px;">
-                        </div>
-                    </div>
-                    <div id="k71RecordingsGrid" class="k71-recordings-grid">
-                        <div style="padding:36px;text-align:center;color:var(--color-text-muted);font-size:13px;">Loading private call recordings...</div>
-                    </div>
-                </div>
-
             </main>
         </div>
 
@@ -2944,8 +2911,6 @@
         const emojiDrawer = document.getElementById('glassEmojiDrawer');
         const tabPrimaryBtn = document.getElementById('tabPrimaryBtn');
         const tabRequestsBtn = document.getElementById('tabRequestsBtn');
-        const tabRecordingsBtn = document.getElementById('tabRecordingsBtn');
-        const recordingsPane = document.getElementById('k71RecordingsPane');
         const requestsCountBadge = document.getElementById('requestsCountBadge');
         const requestBanner = document.getElementById('glassRequestBanner');
         const requestBannerTitle = document.getElementById('requestBannerTitle');
@@ -2970,48 +2935,21 @@
         // ---------------------------------------------------------------------
         function switchTab(tab) {
             currentTab = tab;
-            if (tabPrimaryBtn) tabPrimaryBtn.classList.toggle('active', tab === 'primary');
-            if (tabRequestsBtn) tabRequestsBtn.classList.toggle('active', tab === 'requests');
-            if (tabRecordingsBtn) tabRecordingsBtn.classList.toggle('active', tab === 'recordings');
-
-            if (tab === 'recordings') {
-                if (activeChat) activeChat.style.display = 'none';
-                if (emptyState) emptyState.style.display = 'none';
-                if (recordingsPane) recordingsPane.style.display = 'flex';
-                if (window.innerWidth <= 768) {
-                    mainContainer.classList.add('chat-active');
-                    document.body.classList.add('chat-active');
-                }
-                if (window.K71ChatFeatures && window.K71ChatFeatures.fetchAndRenderRecordings) {
-                    window.K71ChatFeatures.fetchAndRenderRecordings();
-                }
-                return;
-            }
-
-            if (recordingsPane) recordingsPane.style.display = 'none';
-            if (!currentConversationId && emptyState) {
-                emptyState.style.display = 'flex';
+            if (tab === 'requests') {
+                tabRequestsBtn.classList.add('active');
+                tabPrimaryBtn.classList.remove('active');
+            } else {
+                tabPrimaryBtn.classList.add('active');
+                tabRequestsBtn.classList.remove('active');
             }
             fetchConversations(false);
         }
 
         tabPrimaryBtn.addEventListener('click', () => switchTab('primary'));
         tabRequestsBtn.addEventListener('click', () => switchTab('requests'));
-        if (tabRecordingsBtn) {
-            tabRecordingsBtn.addEventListener('click', () => switchTab('recordings'));
-        }
-        const recMobileBackBtn = document.getElementById('k71RecMobileBackBtn');
-        if (recMobileBackBtn) {
-            recMobileBackBtn.addEventListener('click', () => {
-                mainContainer.classList.remove('chat-active');
-                document.body.classList.remove('chat-active');
-                switchTab('primary');
-            });
-        }
 
         function fetchConversations(silent = false) {
-            const apiTab = (currentTab === 'recordings') ? 'primary' : currentTab;
-            fetch(`/chat/api/conversations?tab=${encodeURIComponent(apiTab)}`, {
+            fetch(`/chat/api/conversations?tab=${encodeURIComponent(currentTab)}`, {
                 method: 'GET',
                 headers: { 'Accept': 'application/json' },
                 credentials: 'same-origin'
@@ -3259,7 +3197,6 @@
             hasMoreChatHistory = true;
             isFetchingOlderHistory = false;
 
-            if (recordingsPane) recordingsPane.style.display = 'none';
             mainContainer.classList.add('chat-active');
             document.body.classList.add('chat-active');
             emptyState.style.display = 'none';
@@ -5688,11 +5625,6 @@
                 showGlassToast('Chat locked with 4-digit PIN', 'info');
             },
             refreshConversations: () => fetchConversations(false),
-            refreshRecordingsIfVisible: () => {
-                if (currentTab === 'recordings' && window.K71ChatFeatures) {
-                    window.K71ChatFeatures.fetchAndRenderRecordings();
-                }
-            },
             toast: (msg) => showGlassToast(msg, 'info'),
         };
 

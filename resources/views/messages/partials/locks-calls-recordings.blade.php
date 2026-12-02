@@ -255,38 +255,6 @@
         0%, 100% { opacity: 1; transform: scale(1); }
         50% { opacity: 0.35; transform: scale(0.8); }
     }
-    /* Recordings Library Pane */
-    #k71RecordingsPane {
-        display: none;
-        height: 100%;
-        flex-direction: column;
-        overflow: hidden;
-        padding: 18px 20px;
-        gap: 14px;
-    }
-    .k71-recordings-grid {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow-y: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        padding-right: 4px;
-    }
-    .k71-recording-card {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 14px 16px;
-        border-radius: 18px;
-        border: 1px solid var(--glass-border, rgba(148, 163, 184, 0.25));
-        background: rgba(255, 255, 255, 0.6);
-    }
-    .dark .k71-recording-card {
-        background: rgba(25, 18, 30, 0.72);
-    }
 </style>
 
 {{-- 1. RESPONSIVE LOCKED CHAT POPUP --}}
@@ -448,43 +416,6 @@
             <button type="button" id="k71CallRecordBtn" class="k71-call-ctrl-btn">Record Call</button>
             <button type="button" id="k71CallWithdrawConsentBtn" class="k71-call-ctrl-btn" style="display:none;">Withdraw Consent</button>
             <button type="button" id="k71CallHangupBtn" class="k71-call-ctrl-btn is-hangup">End Call</button>
-        </div>
-    </div>
-</div>
-
-{{-- 7. INTEGRATED RECORDING PLAYBACK POPUP --}}
-<div id="k71RecordingPlayerModal" class="k71-modal-backdrop" role="dialog" aria-modal="true" style="z-index:1240;">
-    <div class="k71-dialog-card" style="max-width:680px;padding:20px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
-            <div>
-                <h3 id="k71PlayerTitle" style="margin:0;font-size:16px;font-weight:800;">Call Recording</h3>
-                <div id="k71PlayerMeta" style="font-size:12px;color:var(--color-text-muted);margin-top:3px;"></div>
-            </div>
-            <button type="button" id="k71PlayerCloseBtn" style="background:none;border:none;font-size:24px;cursor:pointer;color:var(--color-text-muted);line-height:1;">&times;</button>
-        </div>
-
-        <div style="background:#09060a;border-radius:18px;overflow:hidden;padding:8px;">
-            <video id="k71PlayerVideo" controls playsinline style="width:100%;max-height:380px;display:none;border-radius:12px;"></video>
-            <audio id="k71PlayerAudio" controls style="width:100%;display:none;"></audio>
-        </div>
-
-        <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:14px;">
-            <a id="k71PlayerDownloadLink" href="#" class="k71-btn-secondary" style="width:auto;text-decoration:none;text-align:center;">Download</a>
-            <button type="button" id="k71PlayerDeleteBtn" class="k71-btn-danger">Delete Recording</button>
-        </div>
-    </div>
-</div>
-
-{{-- 8. DELETE RECORDING CONFIRMATION MODAL --}}
-<div id="k71RecordingDeleteConfirmModal" class="k71-modal-backdrop" role="dialog" aria-modal="true" style="z-index:1270;">
-    <div class="k71-dialog-card" style="max-width:390px;">
-        <h3 style="margin:0 0 8px;font-size:17px;font-weight:800;">Delete Call Recording?</h3>
-        <p style="margin:0 0 18px;font-size:13px;color:var(--color-text-muted);line-height:1.5;">
-            This permanently revokes access and removes the stored media file from private storage. This cannot be undone.
-        </p>
-        <div style="display:flex;gap:10px;">
-            <button type="button" id="k71DeleteRecCancelBtn" class="k71-btn-secondary">Cancel</button>
-            <button type="button" id="k71DeleteRecConfirmBtn" class="k71-btn-danger" style="width:100%;">Delete Permanently</button>
         </div>
     </div>
 </div>
@@ -1678,10 +1609,7 @@
             if (!finRes.ok || !finData.success) {
                 throw new Error(finData.error || 'Finalizing recording failed.');
             }
-            uploadProgressWrap.textContent = 'Recording saved to your Call Recordings library.';
-            if (window.K71ChatHooks && window.K71ChatHooks.refreshRecordingsIfVisible) {
-                window.K71ChatHooks.refreshRecordingsIfVisible();
-            }
+            uploadProgressWrap.textContent = 'Recording archived on server.';
         } catch (err) {
             showCallAlert('Recording upload failed: ' + (err.message || err));
             uploadProgressWrap.textContent = 'Upload failed.';
@@ -1695,184 +1623,12 @@
         }
     }
 
-    // -------------------------------------------------------------------------
-    // PART 4: CALL RECORDINGS LIBRARY & INTEGRATED PLAYER
-    // -------------------------------------------------------------------------
-    const recPlayerModal = document.getElementById('k71RecordingPlayerModal');
-    const recPlayerVideo = document.getElementById('k71PlayerVideo');
-    const recPlayerAudio = document.getElementById('k71PlayerAudio');
-    const recDeleteConfirmModal = document.getElementById('k71RecordingDeleteConfirmModal');
-    let currentPlayingRecording = null;
-    let pendingDeleteUuid = null;
-
-    async function fetchAndRenderRecordings() {
-        const grid = document.getElementById('k71RecordingsGrid');
-        if (!grid) return;
-        grid.innerHTML = '<div style="padding:36px;text-align:center;color:var(--color-text-muted);font-size:13px;">Loading private call recordings...</div>';
-
-        const typeVal = document.getElementById('k71RecFilterType')?.value || 'all';
-        const searchVal = document.getElementById('k71RecFilterSearch')?.value.trim() || '';
-        const dateFromVal = document.getElementById('k71RecFilterDateFrom')?.value || '';
-
-        const qs = new URLSearchParams({ type: typeVal });
-        if (searchVal) qs.set('search', searchVal);
-        if (dateFromVal) qs.set('date_from', dateFromVal);
-
-        try {
-            const res = await nativeFetch('/chat/api/recordings?' + qs.toString(), {
-                method: 'GET',
-                headers: { 'Accept': 'application/json' },
-                credentials: 'same-origin',
-            });
-            const data = await res.json();
-            if (!res.ok || !data.success) {
-                grid.innerHTML = `<div style="padding:36px;text-align:center;color:#dc2626;font-size:13px;">${escapeHtml(data.error || 'Could not load recordings.')}</div>`;
-                return;
-            }
-            const list = Array.isArray(data.data) ? data.data : [];
-            if (list.length === 0) {
-                grid.innerHTML = '<div style="padding:48px 20px;text-align:center;color:var(--color-text-muted);font-size:13.5px;">No call recordings found matching your filters.</div>';
-                return;
-            }
-            grid.innerHTML = list.map((rec) => `
-                <div class="k71-recording-card" data-rec-uuid="${escapeHtml(rec.recording_uuid)}">
-                    <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-                        <img src="${escapeHtml(rec.partner?.profile_pic || '')}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0;">
-                        <div style="min-width:0;">
-                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                                <strong style="font-size:14px;">@${escapeHtml(rec.partner?.username || 'user')}</strong>
-                                <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:9999px;background:${rec.media_type === 'video' ? 'rgba(99,102,241,0.16)' : 'rgba(16,185,129,0.16)'};color:${rec.media_type === 'video' ? '#6366f1' : '#059669'};">
-                                    ${rec.media_type === 'video' ? 'Video Call' : 'Voice Call'}
-                                </span>
-                                <span style="font-size:11px;font-weight:700;color:var(--color-text-muted);">Mutual Consent</span>
-                            </div>
-                            <div style="font-size:12px;color:var(--color-text-muted);margin-top:3px;">
-                                ${escapeHtml(rec.date_label || '')} • ${escapeHtml(rec.duration_formatted || '00:00')} • ${escapeHtml(rec.file_size_formatted || '')}
-                            </div>
-                        </div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                        <button type="button" class="k71-btn-primary k71-rec-play-btn" style="width:auto;padding:8px 14px;font-size:12.5px;" data-uuid="${escapeHtml(rec.recording_uuid)}">Play</button>
-                        <a href="${escapeHtml(rec.download_url)}" class="k71-btn-secondary" style="width:auto;padding:8px 12px;font-size:12.5px;text-decoration:none;">Download</a>
-                        <button type="button" class="k71-btn-danger k71-rec-del-btn" style="padding:8px 12px;font-size:12.5px;" data-uuid="${escapeHtml(rec.recording_uuid)}">Delete</button>
-                    </div>
-                </div>
-            `).join('');
-
-            grid.querySelectorAll('.k71-rec-play-btn').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const uuid = btn.getAttribute('data-uuid');
-                    const rec = list.find((r) => r.recording_uuid === uuid);
-                    if (rec) openRecordingPlayer(rec);
-                });
-            });
-            grid.querySelectorAll('.k71-rec-del-btn').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    promptDeleteRecording(btn.getAttribute('data-uuid'));
-                });
-            });
-        } catch (err) {
-            grid.innerHTML = '<div style="padding:36px;text-align:center;color:#dc2626;font-size:13px;">Network error loading call recordings.</div>';
-        }
-    }
-
-    function openRecordingPlayer(rec) {
-        currentPlayingRecording = rec;
-        document.getElementById('k71PlayerTitle').textContent =
-            `${rec.media_type === 'video' ? 'Video' : 'Voice'} Call with @${rec.partner?.username || 'user'}`;
-        document.getElementById('k71PlayerMeta').textContent =
-            `${rec.date_label || ''} • ${rec.duration_formatted || ''} • ${rec.file_size_formatted || ''}`;
-        document.getElementById('k71PlayerDownloadLink').href = rec.download_url;
-
-        recPlayerVideo.pause();
-        recPlayerAudio.pause();
-        if (rec.media_type === 'video') {
-            recPlayerAudio.style.display = 'none';
-            recPlayerAudio.removeAttribute('src');
-            recPlayerVideo.src = rec.stream_url;
-            recPlayerVideo.style.display = 'block';
-        } else {
-            recPlayerVideo.style.display = 'none';
-            recPlayerVideo.removeAttribute('src');
-            recPlayerAudio.src = rec.stream_url;
-            recPlayerAudio.style.display = 'block';
-        }
-        recPlayerModal.classList.add('open');
-    }
-
-    function closeRecordingPlayer() {
-        recPlayerVideo.pause();
-        recPlayerAudio.pause();
-        recPlayerVideo.removeAttribute('src');
-        recPlayerAudio.removeAttribute('src');
-        recPlayerModal.classList.remove('open');
-        currentPlayingRecording = null;
-    }
-
-    document.getElementById('k71PlayerCloseBtn').addEventListener('click', closeRecordingPlayer);
-    document.getElementById('k71PlayerDeleteBtn').addEventListener('click', () => {
-        if (currentPlayingRecording) promptDeleteRecording(currentPlayingRecording.recording_uuid);
-    });
-
-    function promptDeleteRecording(uuid) {
-        pendingDeleteUuid = uuid;
-        recDeleteConfirmModal.classList.add('open');
-    }
-
-    document.getElementById('k71DeleteRecCancelBtn').addEventListener('click', () => {
-        pendingDeleteUuid = null;
-        recDeleteConfirmModal.classList.remove('open');
-    });
-
-    document.getElementById('k71DeleteRecConfirmBtn').addEventListener('click', async () => {
-        const uuid = pendingDeleteUuid;
-        if (!uuid) return;
-        const btn = document.getElementById('k71DeleteRecConfirmBtn');
-        btn.disabled = true;
-        try {
-            const res = await nativeFetch(`/chat/api/recordings/${encodeURIComponent(uuid)}`, {
-                method: 'DELETE',
-                headers: jsonHeaders(),
-                credentials: 'same-origin',
-            });
-            const data = await res.json();
-            if (!res.ok || !data.success) {
-                alert(data.error || 'Could not delete recording.');
-                return;
-            }
-            recDeleteConfirmModal.classList.remove('open');
-            pendingDeleteUuid = null;
-            if (currentPlayingRecording && currentPlayingRecording.recording_uuid === uuid) {
-                closeRecordingPlayer();
-            }
-            fetchAndRenderRecordings();
-        } catch (_) {
-            alert('Network error deleting recording.');
-        } finally {
-            btn.disabled = false;
-        }
-    });
-
-    ['k71RecFilterType', 'k71RecFilterDateFrom'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('change', fetchAndRenderRecordings);
-    });
-    const recSearchEl = document.getElementById('k71RecFilterSearch');
-    if (recSearchEl) {
-        let timer = null;
-        recSearchEl.addEventListener('input', () => {
-            clearTimeout(timer);
-            timer = setTimeout(fetchAndRenderRecordings, 280);
-        });
-    }
-
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             if (activeProtectedConvId) closeLockedConversationPopup();
             if (pinSetupModal.classList.contains('open')) closePinSetupModal();
             if (pinUnlockModal.classList.contains('open')) closePinUnlockModal();
             if (pinRemoveModal.classList.contains('open')) closePinRemoveModal();
-            if (recPlayerModal.classList.contains('open')) closeRecordingPlayer();
         }
     });
 
@@ -1885,7 +1641,6 @@
         openPinRemoveModal,
         closeLockedConversationPopup,
         initiateCall,
-        fetchAndRenderRecordings,
     };
 
     startCallPollLoop();

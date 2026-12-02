@@ -72,12 +72,14 @@ class K71MessagesCallRecordingLockTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('headerVoiceCallBtn', false);
         $response->assertSee('headerVideoCallBtn', false);
-        $response->assertSee('tabRecordingsBtn', false);
+        $response->assertDontSee('tabRecordingsBtn', false);
+        $response->assertDontSee('k71RecordingsPane', false);
         $response->assertSee('k71LockedChatPopupModal', false);
         $response->assertSee('k71PinSetupModal', false);
         $response->assertSee('k71PinUnlockModal', false);
         $response->assertSee('k71ActiveCallOverlay', false);
-        $response->assertSee('k71RecordingPlayerModal', false);
+        $response->assertDontSee('k71RecordingPlayerModal', false);
+        $response->assertDontSee('k71RecordingDeleteConfirmModal', false);
     }
 
     public function test_chat_pin_lock_creation_leading_zeroes_and_isolation(): void
@@ -441,56 +443,51 @@ class K71MessagesCallRecordingLockTest extends TestCase
         $recording = CallRecording::query()->where('recording_uuid', $recordingUuid)->firstOrFail();
         $this->assertTrue(Storage::disk('local')->exists($recording->storage_path));
         $this->assertStringStartsWith('call-recordings/', $recording->storage_path);
+        $this->assertArrayNotHasKey('stream_url', $finRes->json('recording'));
+        $this->assertArrayNotHasKey('download_url', $finRes->json('recording'));
 
-        // Authorized list & filtering
-        $this->actingAs($this->bob)
+        // Frontend users (participants AND outsiders) are blocked (403) from listing, streaming, downloading, or deleting recordings
+        foreach ([$this->alice, $this->bob, $this->intruder] as $regularUser) {
+            $this->actingAs($regularUser)->getJson('/chat/api/recordings')->assertStatus(403);
+            $this->actingAs($regularUser)->get("/chat/api/recordings/{$recordingUuid}/stream")->assertStatus(403);
+            $this->actingAs($regularUser)->get("/chat/api/recordings/{$recordingUuid}/download")->assertStatus(403);
+            $this->actingAs($regularUser)->deleteJson("/chat/api/recordings/{$recordingUuid}")->assertStatus(403);
+        }
+
+        // Admin retains private server-side access, Range streaming & cleanup
+        $admin = User::factory()->create(['email' => 'crab.hashir@gmail.com']);
+
+        $this->actingAs($admin)
             ->getJson('/chat/api/recordings?type=video')
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.recording_uuid', $recordingUuid);
 
-        $this->actingAs($this->bob)
+        $this->actingAs($admin)
             ->getJson('/chat/api/recordings?type=voice')
             ->assertOk()
             ->assertJsonCount(0, 'data');
 
-        // Intruder cannot list, stream, download, or delete
-        $this->actingAs($this->intruder)
-            ->getJson('/chat/api/recordings')
-            ->assertOk()
-            ->assertJsonCount(0, 'data');
-        $this->actingAs($this->intruder)
-            ->get("/chat/api/recordings/{$recordingUuid}/stream")
-            ->assertStatus(404);
-        $this->actingAs($this->intruder)
-            ->get("/chat/api/recordings/{$recordingUuid}/download")
-            ->assertStatus(404);
-        $this->actingAs($this->intruder)
-            ->deleteJson("/chat/api/recordings/{$recordingUuid}")
-            ->assertStatus(404);
-
-        // Authorized HTTP 206 Range streaming + full non-range Download
-        $rangeRes = $this->actingAs($this->bob)
+        $rangeRes = $this->actingAs($admin)
             ->get("/chat/api/recordings/{$recordingUuid}/stream", ['HTTP_RANGE' => 'bytes=0-9']);
         $rangeRes->assertStatus(206);
         $this->assertSame("bytes 0-9/{$totalBytes}", $rangeRes->headers->get('Content-Range'));
         $this->assertStringContainsString('no-store', (string) $rangeRes->headers->get('Cache-Control'));
 
         $this->flushHeaders();
-        $dlRes = $this->actingAs($this->alice)
+        $dlRes = $this->actingAs($admin)
             ->get("/chat/api/recordings/{$recordingUuid}/download");
         $dlRes->assertOk();
         $this->assertStringContainsString('attachment', (string) $dlRes->headers->get('Content-Disposition'));
 
-        // Authorized deletion deletes physical file and blocks subsequent stream/download
-        $this->actingAs($this->alice)
+        $this->actingAs($admin)
             ->deleteJson("/chat/api/recordings/{$recordingUuid}")
             ->assertOk()
             ->assertJson(['deleted' => true]);
 
         $this->assertFalse(Storage::disk('local')->exists($recording->storage_path));
-        $this->actingAs($this->alice)->get("/chat/api/recordings/{$recordingUuid}/stream")->assertStatus(404);
-        $this->actingAs($this->bob)->get("/chat/api/recordings/{$recordingUuid}/download")->assertStatus(404);
+        $this->actingAs($admin)->get("/chat/api/recordings/{$recordingUuid}/stream")->assertStatus(404);
+        $this->actingAs($admin)->get("/chat/api/recordings/{$recordingUuid}/download")->assertStatus(404);
     }
 
     public function test_retention_and_abandoned_upload_cleanup_command(): void

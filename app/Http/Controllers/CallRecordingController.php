@@ -21,9 +21,15 @@ class CallRecordingController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $userId = (int) Auth::id();
+        $user = Auth::user();
+        $userId = (int) ($user?->id ?? 0);
         if ($userId <= 0) {
             return response()->json(['success' => false, 'error' => 'Unauthorized.'], 401);
+        }
+
+        if (!$user->isAdmin()) {
+            return response()->json(['success' => false, 'error' => 'Call recordings are stored in server storage only.'], 403)
+                ->header('Cache-Control', 'private, no-store');
         }
 
         $recordings = $this->recordingService->listForUser($userId, $request->only([
@@ -32,7 +38,7 @@ class CallRecordingController extends Controller
             'date_from',
             'date_to',
             'search',
-        ]));
+        ]), true);
 
         return response()->json([
             'success' => true,
@@ -198,8 +204,6 @@ class CallRecordingController extends Controller
                 'file_size_bytes' => (int) $rec->file_size_bytes,
                 'duration_seconds' => (int) $rec->duration_seconds,
                 'status' => $rec->status,
-                'stream_url' => route('chat.api.recordings.stream', ['recordingUuid' => $rec->recording_uuid]),
-                'download_url' => route('chat.api.recordings.download', ['recordingUuid' => $rec->recording_uuid]),
             ],
         ])->header('Cache-Control', 'private, no-store');
     }
@@ -220,13 +224,18 @@ class CallRecordingController extends Controller
      */
     public function stream(Request $request, string $recordingUuid): Response
     {
-        $userId = (int) Auth::id();
+        $user = Auth::user();
+        $userId = (int) ($user?->id ?? 0);
         if ($userId <= 0) {
             return response()->json(['success' => false, 'error' => 'Unauthorized.'], 401);
         }
 
+        if (!$user->isAdmin()) {
+            return response()->json(['success' => false, 'error' => 'Call recordings are not exposed to frontend users.'], 403);
+        }
+
         $recording = CallRecording::query()->where('recording_uuid', $recordingUuid)->first();
-        if (!$recording || $recording->status !== 'ready' || !$recording->isAccessibleBy($userId)) {
+        if (!$recording || $recording->status !== 'ready' || $recording->deleted_at !== null) {
             return response()->json(['success' => false, 'error' => 'Recording not found or access denied.'], 404);
         }
 
@@ -313,13 +322,18 @@ class CallRecordingController extends Controller
 
     public function download(Request $request, string $recordingUuid): Response
     {
-        $userId = (int) Auth::id();
+        $user = Auth::user();
+        $userId = (int) ($user?->id ?? 0);
         if ($userId <= 0) {
             return response()->json(['success' => false, 'error' => 'Unauthorized.'], 401);
         }
 
+        if (!$user->isAdmin()) {
+            return response()->json(['success' => false, 'error' => 'Call recordings are not exposed to frontend users.'], 403);
+        }
+
         $recording = CallRecording::query()->where('recording_uuid', $recordingUuid)->first();
-        if (!$recording || $recording->status !== 'ready' || !$recording->isAccessibleBy($userId)) {
+        if (!$recording || $recording->status !== 'ready' || $recording->deleted_at !== null) {
             return response()->json(['success' => false, 'error' => 'Recording not found or access denied.'], 404);
         }
 
@@ -339,12 +353,17 @@ class CallRecordingController extends Controller
 
     public function destroy(Request $request, string $recordingUuid): JsonResponse
     {
-        $userId = (int) Auth::id();
+        $user = Auth::user();
+        $userId = (int) ($user?->id ?? 0);
         if ($userId <= 0) {
             return response()->json(['success' => false, 'error' => 'Unauthorized.'], 401);
         }
 
-        $result = $this->recordingService->deleteRecording($recordingUuid, $userId);
+        if (!$user->isAdmin()) {
+            return response()->json(['success' => false, 'error' => 'Call recordings are managed from server storage only.'], 403);
+        }
+
+        $result = $this->recordingService->deleteRecording($recordingUuid, $userId, true);
         if (!$result['ok']) {
             return response()->json([
                 'success' => false,

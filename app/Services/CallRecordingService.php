@@ -463,7 +463,7 @@ class CallRecordingService
     /**
      * @return array<int, array<string, mixed>>
      */
-    public function listForUser(int $userId, array $filters = []): array
+    public function listForUser(int $userId, array $filters = [], bool $isAdmin = false): array
     {
         $query = CallRecording::query()
             ->with(['callSession'])
@@ -492,8 +492,11 @@ class CallRecordingService
             $query->whereDate('created_at', '<=', $dateTo);
         }
 
-        // Fetch bounded set and enforce exact JSON owner match cleanly in PHP (cross-compatible SQLite & MySQL)
-        $rows = $query->limit(200)->get()->filter(fn (CallRecording $rec) => $rec->isAccessibleBy($userId))->values();
+        // Restrict non-admin visibility cleanly; admins inspect all stored recordings
+        $rows = $query->limit(200)->get();
+        if (!$isAdmin) {
+            $rows = $rows->filter(fn (CallRecording $rec) => $rec->isAccessibleBy($userId))->values();
+        }
 
         if ($rows->isEmpty()) {
             return [];
@@ -590,10 +593,10 @@ class CallRecordingService
      *
      * @return array{ok:bool, error?:string, status_code?:int}
      */
-    public function deleteRecording(string $recordingUuid, int $userId): array
+    public function deleteRecording(string $recordingUuid, int $userId, bool $isAdmin = false): array
     {
         $recording = CallRecording::query()->where('recording_uuid', $recordingUuid)->first();
-        if (!$recording || !$recording->isAccessibleBy($userId)) {
+        if (!$recording || (!$isAdmin && !$recording->isAccessibleBy($userId)) || $recording->status === 'deleted' || $recording->deleted_at !== null) {
             return ['ok' => false, 'status_code' => 404, 'error' => 'Recording not found or access denied.'];
         }
 
