@@ -940,6 +940,7 @@ class MessageController extends Controller
             }
 
             $tab = strtolower(trim((string) $request->input('tab', '')));
+            $lockedMap = app(\App\Services\ChatLockService::class)->getLockedMapForUser($userId, $convIds);
             $requestsCount = 0;
             $conversations = [];
             foreach ($rawConversations as $conv) {
@@ -999,20 +1000,29 @@ class MessageController extends Controller
                     continue;
                 }
 
-                $isConvTyping = (bool) \Illuminate\Support\Facades\Cache::has("chat_typing_{$conv->id}_{$recipientId}");
+                $isLocked = (bool) ($lockedMap[(int) $conv->id] ?? false);
+                $isConvTyping = $isLocked ? false : (bool) \Illuminate\Support\Facades\Cache::has("chat_typing_{$conv->id}_{$recipientId}");
 
                 $conversations[] = [
                     'id' => (int) $conv->id,
                     'status' => $convStatus,
                     'requested_by' => $conv->requested_by ? (int)$conv->requested_by : null,
+                    'is_locked' => $isLocked,
                     'recipient' => $recipientInfo,
                     'is_typing' => $isConvTyping,
-                    'last_message' => $latestMsg ? [
-                        'body' => $latestMsg->body,
-                        'is_sent_by_me' => ((int)$latestMsg->sender_id === $userId),
-                        'created_at' => $latestMsg->created_at,
-                        'time_formatted' => $this->formatChatTimeAgo($latestMsg->created_at)
-                    ] : null,
+                    'last_message' => $isLocked
+                        ? [
+                            'body' => 'Locked conversation',
+                            'is_sent_by_me' => false,
+                            'created_at' => $latestMsg?->created_at,
+                            'time_formatted' => $latestMsg ? $this->formatChatTimeAgo($latestMsg->created_at) : '',
+                        ]
+                        : ($latestMsg ? [
+                            'body' => $latestMsg->body,
+                            'is_sent_by_me' => ((int)$latestMsg->sender_id === $userId),
+                            'created_at' => $latestMsg->created_at,
+                            'time_formatted' => $this->formatChatTimeAgo($latestMsg->created_at)
+                        ] : null),
                     'unread_count' => (int) $unreadCount,
                     'last_message_at' => $conv->last_message_at
                 ];
@@ -1022,7 +1032,7 @@ class MessageController extends Controller
                 'success' => true,
                 'data' => $conversations,
                 'requests_count' => $requestsCount
-            ]);
+            ])->header('Cache-Control', 'private, no-store');
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('apiGetConversations error: ' . $e->getMessage());
             return response()->json(['success' => true, 'data' => [], 'requests_count' => 0]);
@@ -1056,6 +1066,10 @@ class MessageController extends Controller
 
             if (!$conv) {
                 return response()->json(['success' => false, 'error' => 'Conversation not found or access denied.'], 404);
+            }
+
+            if ($lockResponse = $this->guardLockedConversation($request, $userId, $conversationId)) {
+                return $lockResponse;
             }
 
             $recipientId = ($conv->user_one_id == $userId) ? (int)$conv->user_two_id : (int)$conv->user_one_id;
@@ -1161,7 +1175,7 @@ class MessageController extends Controller
                     'is_typing' => $isTyping,
                     'messages' => $formatted
                 ]
-            ]);
+            ])->header('Cache-Control', 'private, no-store');
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('apiGetMessages error: ' . $e->getMessage());
             return response()->json([
@@ -1243,6 +1257,10 @@ class MessageController extends Controller
 
             if (!$conv) {
                 return response()->json(['success' => false, 'error' => 'Conversation not found or access denied.'], 404);
+            }
+
+            if ($lockResponse = $this->guardLockedConversation($request, $userId, $conversationId)) {
+                return $lockResponse;
             }
 
             if (($conv->status ?? 'accepted') === 'declined') {
@@ -1556,6 +1574,10 @@ class MessageController extends Controller
             return response()->json(['success' => false, 'error' => 'You can only edit your own messages.'], 403);
         }
 
+        if ($lockResponse = $this->guardLockedConversation($request, $userId, (int) $msg->conversation_id)) {
+            return $lockResponse;
+        }
+
         $now = now()->toDateTimeString();
         $updatePayload = ['body' => $cleanBody];
         if (Schema::hasColumn('chat_messages', 'is_edited')) {
@@ -1793,6 +1815,10 @@ class MessageController extends Controller
             return response()->json(['success' => false, 'error' => 'Message not found or you cannot unsend this message.'], 403);
         }
 
+        if ($lockResponse = $this->guardLockedConversation($request, $userId, (int) $msg->conversation_id)) {
+            return $lockResponse;
+        }
+
         \Illuminate\Support\Facades\DB::table('chat_messages')->where('id', $messageId)->delete();
 
         // Update conversation last_message_at if needed
@@ -1897,6 +1923,10 @@ class MessageController extends Controller
 
         if (($conv->status ?? 'accepted') === 'declined') {
             return response()->json(['success' => false, 'error' => 'This message request was declined.'], 403);
+        }
+
+        if ($lockResponse = $this->guardLockedConversation($request, $userId, $conversationId)) {
+            return $lockResponse;
         }
 
         if (!$request->hasFile('photo')) {
@@ -2014,6 +2044,10 @@ class MessageController extends Controller
 
         if (($conv->status ?? 'accepted') === 'declined') {
             return response()->json(['success' => false, 'error' => 'This message request was declined.'], 403);
+        }
+
+        if ($lockResponse = $this->guardLockedConversation($request, $userId, $conversationId)) {
+            return $lockResponse;
         }
 
         if (!$request->hasFile('video')) {
@@ -2134,6 +2168,10 @@ class MessageController extends Controller
 
         if (($conv->status ?? 'accepted') === 'declined') {
             return response()->json(['success' => false, 'error' => 'This message request was declined.'], 403);
+        }
+
+        if ($lockResponse = $this->guardLockedConversation($request, $userId, $conversationId)) {
+            return $lockResponse;
         }
 
         if (!$request->hasFile('audio') && !$request->hasFile('voice')) {
@@ -2261,6 +2299,10 @@ class MessageController extends Controller
             return response()->json(['success' => false, 'error' => 'Unauthorized action on this conversation.'], 403);
         }
 
+        if ($lockResponse = $this->guardLockedConversation($request, $userId, (int) $message->conversation_id)) {
+            return $lockResponse;
+        }
+
         $reactions = [];
         if (!empty($message->reactions_json)) {
             $decoded = json_decode($message->reactions_json, true);
@@ -2290,5 +2332,25 @@ class MessageController extends Controller
             'action' => $action,
             'reactions' => $reactions,
         ]);
+    }
+
+    private function guardLockedConversation(Request $request, int $userId, int $conversationId): ?JsonResponse
+    {
+        $lockService = app(\App\Services\ChatLockService::class);
+        if (!$lockService->isLocked($userId, $conversationId)) {
+            return null;
+        }
+
+        $token = $request->header('X-Chat-Unlock-Token') ?: $request->input('unlock_token');
+        if ($lockService->hasValidUnlockToken($userId, $conversationId, is_string($token) ? $token : null)) {
+            return null;
+        }
+
+        return response()->json([
+            'success' => false,
+            'locked' => true,
+            'conversation_id' => $conversationId,
+            'error' => 'This conversation is PIN-locked. Enter your 4-digit PIN to unlock it.',
+        ], 423)->header('Cache-Control', 'private, no-store');
     }
 }

@@ -2449,7 +2449,7 @@
                     </div>
                 </div>
 
-                <!-- Instagram Dual Inbox Segmented Tabs (Primary vs Requests) -->
+                <!-- Instagram Dual Inbox Segmented Tabs (Primary, Requests, Recordings) -->
                 <div class="glass-tabs-bar">
                     <button type="button" class="glass-tab-btn active" id="tabPrimaryBtn" data-tab="primary">
                         <span>Primary</span>
@@ -2457,6 +2457,9 @@
                     <button type="button" class="glass-tab-btn" id="tabRequestsBtn" data-tab="requests">
                         <span>Requests</span>
                         <span class="glass-tab-badge" id="requestsCountBadge" style="display: none;">0</span>
+                    </button>
+                    <button type="button" class="glass-tab-btn" id="tabRecordingsBtn" data-tab="recordings">
+                        <span>Recordings</span>
                     </button>
                 </div>
 
@@ -2527,6 +2530,19 @@
                         </div>
 
                         <div class="flex items-center gap-1.5 relative">
+                            <button type="button" class="glass-icon-btn" id="headerVoiceCallBtn" title="Start Voice Call" aria-label="Voice Call">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                                </svg>
+                            </button>
+
+                            <button type="button" class="glass-icon-btn" id="headerVideoCallBtn" title="Start Video Call" aria-label="Video Call">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                                </svg>
+                            </button>
+
                             <button type="button" class="glass-icon-btn" id="headerInfoBtn" title="View Profile Details">
                                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="12" cy="12" r="10"></circle>
@@ -2578,6 +2594,9 @@
                                     </button>
                                 </div>
                                 <div class="py-1">
+                                    <button type="button" id="optLockChatToggle" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200">
+                                        <span>🔒</span> <span id="optLockChatLabel">Lock Chat with PIN</span>
+                                    </button>
                                     <button type="button" id="optMuteChat" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200">
                                         <span>🔔</span> Mute Notifications
                                     </button>
@@ -2710,6 +2729,36 @@
                     </div>
                 </div>
 
+                <!-- 3. INTEGRATED CALL RECORDINGS LIBRARY PANE -->
+                <div id="k71RecordingsPane">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--glass-border,rgba(148,163,184,0.22));padding-bottom:12px;">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <button type="button" class="glass-back-btn" id="k71RecMobileBackBtn" title="Back to Inbox" aria-label="Back to Inbox">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                                    <polyline points="12 19 5 12 12 5"></polyline>
+                                </svg>
+                            </button>
+                            <div>
+                                <h2 style="margin:0;font-size:18px;font-weight:800;letter-spacing:-0.02em;">Call Recordings</h2>
+                                <p style="margin:2px 0 0;font-size:12px;color:var(--color-text-muted);">Mutual-consent encrypted voice and video recordings stored privately.</p>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <select id="k71RecFilterType" class="glass-search-input" style="width:auto;padding:7px 12px;border-radius:12px;border:1px solid var(--glass-border,rgba(148,163,184,0.3));font-size:12.5px;">
+                                <option value="all">All Types</option>
+                                <option value="voice">Voice Calls</option>
+                                <option value="video">Video Calls</option>
+                            </select>
+                            <input type="date" id="k71RecFilterDateFrom" class="glass-search-input" style="width:auto;padding:7px 10px;border-radius:12px;border:1px solid var(--glass-border,rgba(148,163,184,0.3));font-size:12.5px;" title="From Date">
+                            <input type="text" id="k71RecFilterSearch" class="glass-search-input" placeholder="Filter by @username..." style="width:170px;padding:7px 12px;border-radius:12px;border:1px solid var(--glass-border,rgba(148,163,184,0.3));font-size:12.5px;">
+                        </div>
+                    </div>
+                    <div id="k71RecordingsGrid" class="k71-recordings-grid">
+                        <div style="padding:36px;text-align:center;color:var(--color-text-muted);font-size:13px;">Loading private call recordings...</div>
+                    </div>
+                </div>
+
             </main>
         </div>
 
@@ -2746,6 +2795,9 @@
                 <div class="glass-action-sheet-header" id="actionSheetHeader">Options</div>
                 <div class="glass-action-sheet-actions">
                     <button type="button" class="glass-action-sheet-btn edit" id="actionSheetEditBtn" style="display: none;">Edit Message</button>
+                    <button type="button" class="glass-action-sheet-btn edit" id="actionSheetLockBtn" style="display: none;">Lock Chat</button>
+                    <button type="button" class="glass-action-sheet-btn edit" id="actionSheetUnlockBtn" style="display: none;">Unlock Chat</button>
+                    <button type="button" class="glass-action-sheet-btn edit" id="actionSheetRemoveLockBtn" style="display: none;">Remove Chat Lock</button>
                     <button type="button" class="glass-action-sheet-btn danger" id="actionSheetDangerBtn">Hide</button>
                     <button type="button" class="glass-action-sheet-btn cancel" id="actionSheetCancelBtn">Cancel</button>
                 </div>
@@ -2892,6 +2944,8 @@
         const emojiDrawer = document.getElementById('glassEmojiDrawer');
         const tabPrimaryBtn = document.getElementById('tabPrimaryBtn');
         const tabRequestsBtn = document.getElementById('tabRequestsBtn');
+        const tabRecordingsBtn = document.getElementById('tabRecordingsBtn');
+        const recordingsPane = document.getElementById('k71RecordingsPane');
         const requestsCountBadge = document.getElementById('requestsCountBadge');
         const requestBanner = document.getElementById('glassRequestBanner');
         const requestBannerTitle = document.getElementById('requestBannerTitle');
@@ -2916,21 +2970,48 @@
         // ---------------------------------------------------------------------
         function switchTab(tab) {
             currentTab = tab;
-            if (tab === 'requests') {
-                tabRequestsBtn.classList.add('active');
-                tabPrimaryBtn.classList.remove('active');
-            } else {
-                tabPrimaryBtn.classList.add('active');
-                tabRequestsBtn.classList.remove('active');
+            if (tabPrimaryBtn) tabPrimaryBtn.classList.toggle('active', tab === 'primary');
+            if (tabRequestsBtn) tabRequestsBtn.classList.toggle('active', tab === 'requests');
+            if (tabRecordingsBtn) tabRecordingsBtn.classList.toggle('active', tab === 'recordings');
+
+            if (tab === 'recordings') {
+                if (activeChat) activeChat.style.display = 'none';
+                if (emptyState) emptyState.style.display = 'none';
+                if (recordingsPane) recordingsPane.style.display = 'flex';
+                if (window.innerWidth <= 768) {
+                    mainContainer.classList.add('chat-active');
+                    document.body.classList.add('chat-active');
+                }
+                if (window.K71ChatFeatures && window.K71ChatFeatures.fetchAndRenderRecordings) {
+                    window.K71ChatFeatures.fetchAndRenderRecordings();
+                }
+                return;
+            }
+
+            if (recordingsPane) recordingsPane.style.display = 'none';
+            if (!currentConversationId && emptyState) {
+                emptyState.style.display = 'flex';
             }
             fetchConversations(false);
         }
 
         tabPrimaryBtn.addEventListener('click', () => switchTab('primary'));
         tabRequestsBtn.addEventListener('click', () => switchTab('requests'));
+        if (tabRecordingsBtn) {
+            tabRecordingsBtn.addEventListener('click', () => switchTab('recordings'));
+        }
+        const recMobileBackBtn = document.getElementById('k71RecMobileBackBtn');
+        if (recMobileBackBtn) {
+            recMobileBackBtn.addEventListener('click', () => {
+                mainContainer.classList.remove('chat-active');
+                document.body.classList.remove('chat-active');
+                switchTab('primary');
+            });
+        }
 
         function fetchConversations(silent = false) {
-            fetch(`/chat/api/conversations?tab=${encodeURIComponent(currentTab)}`, {
+            const apiTab = (currentTab === 'recordings') ? 'primary' : currentTab;
+            fetch(`/chat/api/conversations?tab=${encodeURIComponent(apiTab)}`, {
                 method: 'GET',
                 headers: { 'Accept': 'application/json' },
                 credentials: 'same-origin'
@@ -2997,17 +3078,23 @@
             conversationsList.innerHTML = filtered.map(c => {
                 const isActive = (c.id === currentConversationId);
                 const isUnread = (c.unread_count > 0);
+                const isLocked = Boolean(c.is_locked);
                 const isOnline = Boolean(c.recipient && c.recipient.is_online);
-                const prefix = (c.last_message && c.last_message.is_sent_by_me) ? 'You: ' : '';
-                const lastMsgText = (c.last_message && c.last_message.body) ? c.last_message.body : 'Tap to start chatting';
+                const prefix = (!isLocked && c.last_message && c.last_message.is_sent_by_me) ? 'You: ' : '';
+                const lastMsgText = isLocked
+                    ? 'Locked conversation'
+                    : ((c.last_message && c.last_message.body) ? c.last_message.body : 'Tap to start chatting');
                 const lastMsgTime = (c.last_message && c.last_message.time_formatted) ? c.last_message.time_formatted : '';
                 const recUsername = (c.recipient && c.recipient.username) ? c.recipient.username : 'user';
                 const recName = (c.recipient && c.recipient.name) ? c.recipient.name : 'User';
                 const recAvatar = (c.recipient && c.recipient.profile_pic) ? c.recipient.profile_pic : 'https://ui-avatars.com/api/?name=User&background=1A1018&color=ECD2F3';
                 const recId = (c.recipient && c.recipient.id) ? c.recipient.id : 0;
+                const lockBadgeHtml = isLocked
+                    ? `<span class="k71-badge-lock" title="Locked with 4-digit PIN"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>`
+                    : '';
 
                 return `
-                    <li class="glass-conv-item ${isActive ? 'active' : ''}" data-conv-id="${c.id}" data-recipient-id="${recId}" data-username="${escapeHtml(recUsername)}">
+                    <li class="glass-conv-item ${isActive ? 'active' : ''}" data-conv-id="${c.id}" data-recipient-id="${recId}" data-username="${escapeHtml(recUsername)}" data-locked="${isLocked ? '1' : '0'}">
                         <div class="glass-avatar-wrap" style="position: relative;">
                             <img src="${escapeHtml(recAvatar)}" alt="${escapeHtml(recName)}" class="glass-conv-avatar">
                             ${isOnline ? '<span class="glass-online-badge" title="Active now"></span>' : ''}
@@ -3015,13 +3102,15 @@
                         </div>
                         <div class="glass-conv-details">
                             <div class="glass-conv-top">
-                                <div class="glass-conv-username">&#64;${escapeHtml(recUsername)}</div>
+                                <div class="glass-conv-username">&#64;${escapeHtml(recUsername)}${lockBadgeHtml}</div>
                                 <div class="glass-conv-time">${escapeHtml(lastMsgTime)}</div>
                             </div>
                             <div class="glass-conv-last-msg ${isUnread ? 'unread-bold' : ''}">
-                                ${c.is_typing 
-                                    ? '<span style="color:#ECD2F3; font-weight:700; display:inline-flex; align-items:center; gap:4px;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#ECD2F3; animation:igTypingBounce 1s infinite;"></span> typing...</span>'
-                                    : `<span>${escapeHtml(prefix + lastMsgText)}</span>`}
+                                ${isLocked
+                                    ? `<span class="k71-locked-preview">🔒 ${escapeHtml(lastMsgText)}</span>`
+                                    : (c.is_typing
+                                        ? '<span style="color:#ECD2F3; font-weight:700; display:inline-flex; align-items:center; gap:4px;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#ECD2F3; animation:igTypingBounce 1s infinite;"></span> typing...</span>'
+                                        : `<span>${escapeHtml(prefix + lastMsgText)}</span>`)}
                             </div>
                         </div>
                     </li>
@@ -3033,30 +3122,50 @@
                 const convId = parseInt(item.getAttribute('data-conv-id'), 10);
                 const recId = parseInt(item.getAttribute('data-recipient-id'), 10);
                 const uName = item.getAttribute('data-username') || 'user';
+                const isLocked = item.getAttribute('data-locked') === '1';
 
-                // Standard Click to open
+                // Standard Click to open (PIN prompt for locked chats!)
                 item.addEventListener('click', (e) => {
                     if (e.defaultPrevented) return;
+                    if (isLocked && window.K71ChatFeatures) {
+                        window.K71ChatFeatures.openPinUnlockModal(convId, recId, uName);
+                        return;
+                    }
                     loadConversation(convId, recId);
                 });
 
-                // Long-Press for Mobile Touch Devices (500ms)
+                // Long-Press for Mobile Touch Devices (~500ms, ignores scrolling/swiping)
                 let pressTimer = null;
+                let longPressed = false;
+                let startX = 0;
+                let startY = 0;
                 item.addEventListener('touchstart', (e) => {
+                    longPressed = false;
+                    const t = e.touches && e.touches[0];
+                    startX = t ? t.clientX : 0;
+                    startY = t ? t.clientY : 0;
                     pressTimer = setTimeout(() => {
-                        e.preventDefault();
+                        longPressed = true;
                         if (navigator.vibrate) navigator.vibrate(50);
-                        openActionSheet('conversation', convId, uName);
+                        openActionSheet('conversation', convId, uName, isLocked, recId);
                     }, 500);
-                }, { passive: false });
+                }, { passive: true });
 
-                item.addEventListener('touchend', () => clearTimeout(pressTimer));
-                item.addEventListener('touchmove', () => clearTimeout(pressTimer));
+                item.addEventListener('touchend', (e) => {
+                    clearTimeout(pressTimer);
+                    if (longPressed) e.preventDefault();
+                });
+                item.addEventListener('touchmove', (e) => {
+                    const t = e.touches && e.touches[0];
+                    if (t && (Math.abs(t.clientX - startX) > 8 || Math.abs(t.clientY - startY) > 8)) {
+                        clearTimeout(pressTimer);
+                    }
+                });
 
                 // Desktop Right-Click Context Menu
                 item.addEventListener('contextmenu', (e) => {
                     e.preventDefault();
-                    openActionSheet('conversation', convId, uName);
+                    openActionSheet('conversation', convId, uName, isLocked, recId);
                 });
             });
         }
@@ -3150,17 +3259,25 @@
             hasMoreChatHistory = true;
             isFetchingOlderHistory = false;
 
+            if (recordingsPane) recordingsPane.style.display = 'none';
             mainContainer.classList.add('chat-active');
             document.body.classList.add('chat-active');
             emptyState.style.display = 'none';
             activeChat.style.display = 'flex';
 
+            const lockOptLbl = document.getElementById('optLockChatLabel');
+            if (lockOptLbl) {
+                const isProt = window.K71ChatFeatures && window.K71ChatFeatures.hasUnlockToken(convId);
+                lockOptLbl.textContent = isProt ? 'Remove Chat Lock' : 'Lock Chat with PIN';
+            }
+
             adjustMobileLayout();
             renderConversations(filterInput.value.trim());
             updateSendButtonState();
 
-            // Instant thread restore from in-memory cache
-            if (threadMemoryCache[convId] && threadMemoryCache[convId].messages && threadMemoryCache[convId].recipient) {
+            // Instant thread restore from in-memory cache ONLY for non-locked conversations
+            const isProtected = window.K71ChatFeatures && window.K71ChatFeatures.hasUnlockToken(convId);
+            if (!isProtected && threadMemoryCache[convId] && threadMemoryCache[convId].messages && threadMemoryCache[convId].recipient) {
                 const cached = threadMemoryCache[convId];
                 currentRecipientData = cached.recipient;
                 messagesCache = cached.messages;
@@ -3320,8 +3437,25 @@
                 headers: { 'Accept': 'application/json' },
                 credentials: 'same-origin'
             })
-            .then(res => res.json())
+            .then(async res => {
+                const data = await res.json().catch(() => ({}));
+                if (res.status === 423 || data.locked) {
+                    const lockedId = currentConversationId;
+                    const recObj = conversationsCache.find(c => c.id === lockedId);
+                    currentConversationId = null;
+                    messagesCache = [];
+                    chatFeed.innerHTML = '';
+                    activeChat.style.display = 'none';
+                    emptyState.style.display = 'flex';
+                    if (window.K71ChatFeatures) {
+                        window.K71ChatFeatures.openPinUnlockModal(lockedId, recObj?.recipient?.id || null, recObj?.recipient?.username || 'user');
+                    }
+                    return null;
+                }
+                return data;
+            })
             .then(result => {
+                if (!result) return;
                 const recipient = result.recipient || (result.data ? result.data.recipient : null);
                 if (result.success && recipient) {
                     currentRecipientData = recipient;
@@ -3357,11 +3491,15 @@
                     const newMessages = result.messages || (result.data ? result.data.messages : []);
                     const wasNearBottom = isUserNearBottom();
 
-                    // Update in-memory thread cache
-                    threadMemoryCache[currentConversationId] = {
-                        messages: newMessages,
-                        recipient: recipient
-                    };
+                    // Update in-memory thread cache ONLY when conversation is not PIN-locked
+                    if (!(window.K71ChatFeatures && window.K71ChatFeatures.hasUnlockToken(currentConversationId))) {
+                        threadMemoryCache[currentConversationId] = {
+                            messages: newMessages,
+                            recipient: recipient
+                        };
+                    } else {
+                        delete threadMemoryCache[currentConversationId];
+                    }
 
                     if (!messagesCache || messagesCache.length === 0) {
                         // First load of conversation
@@ -4127,6 +4265,10 @@
         });
 
         backBtn.addEventListener('click', () => {
+            if (currentConversationId && window.K71ChatFeatures && window.K71ChatFeatures.hasUnlockToken(currentConversationId)) {
+                window.K71ChatFeatures.closeLockedConversationPopup();
+                return;
+            }
             mainContainer.classList.remove('chat-active');
             document.body.classList.remove('chat-active');
             currentConversationId = null;
@@ -4330,16 +4472,25 @@
         });
 
         const actionSheetEditBtn = document.getElementById('actionSheetEditBtn');
+        const actionSheetLockBtn = document.getElementById('actionSheetLockBtn');
+        const actionSheetUnlockBtn = document.getElementById('actionSheetUnlockBtn');
+        const actionSheetRemoveLockBtn = document.getElementById('actionSheetRemoveLockBtn');
 
-        // Instagram Long-Press Action Sheet Functions
-        function openActionSheet(type, id, label) {
-            pendingAction = { type, id, label };
+        // Instagram Long-Press & Right-Click Action Sheet Functions
+        function openActionSheet(type, id, label, isLocked = false, recipientId = null) {
+            pendingAction = { type, id, label, isLocked, recipientId };
             if (type === 'conversation') {
                 actionSheetHeader.textContent = `Chat with @${label}`;
                 if (actionSheetEditBtn) actionSheetEditBtn.style.display = 'none';
+                if (actionSheetLockBtn) actionSheetLockBtn.style.display = isLocked ? 'none' : 'block';
+                if (actionSheetUnlockBtn) actionSheetUnlockBtn.style.display = isLocked ? 'block' : 'none';
+                if (actionSheetRemoveLockBtn) actionSheetRemoveLockBtn.style.display = isLocked ? 'block' : 'none';
                 actionSheetDangerBtn.textContent = 'Hide Chat';
             } else {
                 actionSheetHeader.textContent = 'Message Options';
+                if (actionSheetLockBtn) actionSheetLockBtn.style.display = 'none';
+                if (actionSheetUnlockBtn) actionSheetUnlockBtn.style.display = 'none';
+                if (actionSheetRemoveLockBtn) actionSheetRemoveLockBtn.style.display = 'none';
                 actionSheetDangerBtn.textContent = 'Unsend Message';
 
                 const targetMsg = messagesCache.find(m => String(m.id) === String(id));
@@ -4350,6 +4501,31 @@
                 }
             }
             actionSheetModal.style.display = 'flex';
+        }
+
+        if (actionSheetLockBtn) {
+            actionSheetLockBtn.addEventListener('click', () => {
+                if (!pendingAction || pendingAction.type !== 'conversation') return;
+                const { id, label } = pendingAction;
+                closeActionSheet();
+                if (window.K71ChatFeatures) window.K71ChatFeatures.openPinSetupModal(id, label);
+            });
+        }
+        if (actionSheetUnlockBtn) {
+            actionSheetUnlockBtn.addEventListener('click', () => {
+                if (!pendingAction || pendingAction.type !== 'conversation') return;
+                const { id, recipientId, label } = pendingAction;
+                closeActionSheet();
+                if (window.K71ChatFeatures) window.K71ChatFeatures.openPinUnlockModal(id, recipientId, label);
+            });
+        }
+        if (actionSheetRemoveLockBtn) {
+            actionSheetRemoveLockBtn.addEventListener('click', () => {
+                if (!pendingAction || pendingAction.type !== 'conversation') return;
+                const { id } = pendingAction;
+                closeActionSheet();
+                if (window.K71ChatFeatures) window.K71ChatFeatures.openPinRemoveModal(id);
+            });
         }
 
         function closeActionSheet() {
@@ -5453,8 +5629,77 @@
 
         updateSendButtonState();
 
+        // Voice Call, Video Call & Header Lock Hook Buttons
+        const headerVoiceCallBtn = document.getElementById('headerVoiceCallBtn');
+        const headerVideoCallBtn = document.getElementById('headerVideoCallBtn');
+        const optLockChatToggle = document.getElementById('optLockChatToggle');
+
+        if (headerVoiceCallBtn) {
+            headerVoiceCallBtn.addEventListener('click', () => {
+                if (window.K71ChatFeatures) window.K71ChatFeatures.initiateCall(currentConversationId, 'voice');
+            });
+        }
+        if (headerVideoCallBtn) {
+            headerVideoCallBtn.addEventListener('click', () => {
+                if (window.K71ChatFeatures) window.K71ChatFeatures.initiateCall(currentConversationId, 'video');
+            });
+        }
+        if (optLockChatToggle) {
+            optLockChatToggle.addEventListener('click', () => {
+                const dropdown = document.getElementById('chatOptionsDropdown');
+                if (dropdown) dropdown.classList.add('hidden');
+                if (!currentConversationId || !window.K71ChatFeatures) return;
+                if (window.K71ChatFeatures.hasUnlockToken(currentConversationId)) {
+                    window.K71ChatFeatures.openPinRemoveModal(currentConversationId);
+                } else {
+                    window.K71ChatFeatures.openPinSetupModal(currentConversationId, headerUsername?.textContent?.replace('@', '') || 'user');
+                }
+            });
+        }
+
+        window.K71ChatHooks = {
+            getCurrentConversationId: () => currentConversationId,
+            loadUnlockedConversation: (convId, recId) => loadConversation(convId, recId),
+            clearProtectedChatState: (convId) => {
+                if (convId) delete threadMemoryCache[convId];
+                messagesCache = [];
+                chatFeed.innerHTML = '';
+                currentConversationId = null;
+                activeRecipientId = null;
+                activeChat.style.display = 'none';
+                emptyState.style.display = 'flex';
+                mainContainer.classList.remove('chat-active');
+                document.body.classList.remove('chat-active');
+                renderConversations(filterInput.value.trim());
+            },
+            onConversationLocked: (convId) => {
+                if (convId) delete threadMemoryCache[convId];
+                if (currentConversationId === convId) {
+                    messagesCache = [];
+                    chatFeed.innerHTML = '';
+                    currentConversationId = null;
+                    activeRecipientId = null;
+                    activeChat.style.display = 'none';
+                    emptyState.style.display = 'flex';
+                    mainContainer.classList.remove('chat-active');
+                    document.body.classList.remove('chat-active');
+                }
+                fetchConversations(false);
+                showGlassToast('Chat locked with 4-digit PIN', 'info');
+            },
+            refreshConversations: () => fetchConversations(false),
+            refreshRecordingsIfVisible: () => {
+                if (currentTab === 'recordings' && window.K71ChatFeatures) {
+                    window.K71ChatFeatures.fetchAndRenderRecordings();
+                }
+            },
+            toast: (msg) => showGlassToast(msg, 'info'),
+        };
+
     })();
     </script>
+
+    @include('messages.partials.locks-calls-recordings')
 
     <x-k71-hamburger />
     <x-k71-mini-cart />

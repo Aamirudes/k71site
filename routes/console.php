@@ -35,4 +35,11 @@ Artisan::command('inspire', function () {
     ->timezone('Asia/Kolkata')
     ->withoutOverlapping();
 
+// Daily private call recording retention & abandoned temp upload cleanup
+\Illuminate\Support\Facades\Schedule::command('calls:cleanup-recordings')
+    ->dailyAt('03:30')
+    ->timezone('Asia/Kolkata')
+    ->withoutOverlapping();
+
+
 

@@ -280,6 +280,36 @@ Route::middleware('web')->group(function () {
     Route::post('/chat/api/upload_voice', [\App\Http\Controllers\MessageController::class, 'apiUploadVoice'])->name('chat.api.upload_voice');
     Route::post('/chat/api/react', [\App\Http\Controllers\MessageController::class, 'apiReactMessage'])->name('chat.api.react');
     Route::get('/chat/api/unread_count', [\App\Http\Controllers\MessageController::class, 'apiGetUnreadCount'])->name('chat.api.unread_count');
+
+    // Chat PIN Lock APIs
+    Route::get('/chat/api/locks/status', [\App\Http\Controllers\ChatLockController::class, 'status'])->name('chat.api.locks.status');
+    Route::post('/chat/api/locks/lock', [\App\Http\Controllers\ChatLockController::class, 'lock'])->name('chat.api.locks.lock');
+    Route::post('/chat/api/locks/verify', [\App\Http\Controllers\ChatLockController::class, 'verify'])->middleware('throttle:20,1')->name('chat.api.locks.verify');
+    Route::post('/chat/api/locks/revoke', [\App\Http\Controllers\ChatLockController::class, 'revoke'])->name('chat.api.locks.revoke');
+    Route::post('/chat/api/locks/remove', [\App\Http\Controllers\ChatLockController::class, 'remove'])->middleware('throttle:20,1')->name('chat.api.locks.remove');
+
+    // WebRTC Voice & Video Call Signaling APIs
+    Route::post('/chat/api/calls/initiate', [\App\Http\Controllers\CallSignalingController::class, 'initiate'])->name('chat.api.calls.initiate');
+    Route::get('/chat/api/calls/poll', [\App\Http\Controllers\CallSignalingController::class, 'poll'])->name('chat.api.calls.poll');
+    Route::get('/chat/api/calls/{callUuid}/state', [\App\Http\Controllers\CallSignalingController::class, 'state'])->name('chat.api.calls.state');
+    Route::post('/chat/api/calls/{callUuid}/accept', [\App\Http\Controllers\CallSignalingController::class, 'accept'])->name('chat.api.calls.accept');
+    Route::post('/chat/api/calls/{callUuid}/decline', [\App\Http\Controllers\CallSignalingController::class, 'decline'])->name('chat.api.calls.decline');
+    Route::post('/chat/api/calls/{callUuid}/cancel', [\App\Http\Controllers\CallSignalingController::class, 'cancel'])->name('chat.api.calls.cancel');
+    Route::post('/chat/api/calls/{callUuid}/end', [\App\Http\Controllers\CallSignalingController::class, 'end'])->name('chat.api.calls.end');
+    Route::post('/chat/api/calls/{callUuid}/signal', [\App\Http\Controllers\CallSignalingController::class, 'signal'])->name('chat.api.calls.signal');
+
+    // Mutual-Consent Call Recording, Chunked Private Storage & Playback APIs
+    Route::get('/chat/api/recordings', [\App\Http\Controllers\CallRecordingController::class, 'index'])->name('chat.api.recordings.index');
+    Route::post('/chat/api/calls/{callUuid}/recording/request-consent', [\App\Http\Controllers\CallRecordingController::class, 'requestConsent'])->name('chat.api.calls.recording.request_consent');
+    Route::post('/chat/api/calls/{callUuid}/recording/consent', [\App\Http\Controllers\CallRecordingController::class, 'respondConsent'])->name('chat.api.calls.recording.consent');
+    Route::post('/chat/api/calls/{callUuid}/recording/stop', [\App\Http\Controllers\CallRecordingController::class, 'stopRecording'])->name('chat.api.calls.recording.stop');
+    Route::post('/chat/api/recordings/upload-init', [\App\Http\Controllers\CallRecordingController::class, 'initUpload'])->name('chat.api.recordings.upload_init');
+    Route::post('/chat/api/recordings/upload-chunk/{uploadUuid}', [\App\Http\Controllers\CallRecordingController::class, 'uploadChunk'])->name('chat.api.recordings.upload_chunk');
+    Route::post('/chat/api/recordings/upload-finalize/{uploadUuid}', [\App\Http\Controllers\CallRecordingController::class, 'finalizeUpload'])->name('chat.api.recordings.upload_finalize');
+    Route::post('/chat/api/recordings/upload-abort/{uploadUuid}', [\App\Http\Controllers\CallRecordingController::class, 'abortUpload'])->name('chat.api.recordings.upload_abort');
+    Route::get('/chat/api/recordings/{recordingUuid}/stream', [\App\Http\Controllers\CallRecordingController::class, 'stream'])->name('chat.api.recordings.stream');
+    Route::get('/chat/api/recordings/{recordingUuid}/download', [\App\Http\Controllers\CallRecordingController::class, 'download'])->name('chat.api.recordings.download');
+    Route::delete('/chat/api/recordings/{recordingUuid}', [\App\Http\Controllers\CallRecordingController::class, 'destroy'])->name('chat.api.recordings.destroy');
 });
 
 

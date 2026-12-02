@@ -191,4 +191,27 @@ return [
         'dark_mode' => false,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | K71 Messages: Chat PIN Locks, WebRTC Calls & Private Call Recordings
+    |--------------------------------------------------------------------------
+    */
+    'messages' => [
+        'lock_unlock_ttl_seconds' => (int) env('CHAT_LOCK_UNLOCK_TTL_SECONDS', 900),
+        'lock_max_attempts' => (int) env('CHAT_LOCK_MAX_ATTEMPTS', 5),
+        'lock_cooldown_seconds' => (int) env('CHAT_LOCK_COOLDOWN_SECONDS', 60),
+        'call_ring_timeout_seconds' => (int) env('CHAT_CALL_RING_TIMEOUT_SECONDS', 45),
+        'recording_storage_disk' => env('CALL_RECORDING_DISK', 'local'),
+        'recording_retention_days' => (int) env('CALL_RECORDING_RETENTION_DAYS', 90),
+        'recording_max_mb' => (int) env('CALL_RECORDING_MAX_MB', 250),
+        'recording_chunk_max_mb' => (int) env('CALL_RECORDING_CHUNK_MAX_MB', 8),
+        'recording_upload_ttl_hours' => (int) env('CALL_RECORDING_UPLOAD_TTL_HOURS', 6),
+        'webrtc' => [
+            'stun_urls' => array_values(array_filter(array_map('trim', explode(',', (string) env('WEBRTC_STUN_URLS', 'stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302'))))),
+            'turn_url' => env('WEBRTC_TURN_URL', ''),
+            'turn_username' => env('WEBRTC_TURN_USERNAME', ''),
+            'turn_credential' => env('WEBRTC_TURN_CREDENTIAL', ''),
+        ],
+    ],
+
 ];
