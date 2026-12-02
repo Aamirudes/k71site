@@ -67,6 +67,8 @@ class VendorSetting extends Model
         'require_dine_in_email',
         'table_games_enabled',
         'loyalty_enabled',
+        'wifi_ssid',
+        'wifi_password',
         'allergen_cross_contact_disclaimer',
         'supported_currencies_json',
         'supported_languages_json',

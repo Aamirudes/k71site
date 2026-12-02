@@ -107,6 +107,7 @@ Route::get('/food/table/{token}/live', [FoodDineInController::class, 'liveStatus
 Route::post('/food/table/{token}/settle', [FoodDineInController::class, 'settleOrSplit'])->middleware('throttle:30,1')->name('food.table.settle');
 Route::post('/food/table/{token}/receipt', [FoodDineInController::class, 'requestReceipt'])->middleware('throttle:20,1')->name('food.table.receipt');
 Route::post('/food/table/{token}/game', [FoodDineInController::class, 'submitGameAnswer'])->middleware('throttle:60,1')->name('food.table.game');
+Route::post('/food/table/{token}/review', [FoodDineInController::class, 'submitTableReview'])->middleware('throttle:20,1')->name('food.table.review');
 
 // Used Items Marketplace & Offers Routes
 Route::get('/used', [\App\Http\Controllers\UsedController::class, 'index'])->name('used.index');

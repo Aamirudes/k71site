@@ -86,6 +86,19 @@ class FoodTableSessionService
             return $table;
         }
 
+        if ($newStatus === 'available') {
+            $openSession = TableSession::where('table_id', $table->id)
+                ->whereIn('status', ['open', 'awaiting_bill'])
+                ->with('activeBill')
+                ->first();
+            if ($openSession) {
+                $msg = ($openSession->activeBill && $openSession->activeBill->remaining_paise > 0)
+                    ? 'Cannot mark table available while an outstanding bill balance exists.'
+                    : 'Cannot mark table available while a dining session is still open. Close the session first.';
+                throw ValidationException::withMessages(['status' => [$msg]]);
+            }
+        }
+
         if (!$force && isset(self::VALID_TRANSITIONS[$oldStatus]) && !in_array($newStatus, self::VALID_TRANSITIONS[$oldStatus], true)) {
             // Allow cleaning/disabled safety from operational states when authorized
             if (!in_array($newStatus, ['cleaning', 'disabled'], true)) {

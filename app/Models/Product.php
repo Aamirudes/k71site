@@ -159,7 +159,6 @@ class Product extends Model
         'food_menu_category_id' => 'integer',
         'kitchen_station_id' => 'integer',
         'allergens_json' => 'array',
-        'cross_contact_warning' => 'boolean',
         'is_allergen_free_verified' => 'boolean',
         'prep_time_mins' => 'integer',
         'menu_sort_order' => 'integer',

@@ -641,7 +641,10 @@ class ProductController extends Controller
         if ($request->has('allergens') || $request->boolean('food_settings_present')) {
             $validated['allergens_json'] = array_values(array_unique(array_filter(array_map('strtolower', (array) ($validated['allergens'] ?? [])))));
         }
-        unset($validated['allergens']);
+        unset($validated['allergens'], $validated['food_settings_present']);
+        $validated['cross_contact_warning'] = filled($validated['cross_contact_warning'] ?? null)
+            ? trim((string) $validated['cross_contact_warning'])
+            : null;
         $validated['is_allergen_free_verified'] = $request->boolean('is_allergen_free_verified');
         $validated['is_dish_available'] = $request->has('is_dish_available') ? $request->boolean('is_dish_available') : true;
         $validated['menu_sort_order'] = (int) ($validated['menu_sort_order'] ?? 0);
@@ -972,7 +975,7 @@ class ProductController extends Controller
         \Illuminate\Support\Facades\Log::error('Product creation failed: ' . $e->getMessage(), [
             'trace' => $e->getTraceAsString()
         ]);
-        return back()->withInput()->with('error', 'Unable to publish product: ' . $e->getMessage());
+        return back()->withInput()->with('error', 'Unable to publish product. Please verify all required fields and image formats and try again.');
     }
 }
 
@@ -1184,7 +1187,10 @@ class ProductController extends Controller
         if ($request->has('allergens') || $request->has('food_settings_present')) {
             $validated['allergens_json'] = array_values(array_unique(array_filter(array_map('strtolower', (array) ($validated['allergens'] ?? [])))));
         }
-        unset($validated['allergens']);
+        unset($validated['allergens'], $validated['food_settings_present']);
+        $validated['cross_contact_warning'] = filled($validated['cross_contact_warning'] ?? null)
+            ? trim((string) $validated['cross_contact_warning'])
+            : null;
         if ($request->has('food_settings_present') || $request->has('is_allergen_free_verified')) {
             $validated['is_allergen_free_verified'] = $request->boolean('is_allergen_free_verified');
         }
@@ -1598,7 +1604,7 @@ class ProductController extends Controller
             'trace' => $e->getTraceAsString(),
             'product_id' => $product->id,
         ]);
-        return back()->withInput()->with('error', 'Unable to update product: ' . $e->getMessage());
+        return back()->withInput()->with('error', 'Unable to update product. Please verify all fields and try again.');
     }
 }
 

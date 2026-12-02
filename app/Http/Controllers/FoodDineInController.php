@@ -139,6 +139,19 @@ class FoodDineInController extends Controller
             ? RestaurantGameSession::with('scores')->where('table_session_id', $session->id)->where('status', 'active')->first()
             : null;
 
+        $loyaltyPoints = ($settings?->loyalty_enabled && Auth::check())
+            ? (int) \App\Models\LoyaltyTransaction::where('vendor_id', $restaurant->id)
+                ->where('user_id', Auth::id())
+                ->sum('points_delta')
+            : 0;
+
+        $tableReview = $sessionOrders->isNotEmpty()
+            ? \App\Models\Review::whereIn('order_id', $sessionOrders->pluck('id'))
+                ->whereNull('product_id')
+                ->latest('id')
+                ->first()
+            : null;
+
         $allergenCatalog = self::ALLERGEN_CATALOG;
         $serviceRequestTypes = ServiceRequest::TYPES;
 
@@ -153,6 +166,8 @@ class FoodDineInController extends Controller
             'bill',
             'serviceRequests',
             'gameSession',
+            'loyaltyPoints',
+            'tableReview',
             'allergenCatalog',
             'serviceRequestTypes'
         ));
@@ -318,7 +333,7 @@ class FoodDineInController extends Controller
                         'variant_sku' => $variantLabel,
                         'image' => $dish->images->first()?->path ?? null,
                         'allergens' => $dish->allergens_list,
-                        'cross_contact_warning' => (bool) $dish->cross_contact_warning,
+                        'cross_contact_warning' => $dish->cross_contact_warning,
                     ],
                 ];
             }
@@ -676,6 +691,72 @@ class FoodDineInController extends Controller
         return response()->json([
             'success' => true,
             'scoreboard' => $gameSession->scores()->get(),
+        ]);
+    }
+
+    /**
+     * Quick 1-tap meal review from dine-in table after ordering.
+     */
+    public function submitTableReview(Request $request, string $token): JsonResponse
+    {
+        $table = $this->resolveValidTable($token);
+        if (!$this->hasTableAccessGranted($request, $table)) {
+            return response()->json(['success' => false, 'message' => 'Table PIN required.'], 403);
+        }
+
+        $session = $table->activeSession;
+        if (!$session) {
+            return response()->json(['success' => false, 'message' => 'No active dining session found for this table.'], 422);
+        }
+
+        $order = Order::where('table_session_id', $session->id)
+            ->whereNotIn('status', ['cancelled', 'rejected'])
+            ->latest('id')
+            ->first();
+
+        if (!$order) {
+            return response()->json(['success' => false, 'message' => 'Place at least one order at this table before leaving a meal rating.'], 422);
+        }
+
+        $validated = $request->validate([
+            'rating' => 'required|integer|min:1|max:5',
+            'body' => 'nullable|string|max:500',
+        ]);
+
+        $reviewerUserId = Auth::id() ?: $order->user_id;
+        $existing = \App\Models\Review::where('order_id', $order->id)
+            ->where('user_id', $reviewerUserId)
+            ->whereNull('product_id')
+            ->first();
+
+        if ($existing) {
+            $existing->update([
+                'rating' => (int) $validated['rating'],
+                'body' => $validated['body'] ?? $existing->body ?? 'Rated from QR dining table',
+            ]);
+            $review = $existing->fresh();
+        } else {
+            $review = \App\Models\Review::create([
+                'vendor_id' => $table->vendor_id,
+                'order_id' => $order->id,
+                'user_id' => $reviewerUserId,
+                'review_type' => 'food_restaurant',
+                'rating' => (int) $validated['rating'],
+                'title' => "Table {$table->label} Experience",
+                'body' => $validated['body'] ?? 'Rated directly from dine-in table.',
+                'is_verified_purchase' => $order->bill_status === 'paid' || $order->payment_status === 'paid',
+                'is_approved' => true,
+            ]);
+        }
+
+        if ($table->vendor) {
+            $this->foodService->refreshRestaurantRatingCache($table->vendor);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Thank you! Your meal review has been posted.',
+            'review' => $review,
         ]);
     }
 }

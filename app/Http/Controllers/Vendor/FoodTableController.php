@@ -48,7 +48,63 @@ class FoodTableController extends Controller
 
         $allTables = RestaurantTable::where('vendor_id', $vendor->id)->orderBy('label')->get();
 
-        return view('vendor.food.tables', compact('vendor', 'areas', 'unassignedTables', 'serviceRequests', 'allTables'));
+        $todayOrdersQuery = \App\Models\Order::where('vendor_id', $vendor->id)
+            ->where(fn ($q) => $q->where('order_type', 'like', 'food_%')->orWhereNotNull('service_mode'))
+            ->where('created_at', '>=', now()->startOfDay())
+            ->whereNotIn('status', ['cancelled', 'rejected']);
+
+        $overviewStats = [
+            'total_tables' => $allTables->count(),
+            'occupied_tables' => $allTables->filter(fn ($t) => $t->status !== 'available' && $t->status !== 'disabled')->count(),
+            'today_orders' => (clone $todayOrdersQuery)->count(),
+            'today_sales_paise' => (int) (clone $todayOrdersQuery)->sum('total_amount'),
+            'pending_requests' => $serviceRequests->count(),
+            'open_bills' => \App\Models\RestaurantBill::where('vendor_id', $vendor->id)
+                ->whereIn('status', ['open', 'partially_paid'])
+                ->count(),
+        ];
+
+        return view('vendor.food.tables', compact('vendor', 'areas', 'unassignedTables', 'serviceRequests', 'allTables', 'overviewStats'));
+    }
+
+    public function liveMap(Request $request)
+    {
+        $vendor = $request->attributes->get('restaurant_vendor') ?? auth()->user()->resolveRestaurantVendor();
+        $tables = RestaurantTable::with([
+            'area:id,name',
+            'activeSession.orders.items',
+            'activeSession.activeBill',
+            'serviceRequests' => fn ($sq) => $sq->whereIn('status', ['pending', 'acknowledged', 'in_progress']),
+        ])->where('vendor_id', $vendor->id)->orderBy('label')->get();
+
+        $serviceRequests = ServiceRequest::with(['table.area'])
+            ->where('vendor_id', $vendor->id)
+            ->whereIn('status', ['pending', 'acknowledged', 'in_progress'])
+            ->orderByRaw("CASE urgency WHEN 'urgent' THEN 0 ELSE 1 END")
+            ->orderBy('created_at')
+            ->get();
+
+        $todayOrdersQuery = \App\Models\Order::where('vendor_id', $vendor->id)
+            ->where(fn ($q) => $q->where('order_type', 'like', 'food_%')->orWhereNotNull('service_mode'))
+            ->where('created_at', '>=', now()->startOfDay())
+            ->whereNotIn('status', ['cancelled', 'rejected']);
+
+        return response()->json([
+            'success' => true,
+            'server_time' => now()->toIso8601String(),
+            'overview' => [
+                'total_tables' => $tables->count(),
+                'occupied_tables' => $tables->filter(fn ($t) => !in_array($t->status, ['available', 'disabled'], true))->count(),
+                'today_orders' => (clone $todayOrdersQuery)->count(),
+                'today_sales_paise' => (int) (clone $todayOrdersQuery)->sum('total_amount'),
+                'pending_requests' => $serviceRequests->count(),
+                'open_bills' => \App\Models\RestaurantBill::where('vendor_id', $vendor->id)
+                    ->whereIn('status', ['open', 'partially_paid'])
+                    ->count(),
+            ],
+            'tables' => $tables,
+            'service_requests' => $serviceRequests,
+        ]);
     }
 
     public function storeArea(Request $request)

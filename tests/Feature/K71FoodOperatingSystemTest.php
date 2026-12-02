@@ -26,7 +26,9 @@ use App\Models\Vendor;
 use App\Models\VendorSetting;
 use App\Models\VendorSubscription;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class K71FoodOperatingSystemTest extends TestCase
@@ -633,5 +635,155 @@ class K71FoodOperatingSystemTest extends TestCase
             ]),
         ]);
         $this->actingAs($owner)->get(route('vendor.food.inventory'))->assertStatus(403);
+    }
+
+    public function test_food_product_upload_with_blank_cross_contact_image_replace_delete_and_validation(): void
+    {
+        Storage::fake('public');
+
+        [$owner, $vendor] = $this->createFoodRestaurant('Fresh Corner');
+        $station = KitchenStation::create(['vendor_id' => $vendor->id, 'name' => 'Tandoor', 'code' => 'TAN']);
+        $cat = Category::firstOrCreate(['slug' => 'food-dishes'], ['name' => 'Food Dishes', 'vertical' => 'food', 'is_active' => true]);
+
+        // 1. Reproduce & verify fix for Chole Bhature creation with image + blank cross_contact_warning
+        $img1 = UploadedFile::fake()->image('chole_bhature.jpg', 800, 600);
+        $resCreate = $this->actingAs($owner)->post(route('vendor.products.store'), [
+            'title' => 'Chole Bhature',
+            'category_id' => $cat->id,
+            'vertical' => 'food',
+            'base_price' => 149,
+            'gst_rate' => 5,
+            'total_stock' => 25,
+            'status' => 'active',
+            'description' => 'Fresh Chole Bhature',
+            'kitchen_station_id' => $station->id,
+            'dietary_label' => 'veg',
+            'food_settings_present' => '1',
+            'cross_contact_warning' => '',
+            'images' => [$img1],
+        ]);
+        $resCreate->assertRedirect(route('vendor.products.index'))->assertSessionHas('success');
+
+        $product = Product::withoutGlobalScopes()->where('vendor_id', $vendor->id)->where('title', 'Chole Bhature')->with('images')->firstOrFail();
+        $this->assertNull($product->cross_contact_warning);
+        $this->assertCount(1, $product->images);
+        Storage::disk('public')->assertExists($product->images->first()->path);
+        $this->assertStringNotContainsString('127.0.0.1', $product->images->first()->url);
+
+        // Dashboard and Storefront display the uploaded product & image URL
+        $this->actingAs($owner)->get(route('vendor.products.index'))->assertOk()->assertSee('Chole Bhature')->assertSee($product->images->first()->path);
+        $this->get(route('food.restaurant', $vendor->slug))->assertOk()->assertSee('Chole Bhature')->assertSee($product->images->first()->path);
+
+        // 2. Edit + replacement image + non-empty cross_contact_warning
+        $oldImage = $product->images->first();
+        $img2 = UploadedFile::fake()->image('chole_new.png', 800, 600);
+        $resUpdate = $this->actingAs($owner)->put(route('vendor.products.update', $product->id), [
+            'title' => 'Chole Bhature Special',
+            'category_id' => $cat->id,
+            'vertical' => 'food',
+            'base_price' => 179,
+            'gst_rate' => 5,
+            'total_stock' => 30,
+            'status' => 'active',
+            'description' => 'Updated platter',
+            'dietary_label' => 'veg',
+            'food_settings_present' => '1',
+            'cross_contact_warning' => 'Contains gluten',
+            'deleted_image_ids' => [$oldImage->id],
+            'images' => [$img2],
+        ]);
+        $resUpdate->assertRedirect(route('vendor.products.index'))->assertSessionHas('success');
+
+        $product->refresh();
+        $product->load('images');
+        $this->assertEquals('Contains gluten', $product->cross_contact_warning);
+        $this->assertCount(1, $product->images);
+        Storage::disk('public')->assertMissing($oldImage->path);
+        Storage::disk('public')->assertExists($product->images->first()->path);
+
+        // 3. Create without image + invalid MIME + missing required field + clean delete
+        $this->actingAs($owner)->post(route('vendor.products.store'), [
+            'title' => 'Masala Chaas',
+            'category_id' => $cat->id,
+            'vertical' => 'food',
+            'base_price' => 60,
+            'gst_rate' => 5,
+            'total_stock' => 50,
+            'status' => 'active',
+            'description' => 'Spiced buttermilk',
+        ])->assertRedirect(route('vendor.products.index'))->assertSessionHas('success');
+
+        $invalidFile = UploadedFile::fake()->create('malware.exe', 100, 'application/octet-stream');
+        $this->actingAs($owner)->post(route('vendor.products.store'), [
+            'title' => 'Bad Upload',
+            'category_id' => $cat->id,
+            'base_price' => 100,
+            'gst_rate' => 5,
+            'total_stock' => 10,
+            'status' => 'active',
+            'description' => 'Test',
+            'images' => [$invalidFile],
+        ])->assertSessionHasErrors('images.0');
+
+        $this->actingAs($owner)->post(route('vendor.products.store'), [
+            'vertical' => 'food',
+        ])->assertSessionHasErrors(['title', 'category_id', 'base_price', 'description']);
+
+        $newImgPath = $product->images->first()->path;
+        $this->actingAs($owner)->delete(route('vendor.products.destroy', $product->id))
+            ->assertRedirect(route('vendor.products.index'));
+        $this->assertDatabaseMissing('products', ['id' => $product->id]);
+        Storage::disk('public')->assertMissing($newImgPath);
+    }
+
+    public function test_floor_map_live_feed_staff_fire_kitchen_table_guard_and_qr_meal_review(): void
+    {
+        [$owner, $vendor] = $this->createFoodRestaurant('Zaika Test Kitchen');
+        $dish = $this->createDish($vendor, 'Paneer Makhani', 32000);
+        $table = RestaurantTable::create([
+            'vendor_id' => $vendor->id,
+            'label' => 'T5',
+            'seating_capacity' => 4,
+            'status' => 'available',
+            'qr_token' => RestaurantTable::generateUniqueToken(),
+        ]);
+
+        // Guest places QR order
+        $ordRes = $this->postJson(route('food.table.order', $table->qr_token), [
+            'items' => [['product_id' => $dish->id, 'quantity' => 1]],
+        ])->assertStatus(201);
+        $orderId = $ordRes->json('order.id');
+
+        // Restaurant cannot mark T5 'available' manually while active session & unpaid bill exist
+        $this->actingAs($owner)->put(route('vendor.food.tables.update', $table->id), [
+            'status' => 'available',
+        ])->assertSessionHasErrors('status');
+
+        // Live Floor Map JSON feed reflects real table count & active order
+        $this->actingAs($owner)->getJson(route('vendor.food.tables.live'))
+            ->assertOk()
+            ->assertJsonPath('overview.total_tables', 1)
+            ->assertJsonPath('overview.occupied_tables', 1);
+
+        // Staff clicks "Send to kitchen ->" from dark Orders queue
+        $this->actingAs($owner)->post(route('vendor.food.orders.fire_kitchen', $orderId))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $order = Order::with('items')->findOrFail($orderId);
+        $this->assertEquals('processing', $order->status);
+        $this->assertEquals('preparing', $order->items->first()->kds_status);
+
+        // Guest submits 1-tap 5-star meal review from QR dining table
+        $this->postJson(route('food.table.review', $table->qr_token), [
+            'rating' => 5,
+            'body' => 'Amazing curry and fast waiter service!',
+        ])->assertOk()->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('reviews', [
+            'vendor_id' => $vendor->id,
+            'order_id' => $order->id,
+            'rating' => 5,
+        ]);
     }
 }

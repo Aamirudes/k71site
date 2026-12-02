@@ -181,6 +181,7 @@ Route::middleware(['auth'])->prefix('vendor/food')->name('vendor.food.')->group(
     // Tables, Floor Plan, QR Ordering & Waiter Calls
     Route::middleware(['restaurant.access:manage_tables,allow_qr_ordering'])->group(function () {
         Route::get('/tables', [\App\Http\Controllers\Vendor\FoodTableController::class, 'index'])->name('tables');
+        Route::get('/tables/live', [\App\Http\Controllers\Vendor\FoodTableController::class, 'liveMap'])->name('tables.live');
         Route::post('/areas', [\App\Http\Controllers\Vendor\FoodTableController::class, 'storeArea'])->name('areas.store');
         Route::post('/tables', [\App\Http\Controllers\Vendor\FoodTableController::class, 'storeTable'])->name('tables.store');
         Route::put('/tables/{table}', [\App\Http\Controllers\Vendor\FoodTableController::class, 'updateTable'])->name('tables.update');
@@ -207,6 +208,7 @@ Route::middleware(['auth'])->prefix('vendor/food')->name('vendor.food.')->group(
     Route::middleware(['restaurant.access:manage_orders'])->group(function () {
         Route::get('/orders', [\App\Http\Controllers\Vendor\FoodOperationsController::class, 'ordersIndex'])->name('orders');
         Route::post('/pos/orders', [\App\Http\Controllers\Vendor\FoodOperationsController::class, 'createPosOrder'])->name('pos.orders.store');
+        Route::post('/orders/{order}/fire-kitchen', [\App\Http\Controllers\Vendor\FoodOperationsController::class, 'fireToKitchen'])->name('orders.fire_kitchen');
         Route::get('/orders/{order}/kot', [\App\Http\Controllers\Vendor\FoodOperationsController::class, 'printKot'])->name('orders.kot');
     });
 

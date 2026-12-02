@@ -234,28 +234,37 @@ if (!function_exists('format_image_url')) {
     function format_image_url(?string $path, ?string $fallback = null): string
     {
         if (empty($path)) {
-            return $fallback ?: asset('images/product-placeholder.svg');
+            return $fallback ?: '/images/product-placeholder.svg';
         }
 
         $path = trim($path);
 
-        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, 'data:')) {
+        if (str_starts_with($path, 'data:')) {
+            return $path;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            $parsed = parse_url($path);
+            $host = strtolower((string) ($parsed['host'] ?? ''));
+            if (in_array($host, ['127.0.0.1', 'localhost', '::1'], true)) {
+                return '/' . ltrim((string) ($parsed['path'] ?? ''), '/');
+            }
             return $path;
         }
 
         if (str_starts_with($path, 'storage/')) {
-            return asset($path);
+            return '/' . $path;
         }
 
         if (str_starts_with($path, '/storage/')) {
-            return asset(ltrim($path, '/'));
+            return $path;
         }
 
         if (str_starts_with($path, '/')) {
-            return asset(ltrim($path, '/'));
+            return $path;
         }
 
-        return asset('storage/' . ltrim($path, '/'));
+        return '/storage/' . ltrim($path, '/');
     }
 }
 

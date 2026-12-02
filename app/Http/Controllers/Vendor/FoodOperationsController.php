@@ -327,4 +327,35 @@ class FoodOperationsController extends Controller
         $order->load(['table', 'items.kitchenStation']);
         return view('vendor.food.kot_print', compact('vendor', 'order'));
     }
+
+    /**
+     * One-tap staff action ("Send to kitchen ->") moving a newly received food order directly into preparing/KDS.
+     */
+    public function fireToKitchen(Request $request, Order $order)
+    {
+        $vendor = $request->attributes->get('restaurant_vendor');
+        if ((int) $order->vendor_id !== (int) $vendor->id) {
+            abort(403);
+        }
+
+        if ($order->status === 'pending') {
+            $order->update([
+                'status' => 'processing',
+                'food_fulfillment_stage' => 'preparing',
+                'accepted_at' => $order->accepted_at ?? now(),
+                'preparing_at' => $order->preparing_at ?? now(),
+            ]);
+        }
+
+        $order->loadMissing('items');
+        foreach ($order->items as $item) {
+            if ($item->kds_status === 'queued') {
+                $this->kitchenService->updateItemKdsStatus($item, 'preparing', auth()->id());
+            }
+        }
+
+        return $request->expectsJson()
+            ? response()->json(['success' => true, 'order' => $order->fresh('items')])
+            : back()->with('success', "Order #{$order->order_number} fired to kitchen!");
+    }
 }

@@ -224,6 +224,16 @@
                         <label class="block text-xs font-bold text-gray-700 mb-1">Allergen &amp; Kitchen Cross-Contact Disclaimer</label>
                         <textarea name="allergen_cross_contact_disclaimer" rows="2" placeholder="e.g., Our kitchen handles nuts, dairy, and gluten on shared surfaces." class="w-full rounded-lg border-gray-300 text-xs">{{ old('allergen_cross_contact_disclaimer', $settings->allergen_cross_contact_disclaimer) }}</textarea>
                     </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Guest Table Wi-Fi Name (SSID)</label>
+                            <input type="text" name="wifi_ssid" maxlength="80" value="{{ old('wifi_ssid', $settings->wifi_ssid) }}" placeholder="e.g., Bistro_Guest" class="w-full rounded-lg border-gray-300 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Guest Table Wi-Fi Password</label>
+                            <input type="text" name="wifi_password" maxlength="80" value="{{ old('wifi_password', $settings->wifi_password) }}" placeholder="Optional guest password" class="w-full rounded-lg border-gray-300 text-xs">
+                        </div>
+                    </div>
                 </div>
             </div>
             @elseif($vendor->isServices())

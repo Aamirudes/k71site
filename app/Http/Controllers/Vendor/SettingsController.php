@@ -83,6 +83,8 @@ class SettingsController extends Controller
             'require_dine_in_email' => ['nullable', 'boolean'],
             'table_games_enabled' => ['nullable', 'boolean'],
             'loyalty_enabled' => ['nullable', 'boolean'],
+            'wifi_ssid' => ['nullable', 'string', 'max:80'],
+            'wifi_password' => ['nullable', 'string', 'max:80'],
             'allergen_cross_contact_disclaimer' => ['nullable', 'string', 'max:1000'],
             // Services specific settings
             'service_radius_km' => ['nullable', 'integer', 'min:1', 'max:200'],
