@@ -428,14 +428,21 @@ class CallRecordingService
 
         $this->deleteTempFolder($diskName, $upload->upload_uuid);
 
+        $finalMime = $recording->mime_type;
+        if ($detectedMime) {
+            if ($recording->media_type === 'video' && str_starts_with($detectedMime, 'video/')) {
+                $finalMime = $detectedMime;
+            } elseif ($recording->media_type === 'voice' && str_starts_with($detectedMime, 'audio/')) {
+                $finalMime = $detectedMime;
+            }
+        }
+
         $retentionDays = max(1, (int) config('marketplace.messages.recording_retention_days', 90));
         $recording->forceFill([
             'status' => 'ready',
             'file_size_bytes' => $writtenBytes,
             'duration_seconds' => max(0, $durationSeconds),
-            'mime_type' => $detectedMime && str_starts_with($detectedMime, 'audio/') || str_starts_with((string) $detectedMime, 'video/')
-                ? $detectedMime
-                : $recording->mime_type,
+            'mime_type' => $finalMime,
             'finalized_at' => now(),
             'retain_until' => now()->addDays($retentionDays),
         ])->save();

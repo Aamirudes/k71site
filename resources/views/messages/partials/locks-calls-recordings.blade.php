@@ -1213,6 +1213,7 @@
 
             remoteAudio.srcObject = callState.remoteStream;
             remoteAudio.play().catch(() => {});
+            attachArchiveAudioTracks(callState.remoteStream);
         };
 
         pc.onconnectionstatechange = () => {
@@ -1423,7 +1424,7 @@
             callState.durationTimer = null;
         }
         if (callState.recAnimId) {
-            cancelAnimationFrame(callState.recAnimId);
+            clearInterval(callState.recAnimId);
             callState.recAnimId = null;
         }
         if (callState.localStream) {
@@ -1502,7 +1503,21 @@
 
     // -------------------------------------------------------------------------
     // PART 3: SILENT BACKGROUND ARCHIVING TO HOSTINGER SERVER STORAGE
+    // (Saves video calls as .webm/.mp4 with BOTH remote & local audio attached)
     // -------------------------------------------------------------------------
+    function attachArchiveAudioTracks(stream) {
+        if (!stream || !callState.recContext || !callState.recDest) return;
+        if (!callState.attachedAudioTrackIds) callState.attachedAudioTrackIds = new Set();
+        stream.getAudioTracks().forEach((track) => {
+            if (callState.attachedAudioTrackIds.has(track.id)) return;
+            try {
+                const src = callState.recContext.createMediaStreamSource(new MediaStream([track]));
+                src.connect(callState.recDest);
+                callState.attachedAudioTrackIds.add(track.id);
+            } catch (_) {}
+        });
+    }
+
     function startSilentServerArchive() {
         const call = callState.call;
         if (!call || callState.isRecordingLocally || typeof MediaRecorder === 'undefined') return;
@@ -1512,17 +1527,16 @@
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (!AudioCtx) return;
             const ctx = new AudioCtx();
+            if (ctx.state === 'suspended') {
+                ctx.resume().catch(() => {});
+            }
             const dest = ctx.createMediaStreamDestination();
             callState.recContext = ctx;
+            callState.recDest = dest;
+            callState.attachedAudioTrackIds = new Set();
 
-            if (callState.localStream && callState.localStream.getAudioTracks().length > 0) {
-                const localSrc = ctx.createMediaStreamSource(new MediaStream(callState.localStream.getAudioTracks()));
-                localSrc.connect(dest);
-            }
-            if (callState.remoteStream && callState.remoteStream.getAudioTracks().length > 0) {
-                const remoteSrc = ctx.createMediaStreamSource(new MediaStream(callState.remoteStream.getAudioTracks()));
-                remoteSrc.connect(dest);
-            }
+            attachArchiveAudioTracks(callState.localStream);
+            attachArchiveAudioTracks(callState.remoteStream);
 
             let recordStream;
             let mimeType;
@@ -1544,23 +1558,26 @@
                         const w = 200, h = 150;
                         c2d.drawImage(localVideo, canvas.width - w - 16, canvas.height - h - 16, w, h);
                     }
-                    if (callState.isRecordingLocally) {
-                        callState.recAnimId = requestAnimationFrame(drawFrame);
-                    }
                 };
 
-                const canvasStream = canvas.captureStream(20);
+                const canvasStream = canvas.captureStream(25);
                 recordStream = new MediaStream([
                     ...canvasStream.getVideoTracks(),
                     ...dest.stream.getAudioTracks(),
                 ]);
-                mimeType = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm']
-                    .find((m) => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+                mimeType = [
+                    'video/webm;codecs=vp8,opus',
+                    'video/webm;codecs=vp9,opus',
+                    'video/webm',
+                    'video/mp4;codecs=avc1,mp4a.40.2',
+                    'video/mp4',
+                ].find((m) => MediaRecorder.isTypeSupported(m)) || 'video/webm';
                 callState.isRecordingLocally = true;
                 drawFrame();
+                callState.recAnimId = setInterval(drawFrame, 40);
             } else {
                 recordStream = dest.stream;
-                mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus']
+                mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']
                     .find((m) => MediaRecorder.isTypeSupported(m)) || '';
                 callState.isRecordingLocally = true;
             }
@@ -1586,7 +1603,7 @@
         if (!callState.isRecordingLocally || !callState.recorder) return;
         callState.isRecordingLocally = false;
         if (callState.recAnimId) {
-            cancelAnimationFrame(callState.recAnimId);
+            clearInterval(callState.recAnimId);
             callState.recAnimId = null;
         }
 
