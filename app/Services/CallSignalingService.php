@@ -115,6 +115,19 @@ class CallSignalingService
             return ['ok' => false, 'status_code' => 404, 'error' => 'Recipient account is unavailable for calls.'];
         }
 
+        // Auto-cancel any lingering ringing call previously started by this exact caller on the same conversation
+        // (prevents accidental double-tap / tab-refresh deadlock while preserving cross-call busy protection)
+        CallSession::query()
+            ->where('conversation_id', $conversationId)
+            ->where('caller_id', $callerId)
+            ->where('status', 'ringing')
+            ->update([
+                'status' => 'cancelled',
+                'ended_at' => now(),
+                'end_reason' => 'replaced',
+                'updated_at' => now(),
+            ]);
+
         $callerBusy = CallSession::query()
             ->whereIn('status', ['ringing', 'active'])
             ->where(function ($q) use ($callerId) {
@@ -137,6 +150,11 @@ class CallSignalingService
             return ['ok' => false, 'status_code' => 409, 'error' => 'User is busy on another call.'];
         }
 
+        $policy = (string) config('marketplace.messages.recording_policy', 'server_archive');
+        if (!in_array($policy, ['server_archive', 'mutual_consent'], true)) {
+            $policy = 'server_archive';
+        }
+
         $session = CallSession::query()->create([
             'call_uuid' => (string) Str::uuid(),
             'conversation_id' => $conversationId,
@@ -144,8 +162,8 @@ class CallSignalingService
             'callee_id' => $calleeId,
             'call_type' => $callType,
             'status' => 'ringing',
-            'recording_policy' => 'mutual_consent',
-            'recording_state' => 'not_started',
+            'recording_policy' => $policy,
+            'recording_state' => $policy === 'server_archive' ? 'recording' : 'not_started',
             'caller_consent_status' => 'none',
             'callee_consent_status' => 'none',
             'started_at' => now(),

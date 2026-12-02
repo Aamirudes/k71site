@@ -78,6 +78,9 @@ class K71MessagesCallRecordingLockTest extends TestCase
         $response->assertSee('k71PinSetupModal', false);
         $response->assertSee('k71PinUnlockModal', false);
         $response->assertSee('k71ActiveCallOverlay', false);
+        $response->assertDontSee('k71CallAudioOutputBtn', false);
+        $response->assertDontSee('k71CallRecordBtn', false);
+        $response->assertDontSee('k71RecordingConsentPrompt', false);
         $response->assertDontSee('k71RecordingPlayerModal', false);
         $response->assertDontSee('k71RecordingDeleteConfirmModal', false);
     }
@@ -262,10 +265,18 @@ class K71MessagesCallRecordingLockTest extends TestCase
         $callUuid = $initRes->json('call.call_uuid');
         $this->assertNotEmpty($initRes->json('ice_servers'));
 
-        // Busy enforcement while ringing/active
-        $this->actingAs($this->alice)
+        // Busy enforcement while another user tries calling Alice or Bob during ringing/active
+        $otherConvId = (int) DB::table('chat_conversations')->insertGetId([
+            'user_one_id' => min($this->alice->id, $this->intruder->id),
+            'user_two_id' => max($this->alice->id, $this->intruder->id),
+            'status' => 'accepted',
+            'requested_by' => $this->intruder->id,
+            'last_message_at' => now()->toDateTimeString(),
+        ]);
+
+        $this->actingAs($this->intruder)
             ->postJson('/chat/api/calls/initiate', [
-                'conversation_id' => $this->conversationId,
+                'conversation_id' => $otherConvId,
                 'call_type' => 'video',
             ])
             ->assertStatus(409);
@@ -335,6 +346,67 @@ class K71MessagesCallRecordingLockTest extends TestCase
 
     public function test_mutual_consent_enforcement_private_chunked_upload_range_streaming_download_and_delete(): void
     {
+        // Unanswered ringing call under server_archive policy cannot upload yet (403)
+        $callUuid = $this->actingAs($this->alice)
+            ->postJson('/chat/api/calls/initiate', [
+                'conversation_id' => $this->conversationId,
+                'call_type' => 'video',
+            ])
+            ->json('call.call_uuid');
+
+        $this->actingAs($this->alice)
+            ->postJson('/chat/api/recordings/upload-init', [
+                'call_uuid' => $callUuid,
+                'media_type' => 'video',
+                'mime_type' => 'video/webm',
+                'total_chunks' => 1,
+                'total_bytes' => 128,
+            ])
+            ->assertStatus(403);
+
+        $this->actingAs($this->alice)
+            ->postJson('/chat/api/calls/' . $callUuid . '/cancel')
+            ->assertOk();
+
+        // When call policy is mutual_consent, explicit consent from both users is still enforced
+        config(['marketplace.messages.recording_policy' => 'mutual_consent']);
+        $consentCallUuid = $this->actingAs($this->bob)
+            ->postJson('/chat/api/calls/initiate', [
+                'conversation_id' => $this->conversationId,
+                'call_type' => 'video',
+            ])
+            ->json('call.call_uuid');
+
+        $this->actingAs($this->alice)
+            ->postJson('/chat/api/calls/' . $consentCallUuid . '/accept')
+            ->assertOk();
+
+        $this->actingAs($this->bob)
+            ->postJson('/chat/api/recordings/upload-init', [
+                'call_uuid' => $consentCallUuid,
+                'media_type' => 'video',
+                'mime_type' => 'video/webm',
+                'total_chunks' => 1,
+                'total_bytes' => 128,
+            ])
+            ->assertStatus(403);
+
+        $this->actingAs($this->bob)
+            ->postJson('/chat/api/calls/' . $consentCallUuid . '/recording/request-consent')
+            ->assertOk()
+            ->assertJsonPath('call.recording_state', 'consent_requested');
+
+        $this->actingAs($this->alice)
+            ->postJson('/chat/api/calls/' . $consentCallUuid . '/recording/consent', ['decision' => 'decline'])
+            ->assertOk()
+            ->assertJsonPath('call.recording_state', 'declined');
+
+        $this->actingAs($this->bob)
+            ->postJson('/chat/api/calls/' . $consentCallUuid . '/end')
+            ->assertOk();
+
+        // Default server_archive call (Hostinger File Manager storage without user-facing buttons)
+        config(['marketplace.messages.recording_policy' => 'server_archive']);
         $callUuid = $this->actingAs($this->alice)
             ->postJson('/chat/api/calls/initiate', [
                 'conversation_id' => $this->conversationId,
@@ -345,49 +417,6 @@ class K71MessagesCallRecordingLockTest extends TestCase
         $this->actingAs($this->bob)
             ->postJson('/chat/api/calls/' . $callUuid . '/accept')
             ->assertOk();
-
-        // Recording upload blocked without mutual consent
-        $this->actingAs($this->alice)
-            ->postJson('/chat/api/recordings/upload-init', [
-                'call_uuid' => $callUuid,
-                'media_type' => 'video',
-                'mime_type' => 'video/webm',
-                'total_chunks' => 1,
-                'total_bytes' => 128,
-            ])
-            ->assertStatus(403);
-
-        // Request consent -> decline keeps upload blocked
-        $this->actingAs($this->alice)
-            ->postJson('/chat/api/calls/' . $callUuid . '/recording/request-consent')
-            ->assertOk()
-            ->assertJsonPath('call.recording_state', 'consent_requested');
-
-        $this->actingAs($this->bob)
-            ->postJson('/chat/api/calls/' . $callUuid . '/recording/consent', ['decision' => 'decline'])
-            ->assertOk()
-            ->assertJsonPath('call.recording_state', 'declined')
-            ->assertJsonPath('call.mutual_consent', false);
-
-        $this->actingAs($this->alice)
-            ->postJson('/chat/api/recordings/upload-init', [
-                'call_uuid' => $callUuid,
-                'media_type' => 'video',
-                'mime_type' => 'video/webm',
-                'total_chunks' => 1,
-                'total_bytes' => 128,
-            ])
-            ->assertStatus(403);
-
-        // New mutual consent granted
-        $this->actingAs($this->alice)
-            ->postJson('/chat/api/calls/' . $callUuid . '/recording/request-consent')
-            ->assertOk();
-        $this->actingAs($this->bob)
-            ->postJson('/chat/api/calls/' . $callUuid . '/recording/consent', ['decision' => 'accept'])
-            ->assertOk()
-            ->assertJsonPath('call.recording_state', 'recording')
-            ->assertJsonPath('call.mutual_consent', true);
 
         // Spoofed non-media upload fails server MIME validation
         $badInit = $this->actingAs($this->alice)

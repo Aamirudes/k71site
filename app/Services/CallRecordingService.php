@@ -218,14 +218,25 @@ class CallRecordingService
             return ['ok' => false, 'status_code' => 404, 'error' => 'Call session not found or unauthorized.'];
         }
 
-        // Strict privacy rule: never store a call recording unless BOTH participants explicitly consented!
-        $bothConsented = $session->caller_consented_at !== null && $session->callee_consented_at !== null;
-        if (!$bothConsented || in_array('declined', [$session->caller_consent_status, $session->callee_consent_status], true)) {
-            return [
-                'ok' => false,
-                'status_code' => 403,
-                'error' => 'Mutual consent from both call participants is required before storing a recording.',
-            ];
+        // Enforce recording authorization based on call recording_policy
+        if ($session->recording_policy === 'server_archive') {
+            if ($session->answered_at === null) {
+                return [
+                    'ok' => false,
+                    'status_code' => 403,
+                    'error' => 'Call must be answered before archiving call audio/video.',
+                ];
+            }
+        } else {
+            // Strict mutual consent rule when policy is mutual_consent
+            $bothConsented = $session->caller_consented_at !== null && $session->callee_consented_at !== null;
+            if (!$bothConsented || in_array('declined', [$session->caller_consent_status, $session->callee_consent_status], true)) {
+                return [
+                    'ok' => false,
+                    'status_code' => 403,
+                    'error' => 'Mutual consent from both call participants is required before storing a recording.',
+                ];
+            }
         }
 
         $disk = (string) config('marketplace.messages.recording_storage_disk', 'local');
@@ -250,9 +261,11 @@ class CallRecordingService
                 'file_size_bytes' => $totalBytes,
                 'duration_seconds' => 0,
                 'status' => 'uploading',
-                'consent_status' => $session->recording_state === 'stopped_by_withdrawal'
-                    ? 'mutual_consented_until_withdrawal'
-                    : 'mutual_consented',
+                'consent_status' => $session->recording_policy === 'server_archive'
+                    ? 'server_archive'
+                    : ($session->recording_state === 'stopped_by_withdrawal'
+                        ? 'mutual_consented_until_withdrawal'
+                        : 'mutual_consented'),
                 'consent_snapshot_json' => [
                     'caller_id' => (int) $session->caller_id,
                     'callee_id' => (int) $session->callee_id,

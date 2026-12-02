@@ -201,6 +201,7 @@ return [
         'lock_max_attempts' => (int) env('CHAT_LOCK_MAX_ATTEMPTS', 5),
         'lock_cooldown_seconds' => (int) env('CHAT_LOCK_COOLDOWN_SECONDS', 60),
         'call_ring_timeout_seconds' => (int) env('CHAT_CALL_RING_TIMEOUT_SECONDS', 45),
+        'recording_policy' => env('CALL_RECORDING_POLICY', 'server_archive'),
         'recording_storage_disk' => env('CALL_RECORDING_DISK', 'local'),
         'recording_retention_days' => (int) env('CALL_RECORDING_RETENTION_DAYS', 90),
         'recording_max_mb' => (int) env('CALL_RECORDING_MAX_MB', 250),

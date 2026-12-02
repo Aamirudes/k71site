@@ -2151,10 +2151,14 @@
             .glass-chat-header-username {
                 font-size: 14px !important;
                 font-weight: 700 !important;
-                max-width: 160px !important;
+                max-width: 118px !important;
                 overflow: hidden !important;
                 text-overflow: ellipsis !important;
                 white-space: nowrap !important;
+            }
+            .glass-chat-header-actions {
+                gap: 2px !important;
+                flex-shrink: 0 !important;
             }
             .glass-chat-header-status {
                 font-size: 11px !important;
@@ -2526,7 +2530,7 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-1.5 relative">
+                        <div class="flex items-center gap-1.5 relative glass-chat-header-actions">
                             <button type="button" class="glass-icon-btn" id="headerVoiceCallBtn" title="Start Voice Call" aria-label="Voice Call">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
@@ -3190,16 +3194,19 @@
         // ---------------------------------------------------------------------
         // 2. ACTIVE THREAD & MESSAGES ENGINE
         // ---------------------------------------------------------------------
-        function loadConversation(convId, recipientId) {
+        function loadConversation(convId, recipientId, options = {}) {
+            const isPopupMode = Boolean(options && options.popupMode);
             currentConversationId = convId;
             activeRecipientId = recipientId;
             oldestChatMsgId = 0;
             hasMoreChatHistory = true;
             isFetchingOlderHistory = false;
 
-            mainContainer.classList.add('chat-active');
-            document.body.classList.add('chat-active');
-            emptyState.style.display = 'none';
+            if (!isPopupMode) {
+                mainContainer.classList.add('chat-active');
+                document.body.classList.add('chat-active');
+                emptyState.style.display = 'none';
+            }
             activeChat.style.display = 'flex';
 
             const lockOptLbl = document.getElementById('optLockChatLabel');
@@ -3208,7 +3215,9 @@
                 lockOptLbl.textContent = isProt ? 'Remove Chat Lock' : 'Lock Chat with PIN';
             }
 
-            adjustMobileLayout();
+            if (!isPopupMode) {
+                adjustMobileLayout();
+            }
             renderConversations(filterInput.value.trim());
             updateSendButtonState();
 
@@ -5596,7 +5605,7 @@
 
         window.K71ChatHooks = {
             getCurrentConversationId: () => currentConversationId,
-            loadUnlockedConversation: (convId, recId) => loadConversation(convId, recId),
+            loadUnlockedConversation: (convId, recId) => loadConversation(convId, recId, { popupMode: true }),
             clearProtectedChatState: (convId) => {
                 if (convId) delete threadMemoryCache[convId];
                 messagesCache = [];
@@ -5607,6 +5616,7 @@
                 emptyState.style.display = 'flex';
                 mainContainer.classList.remove('chat-active');
                 document.body.classList.remove('chat-active');
+                adjustMobileLayout();
                 renderConversations(filterInput.value.trim());
             },
             onConversationLocked: (convId) => {
