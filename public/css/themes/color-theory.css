@@ -64,14 +64,11 @@
   color: #1d4ed8;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Color Theory (color-theory) === */
-.k71-sf-theme[data-k71-theme="color-theory"] {
-  background-color: #0f172a !important;
-  color: #f8fafc !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="color-theory"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="color-theory"] [data-bespoke-card] { transition: transform 180ms ease, box-shadow 180ms ease; }
+.k71-sf-theme[data-k71-theme="color-theory"] [data-bespoke-card]:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--t-text); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="color-theory"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="color-theory"] [data-k71-stagger-grid] {
-    grid-template-columns: 1fr !important;
-    gap: 24px !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

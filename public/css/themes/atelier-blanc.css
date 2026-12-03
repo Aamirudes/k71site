@@ -64,25 +64,10 @@
   color: #27272a;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Atelier Blanc (atelier-blanc) === */
-.k71-sf-theme[data-k71-theme="atelier-blanc"] {
-  background-color: #ffffff !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="atelier-blanc"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="atelier-blanc"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="atelier-blanc"] .k71-heading { word-break: break-word; }
 }
-.k71-sf-theme[data-k71-theme="atelier-blanc"] .k71-heading {
-  font-family: "Inter", system-ui, sans-serif !important;
-  font-weight: 500 !important;
-  letter-spacing: -0.03em;
-}
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="atelier-blanc"] [data-k71-stagger-grid] {
-    grid-template-columns: 1fr !important;
-    gap: 48px !important;
-    padding: 0 16px !important;
-  }
-  .k71-sf-theme[data-k71-theme="atelier-blanc"] .k71-card-shell {
-    border: none !important;
-    background: #fafaf9 !important;
-    padding: 16px !important;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.03) !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

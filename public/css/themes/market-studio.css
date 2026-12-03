@@ -62,13 +62,10 @@
   color: #0f766e;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Market Studio (market-studio) === */
-.k71-sf-theme[data-k71-theme="market-studio"] {
-  background-color: #f8fafc !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="market-studio"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="market-studio"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="market-studio"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="market-studio"] [data-k71-stagger-grid] {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 10px !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

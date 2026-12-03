@@ -64,13 +64,10 @@
   color: #385263;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Nordic Living (nordic-living) === */
-.k71-sf-theme[data-k71-theme="nordic-living"] {
-  background-color: #ffffff !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="nordic-living"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="nordic-living"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="nordic-living"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="nordic-living"] [data-k71-stagger-grid] {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 14px !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

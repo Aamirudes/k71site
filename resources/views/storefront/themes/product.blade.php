@@ -1,4 +1,4 @@
-@extends('storefront.themes.layout')
+@extends((($manifest['id'] ?? '') !== 'earth-and-grain' && view()->exists('storefront.themes.bespoke.' . ($manifest['id'] ?? '') . '.product')) ? 'storefront.themes.bespoke_shell' : 'storefront.themes.layout')
 
 @section('theme_content')
 @php
@@ -49,8 +49,8 @@
         }
     }
 
-    $customThemePdp = 'storefront.themes.bespoke.' . ($manifest['id'] ?? '') . '.product';
-    $pdpView = view()->exists($customThemePdp) ? $customThemePdp : ('storefront.themes.pdp.' . $pdpArch);
+    $customThemePdp = (($manifest['id'] ?? '') !== 'earth-and-grain') ? ('storefront.themes.bespoke.' . ($manifest['id'] ?? '') . '.product') : '';
+    $pdpView = ($customThemePdp !== '' && view()->exists($customThemePdp)) ? $customThemePdp : ('storefront.themes.pdp.' . $pdpArch);
     if (!view()->exists($pdpView)) {
         $pdpView = 'storefront.themes.pdp.editorial-fullbleed';
     }

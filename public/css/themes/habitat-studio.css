@@ -64,13 +64,10 @@
   color: #3f624c;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Habitat Studio (habitat-studio) === */
-.k71-sf-theme[data-k71-theme="habitat-studio"] {
-  background-color: #f2f3f5 !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="habitat-studio"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="habitat-studio"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="habitat-studio"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="habitat-studio"] [data-k71-stagger-grid] {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 12px !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

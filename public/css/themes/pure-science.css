@@ -62,13 +62,10 @@
   color: #0f766e;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Pure Science (pure-science) === */
-.k71-sf-theme[data-k71-theme="pure-science"] {
-  background-color: #ffffff !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="pure-science"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="pure-science"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="pure-science"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="pure-science"] [data-k71-stagger-grid] {
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

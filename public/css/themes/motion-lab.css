@@ -68,14 +68,10 @@
   color: #0284c7;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Motion Lab (motion-lab) === */
-.k71-sf-theme[data-k71-theme="motion-lab"] {
-  background-color: #0a0a0c !important;
-  color: #f4f4f5 !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="motion-lab"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="motion-lab"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="motion-lab"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="motion-lab"] [data-k71-stagger-grid] {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 10px !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

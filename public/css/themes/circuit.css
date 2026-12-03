@@ -64,18 +64,10 @@
   color: #2563eb;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: (circuit) === */
-.k71-sf-theme[data-k71-theme="circuit"] {
-  background-color: #f3f5f8 !important;
-  color: #0f172a !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="circuit"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="circuit"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="circuit"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="circuit"] [data-k71-stagger-grid] {
-    grid-template-columns: 1fr !important;
-    gap: 12px !important;
-  }
-  .k71-sf-theme[data-k71-theme="circuit"] .k71-card-shell {
-    border: 1px solid #cbd5e1 !important;
-    background: #ffffff !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

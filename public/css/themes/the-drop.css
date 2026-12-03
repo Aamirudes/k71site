@@ -68,19 +68,11 @@
   color: #22c55e;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: The Drop (the-drop) === */
-.k71-sf-theme[data-k71-theme="the-drop"] {
-  background-color: #000000 !important;
-  color: #ffffff !important;
-  --t-radius: 0px !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="the-drop"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="the-drop"] [data-bespoke-card] { transition: transform 180ms ease, box-shadow 180ms ease; }
+.k71-sf-theme[data-k71-theme="the-drop"] [data-bespoke-card]:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--t-text); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="the-drop"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="the-drop"] [data-k71-stagger-grid] {
-    grid-template-columns: 1fr !important;
-    gap: 18px !important;
-  }
-  .k71-sf-theme[data-k71-theme="the-drop"] .k71-card-shell {
-    border: 2px solid #ffffff !important;
-    border-radius: 0 !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

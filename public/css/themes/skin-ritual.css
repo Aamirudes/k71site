@@ -66,13 +66,11 @@
   color: #9b6b56;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Skin Ritual (skin-ritual) === */
-.k71-sf-theme[data-k71-theme="skin-ritual"] {
-  background-color: #fdfbf9 !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="skin-ritual"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="skin-ritual"] { background-image: radial-gradient(ellipse 90% 45% at 15% 0%, color-mix(in srgb, var(--t-accent) 11%, transparent), transparent 60%); }
+.k71-sf-theme[data-k71-theme="skin-ritual"] [data-bespoke-card]:hover { box-shadow: 0 20px 38px -18px color-mix(in srgb, var(--t-accent) 26%, transparent); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="skin-ritual"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="skin-ritual"] [data-k71-stagger-grid] {
-    grid-template-columns: 1fr !important;
-    gap: 28px !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

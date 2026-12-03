@@ -62,22 +62,10 @@
   color: #a12d2d;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: The Curator (the-curator) === */
-.k71-sf-theme[data-k71-theme="the-curator"] .k71-heading {
-  font-family: "Space Grotesk", sans-serif !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="the-curator"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="the-curator"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="the-curator"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="the-curator"] [data-k71-stagger-grid] {
-    grid-template-columns: 1fr !important;
-    gap: 0 !important;
-    border-top: 1px solid var(--t-border) !important;
-  }
-  .k71-sf-theme[data-k71-theme="the-curator"] .k71-card-shell {
-    border: none !important;
-    border-bottom: 1px solid var(--t-border) !important;
-    border-radius: 0 !important;
-    padding: 20px 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

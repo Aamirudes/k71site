@@ -64,13 +64,10 @@
   color: #b44823;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Artisan Pantry (artisan-pantry) === */
-.k71-sf-theme[data-k71-theme="artisan-pantry"] {
-  background-color: #f7f3ec !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="artisan-pantry"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="artisan-pantry"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="artisan-pantry"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="artisan-pantry"] [data-k71-stagger-grid] {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 12px !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

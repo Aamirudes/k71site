@@ -68,18 +68,11 @@
   color: #c5a467;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Chronograph (chronograph) === */
-.k71-sf-theme[data-k71-theme="chronograph"] {
-  background-color: #07090d !important;
-  color: #f4f4f5 !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="chronograph"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="chronograph"] { background-image: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--t-accent) 14%, transparent), transparent 62%); }
+.k71-sf-theme[data-k71-theme="chronograph"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 55%, var(--t-border)); box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--t-accent) 35%, transparent); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="chronograph"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="chronograph"] [data-k71-stagger-grid] {
-    grid-template-columns: 1fr !important;
-    gap: 20px !important;
-  }
-  .k71-sf-theme[data-k71-theme="chronograph"] .k71-card-shell {
-    background: #0f131a !important;
-    border: 1px solid rgba(212, 175, 55, 0.3) !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

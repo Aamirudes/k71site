@@ -64,17 +64,10 @@
   color: #6d4c3d;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Modest Luxe (modest-luxe) === */
-.k71-sf-theme[data-k71-theme="modest-luxe"] {
-  background-color: #faf7f2 !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="modest-luxe"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="modest-luxe"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="modest-luxe"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="modest-luxe"] [data-k71-stagger-grid] {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 14px !important;
-  }
-  .k71-sf-theme[data-k71-theme="modest-luxe"] .k71-card-shell {
-    border: 1px solid #ede4d6 !important;
-    background: #ffffff !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

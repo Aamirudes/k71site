@@ -64,16 +64,10 @@
   color: #8f651d;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Goldline (goldline) === */
-.k71-sf-theme[data-k71-theme="goldline"] {
-  background-color: #fcf9f2 !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="goldline"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="goldline"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="goldline"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="goldline"] [data-k71-stagger-grid] {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 14px !important;
-  }
-  .k71-sf-theme[data-k71-theme="goldline"] .k71-card-shell {
-    border: 1px solid #e8dbbe !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

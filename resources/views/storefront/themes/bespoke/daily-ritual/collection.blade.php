@@ -1,0 +1,82 @@
+@php
+    $storeName = $storeName ?? ($vendor->shop_name ?? 'K71 Store');
+    $frameBase = $previewFrameBaseUrl ?? null;
+    $frameGlue = ($frameBase && str_contains($frameBase, '?')) ? '&' : '?';
+    $storeHomeUrl = $storeHomeUrl ?? ($frameBase ? ($frameBase . $frameGlue . 'page=home') : ($vendor->storefront_url . (!empty($isPreview) ? '?preview=1' : '')));
+    $storeCollectionUrl = $storeCollectionUrl ?? ($frameBase ? ($frameBase . $frameGlue . 'page=collection') : route('storefront.collection', ['slug' => $vendor->slug]) . (!empty($isPreview) ? '?preview=1' : ''));
+    $catUrl = fn ($cat) => $storeCollectionUrl . (str_contains($storeCollectionUrl, '?') ? '&' : '?') . 'category=' . urlencode($cat->slug);
+    $prodUrl = fn ($p) => $frameBase ? ($frameBase . $frameGlue . 'page=product&product=' . urlencode($p->slug)) : route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $p->slug]) . (!empty($isPreview) ? '?preview=1' : '');
+
+    $heroCfg = $themeConfig['hero'] ?? [];
+    $heroHeadline = trim((string) ($heroCfg['headline'] ?? '')) ?: $storeName;
+    $heroSub = trim((string) ($heroCfg['subheadline'] ?? '')) ?: \Illuminate\Support\Str::limit(strip_tags((string) ($vendor->description ?? 'Curated direct-to-collector releases and signature editions.')), 170);
+    $heroEyebrow = trim((string) ($heroCfg['eyebrow'] ?? '')) ?: 'Daily Wellness';
+    $heroCta = trim((string) ($heroCfg['cta_label'] ?? '')) ?: 'Shop Essentials';
+    $heroCtaHref = trim((string) ($heroCfg['cta_url'] ?? '')) ?: $storeCollectionUrl;
+
+    $pool = ($featuredProducts ?? collect())->isNotEmpty()
+        ? $featuredProducts
+        : (($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : ($products ?? collect()));
+    $catalogFeed = collect($products ?? collect())->isNotEmpty() ? $products : $pool;
+    $newFeed = ($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : $pool;
+    $cats = ($vendorCategories ?? collect())->values();
+
+    $fallbackArt = asset('images/theme-editorial/' . ($manifest['layout']['sample_art'] ?? 'fashion-editorial') . '.jpg');
+    $heroImg = !empty($heroCfg['image_url']) ? $heroCfg['image_url'] : ($pool->first()?->images?->first()?->url ?? $vendor->banner_url ?? $fallbackArt);
+    $pImg = fn ($p, $alt = null) => $p?->images?->first()?->url ?? ($alt ?? $heroImg);
+    $pPrice = fn ($p) => $p && ($p->base_price ?? 0) > 0 ? '₹' . number_format($p->base_price / 100, 0) : 'Explore';
+    $colTitleLabel = 'Daily Lineup';
+    $pdpCtaLabel = 'Add Essential';
+    $themeNum = '36';
+@endphp
+@php
+    $baseAction = !empty($isCataloguePreview) ? ($previewFrameBaseUrl ?? $storeCollectionUrl) : $storeCollectionUrl;
+    $currentSearch = trim((string) request('search', ''));
+    $currentCategory = trim((string) ($activeCategorySlug ?? request('category', '')));
+    $currentSort = trim((string) request('sort', 'newest'));
+    $activeCatObj = ($vendorCategories ?? collect())->firstWhere('slug', $currentCategory);
+    $headingText = $activeCatObj?->name ?? ($currentSearch !== '' ? 'Search: "' . $currentSearch . '"' : $colTitleLabel);
+    $totalItems = method_exists($products ?? null, 'total') ? $products->total() : (is_countable($products ?? []) ? count($products) : 0);
+    $items = $products ?? collect();
+@endphp
+<section data-k71-collection="spatial-filter-showcase" data-bespoke-collection="spatial-filter-showcase" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <p class="text-[10px] font-mono uppercase tracking-[0.22em]" style="color: var(--t-accent);">{{ $heroEyebrow }} · INDEX 36</p>
+            <h1 class="k71-heading text-3xl sm:text-5xl mt-1" style="color: var(--t-text);">{{ $headingText }}</h1>
+        </div>
+        <span class="text-xs font-mono" style="color: var(--t-muted);">{{ $totalItems }} items</span>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3 py-4 border-y" style="border-color: var(--t-border);">
+    <div class="flex items-center gap-2 overflow-x-auto k71-no-scrollbar max-w-full">
+        <a href="{{ $storeCollectionUrl }}" class="px-3 py-1.5 border text-xs font-medium shrink-0" style="background-color: {{ $currentCategory === '' ? 'var(--t-accent)' : 'transparent' }}; color: {{ $currentCategory === '' ? 'var(--t-accent-contrast)' : 'var(--t-text)' }}; border-color: var(--t-border);">All ({{ $totalItems }})</a>
+        @foreach(($vendorCategories ?? collect()) as $cat)
+            <a href="{{ $catUrl($cat) }}" class="px-3 py-1.5 border text-xs shrink-0 hover:opacity-80" style="background-color: {{ $currentCategory === $cat->slug ? 'var(--t-accent)' : 'transparent' }}; color: {{ $currentCategory === $cat->slug ? 'var(--t-accent-contrast)' : 'var(--t-text)' }}; border-color: var(--t-border);">{{ $cat->name }}</a>
+        @endforeach
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+        <form action="{{ explode('?', $baseAction)[0] }}" method="GET" class="flex items-center border px-2.5 py-1" style="border-color: var(--t-border); background-color: var(--t-surface);">
+            @if(!empty($isCataloguePreview))<input type="hidden" name="page" value="collection">@endif
+            @if($currentCategory !== '')<input type="hidden" name="category" value="{{ $currentCategory }}">@endif
+            <input type="search" name="search" value="{{ $currentSearch }}" placeholder="Filter..." class="bg-transparent text-xs outline-none w-28 sm:w-40" style="color: var(--t-text);">
+        </form>
+        <select onchange="window.location.href=this.value" aria-label="Sort products" class="px-2.5 py-1.5 border text-xs" style="border-color: var(--t-border); background-color: var(--t-surface); color: var(--t-text);">
+            <option value="{{ $storeCollectionUrl }}{{ str_contains($storeCollectionUrl, '?') ? '&' : '?' }}sort=newest{{ $currentCategory ? '&category=' . urlencode($currentCategory) : '' }}" {{ $currentSort === 'newest' ? 'selected' : '' }}>Newest</option>
+            <option value="{{ $storeCollectionUrl }}{{ str_contains($storeCollectionUrl, '?') ? '&' : '?' }}sort=price_low{{ $currentCategory ? '&category=' . urlencode($currentCategory) : '' }}" {{ $currentSort === 'price_low' ? 'selected' : '' }}>Price: Low-High</option>
+            <option value="{{ $storeCollectionUrl }}{{ str_contains($storeCollectionUrl, '?') ? '&' : '?' }}sort=price_high{{ $currentCategory ? '&category=' . urlencode($currentCategory) : '' }}" {{ $currentSort === 'price_high' ? 'selected' : '' }}>Price: High-Low</option>
+        </select>
+    </div>
+</div>
+    @if($items->isNotEmpty())
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6" data-k71-stagger-grid>
+            @foreach($items as $product)
+                @include('storefront.themes.bespoke.daily-ritual.card', ['product' => $product])
+            @endforeach
+        </div>
+    @else
+        <div class="p-10 text-center border" style="border-color: var(--t-border); color: var(--t-muted);">No matching items found in this collection.</div>
+    @endif
+    @if(method_exists($items, 'links'))
+    <div class="pt-6">{{ $items->withQueryString()->links() }}</div>
+@endif
+</section>

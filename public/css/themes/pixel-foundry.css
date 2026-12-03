@@ -68,18 +68,11 @@
   color: #38bdf8;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: (pixel-foundry) === */
-.k71-sf-theme[data-k71-theme="pixel-foundry"] {
-  background-color: #0d0f14 !important;
-  color: #f1f5f9 !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="pixel-foundry"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="pixel-foundry"] { background-image: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--t-accent) 14%, transparent), transparent 62%); }
+.k71-sf-theme[data-k71-theme="pixel-foundry"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 55%, var(--t-border)); box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--t-accent) 35%, transparent); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="pixel-foundry"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="pixel-foundry"] [data-k71-stagger-grid] {
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-  }
-  .k71-sf-theme[data-k71-theme="pixel-foundry"] .k71-card-shell {
-    background: #161a24 !important;
-    border: 1px solid rgba(56, 189, 248, 0.25) !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

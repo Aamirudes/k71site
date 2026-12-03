@@ -64,13 +64,10 @@
   color: #3f4a3c;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Sole Archive (sole-archive) === */
-.k71-sf-theme[data-k71-theme="sole-archive"] {
-  background-color: #f4f1ea !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="sole-archive"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="sole-archive"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="sole-archive"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="sole-archive"] [data-k71-stagger-grid] {
-    grid-template-columns: 1fr !important;
-    gap: 36px !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

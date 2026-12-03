@@ -64,30 +64,10 @@
   color: #141311;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Maison Élite (maison-elite) === */
-.k71-sf-theme[data-k71-theme="maison-elite"] {
-  --theme-accent-soft: rgba(20, 19, 17, 0.12);
-  --theme-accent-ring: rgba(20, 19, 17, 0.32);
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="maison-elite"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="maison-elite"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="maison-elite"] .k71-heading { word-break: break-word; }
 }
-.k71-sf-theme[data-k71-theme="maison-elite"] .k71-heading {
-  font-family: "Cormorant Garamond", Georgia, serif !important;
-  letter-spacing: -0.02em;
-}
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="maison-elite"] .k71-header {
-    border-bottom: 1px solid rgba(0,0,0,0.08) !important;
-  }
-  .k71-sf-theme[data-k71-theme="maison-elite"] [data-k71-stagger-grid] {
-    grid-template-columns: 1fr !important;
-    gap: 32px !important;
-    padding: 0 4px !important;
-  }
-  .k71-sf-theme[data-k71-theme="maison-elite"] .k71-card-shell {
-    border: none !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-  .k71-sf-theme[data-k71-theme="maison-elite"] .k71-card-media {
-    aspect-ratio: 4/5 !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

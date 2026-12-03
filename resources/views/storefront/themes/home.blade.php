@@ -1,14 +1,14 @@
-@extends('storefront.themes.layout')
+@extends((($manifest['id'] ?? '') !== 'earth-and-grain' && view()->exists('storefront.themes.bespoke.' . ($manifest['id'] ?? '') . '.home')) ? 'storefront.themes.bespoke_shell' : 'storefront.themes.layout')
 
 @section('theme_content')
 @php
     $themeId = $manifest['id'] ?? 'maison-elite';
-    $customThemeHome = 'storefront.themes.bespoke.' . $themeId . '.home';
+    $customThemeHome = ($themeId !== 'earth-and-grain') ? ('storefront.themes.bespoke.' . $themeId . '.home') : '';
     $arch = $manifest['layout']['page_architecture'] ?? 'editorial-runway';
     $archView = 'storefront.themes.architectures.' . $arch;
 @endphp
 
-@if(view()->exists($customThemeHome))
+@if($customThemeHome !== '' && view()->exists($customThemeHome))
     @include($customThemeHome)
 @elseif(view()->exists($archView))
     @include($archView)

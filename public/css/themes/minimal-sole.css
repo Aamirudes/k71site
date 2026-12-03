@@ -64,13 +64,10 @@
   color: #171717;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Minimal Sole (minimal-sole) === */
-.k71-sf-theme[data-k71-theme="minimal-sole"] {
-  background-color: #ffffff !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="minimal-sole"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="minimal-sole"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="minimal-sole"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="minimal-sole"] [data-k71-stagger-grid] {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 12px !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

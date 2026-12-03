@@ -68,22 +68,11 @@
   color: #c9a96e;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Obsidian (obsidian) === */
-.k71-sf-theme[data-k71-theme="obsidian"] {
-  background-color: #070709 !important;
-  color: #f4f4f5 !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="obsidian"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="obsidian"] { background-image: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--t-accent) 14%, transparent), transparent 62%); }
+.k71-sf-theme[data-k71-theme="obsidian"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 55%, var(--t-border)); box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--t-accent) 35%, transparent); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="obsidian"] .k71-heading { word-break: break-word; }
 }
-.k71-sf-theme[data-k71-theme="obsidian"] .k71-card-shell {
-  background: #0d0d12 !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  box-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.7) !important;
-}
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="obsidian"] [data-k71-stagger-grid] {
-    grid-template-columns: 1fr !important;
-    gap: 20px !important;
-  }
-  .k71-sf-theme[data-k71-theme="obsidian"] .k71-card-shell:hover {
-    border-color: var(--t-accent) !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

@@ -64,13 +64,10 @@
   color: #594a3c;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Artifact (artifact) === */
-.k71-sf-theme[data-k71-theme="artifact"] {
-  background-color: #f5f2eb !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="artifact"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="artifact"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="artifact"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="artifact"] [data-k71-stagger-grid] {
-    grid-template-columns: 1fr !important;
-    gap: 32px !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

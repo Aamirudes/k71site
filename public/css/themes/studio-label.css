@@ -64,18 +64,10 @@
   color: #1f2937;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Studio Label (studio-label) === */
-.k71-sf-theme[data-k71-theme="studio-label"] {
-  background-color: #f7f6f2 !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="studio-label"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="studio-label"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="studio-label"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="studio-label"] [data-k71-stagger-grid] {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 10px !important;
-  }
-  .k71-sf-theme[data-k71-theme="studio-label"] .k71-card-shell {
-    border: 1px dashed var(--t-border) !important;
-    background: #ffffff !important;
-    padding: 6px !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

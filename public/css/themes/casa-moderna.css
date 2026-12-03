@@ -64,16 +64,10 @@
   color: #8c5332;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Casa Moderna (casa-moderna) === */
-.k71-sf-theme[data-k71-theme="casa-moderna"] {
-  background-color: #f7f4ed !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="casa-moderna"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="casa-moderna"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="casa-moderna"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="casa-moderna"] [data-k71-stagger-grid] {
-    grid-template-columns: 1fr !important;
-    gap: 24px !important;
-  }
-  .k71-sf-theme[data-k71-theme="casa-moderna"] .k71-card-shell {
-    border: 1px solid #e8e0d0 !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

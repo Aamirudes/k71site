@@ -68,14 +68,10 @@
   color: #d48c46;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Coffee Culture (coffee-culture) === */
-.k71-sf-theme[data-k71-theme="coffee-culture"] {
-  background-color: #120e0b !important;
-  color: #f5f0eb !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="coffee-culture"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="coffee-culture"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="coffee-culture"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="coffee-culture"] [data-k71-stagger-grid] {
-    grid-template-columns: 1fr !important;
-    gap: 20px !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */

@@ -66,14 +66,10 @@
   color: #9a7b4f;
 }
 
-/* === BESPOKE THEME IDENTITY & MOBILE ART DIRECTION: Jewelle (jewelle) === */
-.k71-sf-theme[data-k71-theme="jewelle"] {
-  background-color: #0c080b !important;
-  color: #fdf2f8 !important;
+/* === K71 BESPOKE STRUCTURAL FX START === */
+.k71-sf-theme[data-k71-theme="jewelle"] { overflow-x: clip; }
+.k71-sf-theme[data-k71-theme="jewelle"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
+@media (max-width: 768px) {
+  .k71-sf-theme[data-k71-theme="jewelle"] .k71-heading { word-break: break-word; }
 }
-@media (max-width: 640px) {
-  .k71-sf-theme[data-k71-theme="jewelle"] [data-k71-stagger-grid] {
-    grid-template-columns: 1fr !important;
-    gap: 28px !important;
-  }
-}
+/* === K71 BESPOKE STRUCTURAL FX END === */
