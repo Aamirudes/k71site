@@ -14,16 +14,20 @@ class Bespoke50ThemesRebuildTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_all_49_editable_themes_have_isolated_bespoke_templates_and_earth_and_grain_is_untouched(): void
+    public function test_all_20_rebuilt_themes_have_isolated_bespoke_templates_and_earth_and_grain_is_untouched(): void
     {
         $registry = app(ThemeMarketplaceRegistry::class);
         $themes = $registry->getNewThemes();
 
-        $this->assertCount(50, $themes);
+        $this->assertCount(21, $themes);
         $this->assertArrayHasKey('earth-and-grain', $themes);
 
         // Earth & Grain must NEVER have a bespoke override directory
         $this->assertDirectoryDoesNotExist(resource_path('views/storefront/themes/bespoke/earth-and-grain'));
+
+        // Zero retired theme directories remain inside active bespoke directory
+        $bespokeDirs = array_map('basename', glob(resource_path('views/storefront/themes/bespoke/*'), GLOB_ONLYDIR));
+        $this->assertCount(20, $bespokeDirs, 'Active bespoke template folder must contain strictly the 20 new themes');
 
         $headers = [];
         $homes = [];
@@ -42,12 +46,11 @@ class Bespoke50ThemesRebuildTest extends TestCase
                 $this->assertFileExists("{$dir}/{$part}.blade.php", "Missing {$part}.blade.php for {$themeId}");
             }
 
-            // Ensure stale contrasting CSS override block is cleaned out
             $cssPath = public_path("css/themes/{$themeId}.css");
             $this->assertFileExists($cssPath);
             $css = file_get_contents($cssPath);
             $this->assertStringNotContainsString('/* === BESPOKE THEME IDENTITY', $css, "{$themeId}.css still has stale !important background override");
-            $this->assertStringContainsString("/* === K71 BESPOKE STRUCTURAL FX START === */", $css);
+            $this->assertStringContainsString(".k71-sf-theme[data-k71-theme=\"{$themeId}\"]", $css);
 
             $headerHtml = file_get_contents("{$dir}/header.blade.php");
             $homeHtml = file_get_contents("{$dir}/home.blade.php");
@@ -68,13 +71,13 @@ class Bespoke50ThemesRebuildTest extends TestCase
             }
         }
 
-        $this->assertGreaterThanOrEqual(15, count($headers), 'Expected at least 15 distinct header architectures');
-        $this->assertGreaterThanOrEqual(25, count($homes), 'Expected at least 25 distinct homepage architectures');
-        $this->assertGreaterThanOrEqual(14, count($cards), 'Expected at least 14 distinct product card anatomies');
-        $this->assertGreaterThanOrEqual(8, count($footers), 'Expected at least 8 distinct footer architectures');
+        $this->assertCount(20, $headers, 'Expected 20 distinct header architectures');
+        $this->assertCount(20, $homes, 'Expected 20 distinct homepage architectures');
+        $this->assertCount(20, $cards, 'Expected 20 distinct product card anatomies');
+        $this->assertCount(20, $footers, 'Expected 20 distinct footer architectures');
     }
 
-    public function test_earth_and_grain_renders_legacy_layout_while_rebuilt_themes_render_bespoke_shell(): void
+    public function test_earth_and_grain_renders_legacy_layout_while_20_new_themes_render_bespoke_shell(): void
     {
         $registry = app(ThemeMarketplaceRegistry::class);
         $controller = app(\App\Http\Controllers\Vendor\ThemeMarketplaceController::class);
@@ -103,10 +106,14 @@ class Bespoke50ThemesRebuildTest extends TestCase
         $this->assertStringContainsString('data-k71-architecture="sculptural-arch-sanctuary"', $egHtml);
         $this->assertStringNotContainsString('data-bespoke-home=', $egHtml);
         $this->assertStringNotContainsString('data-bespoke-header=', $egHtml);
+        $this->assertStringNotContainsString('k71-bespoke-stage', $egHtml);
+        $this->assertStringNotContainsString('data-k71-3d-stage', $egHtml);
 
-        // Spot-check diverse rebuilt bespoke themes across categories render full bespoke stack + product titles
-        foreach (['maison-elite', 'atelier-blanc', 'the-curator', 'street-culture', 'pixel-foundry', 'botanical-lab', 'fresh-market', 'color-theory'] as $themeId) {
-            $manifest = $registry->getManifest($themeId);
+        // Sweep all 20 bespoke themes across home + collection + PDP
+        foreach ($registry->getNewThemes() as $themeId => $manifest) {
+            if ($themeId === 'earth-and-grain') {
+                continue;
+            }
             $homeHtml = $controller->renderIsolatedPreviewFrame(
                 Request::create("/preview/{$themeId}?page=home", 'GET'),
                 $vendor,
@@ -136,11 +143,11 @@ class Bespoke50ThemesRebuildTest extends TestCase
             $this->assertStringContainsString('id="k71-pdp-price"', $pdpHtml);
         }
 
-        // Verify Three.js WebGL stages mounted across targeted 3D/Shader themes and NEVER on Earth & Grain
-        $this->assertStringNotContainsString('k71-bespoke-stage', $egHtml);
-        $this->assertStringNotContainsString('data-k71-3d-stage', $egHtml);
-
-        foreach (['chronograph', 'luxe-objects', 'future-form', 'audio-atelier', 'obsidian', 'motion-lab', 'botanical-lab'] as $threeId) {
+        // Verify Three.js WebGL stages mounted across all 10 WebGL themes
+        foreach ([
+            'noir-atelier', 'chrome-atelier', 'velvet-house', 'future-objects', 'gallery-01',
+            'neo-botanica', 'objects-in-motion', 'orbital-commerce', 'prism-studio', 'signature-house'
+        ] as $threeId) {
             $m = $registry->getManifest($threeId);
             $h = $controller->renderIsolatedPreviewFrame(
                 Request::create("/preview/{$threeId}?page=home", 'GET'),
@@ -153,8 +160,8 @@ class Bespoke50ThemesRebuildTest extends TestCase
             $this->assertStringContainsString('data-k71-3d-stage=', $h);
         }
 
-        // Verify GSAP horizontal lookbook tracks exist on editorial runway themes
-        foreach (['maison-elite', 'runway-01', 'velvet-beauty', 'coffee-culture', 'pop-form'] as $hsId) {
+        // Verify GSAP horizontal lookbook tracks & ThreeUI interactive controls exist on targeted themes
+        foreach (['noir-atelier', 'velvet-house'] as $hsId) {
             $m = $registry->getManifest($hsId);
             $h = $controller->renderIsolatedPreviewFrame(
                 Request::create("/preview/{$hsId}?page=home", 'GET'),
@@ -164,6 +171,23 @@ class Bespoke50ThemesRebuildTest extends TestCase
                 false
             )->getContent();
             $this->assertStringContainsString('data-k71-hscroll', $h);
+        }
+
+        // Verify interactive view switcher, magnifier loupe, tabs, and lighting wash hooks
+        foreach ([
+            'form-lab' => 'data-k71-view-toggle',
+            'object-gallery' => 'data-k71-magnifier',
+            'chrome-atelier' => 'data-k71-tab-btn',
+            'gallery-01' => 'data-k71-wash-btn',
+        ] as $fxId => $fxAttr) {
+            $h = $controller->renderIsolatedPreviewFrame(
+                Request::create("/preview/{$fxId}?page=home", 'GET'),
+                $vendor,
+                $registry->getManifest($fxId),
+                "/preview/{$fxId}",
+                false
+            )->getContent();
+            $this->assertStringContainsString($fxAttr, $h);
         }
     }
 }

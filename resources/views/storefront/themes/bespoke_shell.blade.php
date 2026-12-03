@@ -54,8 +54,8 @@
     $themeId = $manifest['id'];
     $bespokeHeader = 'storefront.themes.bespoke.' . $themeId . '.header';
     $bespokeFooter = 'storefront.themes.bespoke.' . $themeId . '.footer';
-    $isLeftRailTheme = in_array($themeId, ['atelier-blanc', 'sole-archive', 'artifact', 'heritage-house'], true);
-    $hasMobileBottomDock = in_array($themeId, ['obsidian', 'future-form', 'neo-commerce', 'the-drop', 'daily-ritual', 'soft-form', 'fresh-market'], true);
+    $isLeftRailTheme = in_array($themeId, ['object-gallery', 'archive-modern'], true);
+    $hasMobileBottomDock = false;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="{{ $isDark ? 'dark' : 'light' }}">

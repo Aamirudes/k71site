@@ -18,11 +18,17 @@ class GenerateStorefrontThemeAssets extends Command
         }
 
         foreach (glob($dir . '/*.css') ?: [] as $old) {
+            if (basename($old) === 'earth-and-grain.css') {
+                continue;
+            }
             @unlink($old);
         }
 
         $count = 0;
         foreach ($registry->getNewThemes() as $id => $m) {
+            if ($id === 'earth-and-grain') {
+                continue;
+            }
             $pal = $m['palette'];
             $lay = $m['layout'];
             $mot = $m['motion'];

@@ -111,15 +111,12 @@ class ThemeMarketplaceService
             $sort++;
         }
 
-        // Clean up any deprecated V1 slugs that are not in the 61 registry and have zero entitlements/requests
-        $obsoleteIds = array_diff(array_keys($existingIds), $validIds);
+        // Retire any obsolete themes not in the 21-theme registry (20 new + Earth & Grain).
+        // Preserves VendorThemeRequest audit history & never deletes unrelated vendor/product data.
+        $obsoleteIds = array_values(array_diff(array_keys($existingIds), $validIds));
+        $obsoleteIds = array_values(array_filter($obsoleteIds, fn ($id) => $id !== 'earth-and-grain'));
         if (!empty($obsoleteIds)) {
-            $inUseEnt = VendorThemeEntitlement::whereIn('theme_id', $obsoleteIds)->pluck('theme_id')->all();
-            $inUseReq = VendorThemeRequest::whereIn('theme_id', $obsoleteIds)->pluck('theme_id')->all();
-            $removable = array_diff($obsoleteIds, $inUseEnt, $inUseReq);
-            if (!empty($removable)) {
-                StorefrontTheme::whereIn('theme_id', $removable)->delete();
-            }
+            StorefrontTheme::whereIn('theme_id', $obsoleteIds)->delete();
         }
     }
 
@@ -144,8 +141,8 @@ class ThemeMarketplaceService
         $themeId = strtolower(trim((string) $theme->theme_id));
         $themeName = (string) $theme->name;
 
-        if ($themeId === 'velora') {
-            throw new \RuntimeException('Classic Velora is the core system fallback storefront and cannot be removed.');
+        if ($themeId === 'earth-and-grain') {
+            throw new \RuntimeException('Protected theme Earth & Grain is read-only and cannot be removed.');
         }
 
         $stats = [
@@ -314,8 +311,10 @@ class ThemeMarketplaceService
 
         $clean = strtolower(trim((string) $candidate));
 
-        // Legacy alias compatibility
-        if (!$this->registry->isValidThemeId($clean)) {
+        // Retired theme slug safe forwarding (never alters earth-and-grain)
+        if ($clean !== 'earth-and-grain' && isset(ThemeMarketplaceRegistry::RETIRED_THEME_MIGRATION_MAP[$clean])) {
+            $clean = ThemeMarketplaceRegistry::mapRetiredThemeId($clean);
+        } elseif (!$this->registry->isValidThemeId($clean)) {
             $clean = app(StorefrontPresetService::class)->normalizePresetKeyForVendor($clean, $vendor);
         }
 

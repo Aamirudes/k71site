@@ -1,0 +1,6 @@
+/* K71 Bespoke Storefront Theme: Neo Botanica (neo-botanica) | Category: beauty_skincare | v3.0.0 */
+.k71-sf-theme[data-k71-theme="neo-botanica"] {
+  --theme-accent-soft: color-mix(in srgb, #2f5e3e 12%, transparent);
+  --theme-card-shadow: 0 10px 28px rgba(0, 0, 0, 0.05);
+}
+.k71-sf-theme[data-k71-theme="neo-botanica"] .k71-card-shell { border: 1px solid var(--t-border); background: var(--t-surface); }

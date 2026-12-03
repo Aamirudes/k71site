@@ -19,19 +19,19 @@ class Elite20ThemesTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_all_20_elite_themes_have_unique_architectures_and_render_home_collection_product(): void
+    public function test_all_20_new_themes_have_unique_architectures_and_render_home_collection_product(): void
     {
         $registry = app(ThemeMarketplaceRegistry::class);
         $controller = app(ThemeMarketplaceController::class);
 
-        $eliteMap = $registry->getElite20Map();
-        $this->assertCount(20, $eliteMap);
-        $this->assertArrayNotHasKey('earth-and-grain', $eliteMap);
+        $new20 = \App\Services\Storefront\ThemeDefinitions\New20StorefrontThemes::definitions();
+        $this->assertCount(20, $new20);
+        $this->assertArrayNotHasKey('earth-and-grain', $new20);
 
         $vendor = new Vendor([
             'id' => 999902,
-            'shop_name' => 'Studio K71 Elite',
-            'slug' => 'studio-k71-elite',
+            'shop_name' => 'Studio K71',
+            'slug' => 'studio-k71',
             'city' => 'Bengaluru',
             'status' => 'approved',
         ]);
@@ -41,10 +41,11 @@ class Elite20ThemesTest extends TestCase
         $seenHeaders = [];
         $seenHomes = [];
         $seenCards = [];
+        $seenFooters = [];
 
-        foreach (array_keys($eliteMap) as $themeId) {
+        foreach (array_keys($new20) as $themeId) {
             $manifest = $registry->getManifest($themeId);
-            $this->assertNotNull($manifest, "Missing manifest for elite theme {$themeId}");
+            $this->assertNotNull($manifest, "Missing manifest for theme {$themeId}");
 
             $homeHtml = $controller->renderIsolatedPreviewFrame(
                 Request::create("/preview/{$themeId}?page=home", 'GET'),
@@ -58,6 +59,7 @@ class Elite20ThemesTest extends TestCase
             $this->assertMatchesRegularExpression('/data-bespoke-header="([^"]+)"/', $homeHtml);
             $this->assertMatchesRegularExpression('/data-bespoke-home="([^"]+)"/', $homeHtml);
             $this->assertMatchesRegularExpression('/data-bespoke-card="([^"]+)"/', $homeHtml);
+            $this->assertMatchesRegularExpression('/data-bespoke-footer="([^"]+)"/', $homeHtml);
             $this->assertStringContainsString('k71-bespoke-stage', $homeHtml);
 
             if (preg_match('/data-bespoke-header="([^"]+)"/', $homeHtml, $mh)) {
@@ -68,6 +70,9 @@ class Elite20ThemesTest extends TestCase
             }
             if (preg_match('/data-bespoke-card="([^"]+)"/', $homeHtml, $mcard)) {
                 $seenCards[$mcard[1]] = ($seenCards[$mcard[1]] ?? 0) + 1;
+            }
+            if (preg_match('/data-bespoke-footer="([^"]+)"/', $homeHtml, $mfooter)) {
+                $seenFooters[$mfooter[1]] = ($seenFooters[$mfooter[1]] ?? 0) + 1;
             }
 
             $collectionHtml = $controller->renderIsolatedPreviewFrame(
@@ -92,13 +97,13 @@ class Elite20ThemesTest extends TestCase
             $this->assertStringContainsString('id="k71-pdp-price"', $productHtml);
         }
 
-        // Assert strict architectural individuality across the 20 Elite themes
-        $this->assertCount(20, $seenHeaders, 'Each of the 20 Elite themes must have its own unique bespoke header');
-        $this->assertCount(20, $seenHomes, 'Each of the 20 Elite themes must have its own unique bespoke homepage');
-        $this->assertCount(20, $seenCards, 'Each of the 20 Elite themes must have its own unique bespoke card anatomy');
+        $this->assertCount(20, $seenHeaders, 'Each of the 20 new themes must have its own unique bespoke header');
+        $this->assertCount(20, $seenHomes, 'Each of the 20 new themes must have its own unique bespoke homepage');
+        $this->assertCount(20, $seenCards, 'Each of the 20 new themes must have its own unique bespoke card anatomy');
+        $this->assertCount(20, $seenFooters, 'Each of the 20 new themes must have its own unique bespoke footer');
     }
 
-    public function test_vendor_marketplace_elite_20_filter_returns_all_20_elite_themes(): void
+    public function test_vendor_marketplace_excludes_retired_themes_and_displays_21_active_themes(): void
     {
         $role = Role::firstOrCreate(['name' => 'vendor'], ['display_name' => 'Vendor']);
         $user = User::factory()->create();
@@ -115,31 +120,36 @@ class Elite20ThemesTest extends TestCase
         ]);
         $this->grantVendorTestSubscription($vendor, 'all');
 
-        $response = $this->actingAs($user)->get(route('vendor.themes.index', ['category' => 'elite_20']));
+        $response = $this->actingAs($user)->get(route('vendor.themes.index'));
         $response->assertStatus(200);
-        $response->assertSee('Elite 20 Studio');
+        $response->assertSee('Noir Atelier');
+        $response->assertSee('Earth &amp; Grain', false);
+        $response->assertSee('Signature House');
 
-        foreach (array_keys(ThemeMarketplaceRegistry::ELITE_20_STUDIO) as $eliteId) {
-            $response->assertSee($eliteId);
-        }
+        // Retired themes must NOT appear in active catalogue UI
+        $response->assertDontSee('Maison Élite');
+        $response->assertDontSee('Chronograph');
+        $response->assertDontSee('Velora');
+
+        $this->assertEquals(21, StorefrontTheme::count());
     }
 
-    public function test_live_storefront_renders_elite_theme_with_real_database_products(): void
+    public function test_live_storefront_commerce_cart_filtering_and_idempotent_reset_migration(): void
     {
         $role = Role::firstOrCreate(['name' => 'vendor'], ['display_name' => 'Vendor']);
         $user = User::factory()->create();
         $user->roles()->syncWithoutDetaching([$role->id]);
         $vendor = Vendor::create([
             'user_id' => $user->id,
-            'shop_name' => 'Velvet Meridian',
-            'slug' => 'velvet-meridian',
+            'shop_name' => 'Chrome Horizon',
+            'slug' => 'chrome-horizon',
             'city' => 'Delhi',
             'status' => 'approved',
             'phone' => '9876543211',
             'email' => $user->email,
             'vendor_type' => 'clothing',
-            'published_theme_id' => 'chronograph',
-            'layout_preset' => 'chronograph',
+            'published_theme_id' => 'chrome-atelier',
+            'layout_preset' => 'chrome-atelier',
         ]);
         $this->grantVendorTestSubscription($vendor, 'all');
 
@@ -149,7 +159,7 @@ class Elite20ThemesTest extends TestCase
             'status' => 'active',
         ]);
 
-        Product::create([
+        $product = Product::create([
             'vendor_id' => $vendor->id,
             'category_id' => $category->id,
             'title' => 'Calibre 04 Titanium Watch',
@@ -162,23 +172,33 @@ class Elite20ThemesTest extends TestCase
             'is_featured' => true,
         ]);
 
+        $variant = \App\Models\ProductVariant::create([
+            'product_id' => $product->id,
+            'sku' => 'CAL04-TI-40',
+            'size' => '40mm',
+            'color' => 'Brushed Titanium',
+            'stock' => 4,
+            'price_override' => 4250000,
+        ]);
+
         $adminRole = Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Admin']);
         $admin = User::factory()->create();
         $admin->roles()->syncWithoutDetaching([$adminRole->id]);
 
         $service = app(ThemeMarketplaceService::class);
         $service->syncThemesToDatabase();
-        $theme = StorefrontTheme::where('theme_id', 'chronograph')->firstOrFail();
+        $theme = StorefrontTheme::where('theme_id', 'chrome-atelier')->firstOrFail();
         $service->updateThemeCatalogue($theme, ['is_free' => true], $admin);
 
-        $this->actingAs($user)->post(route('vendor.themes.publish', 'chronograph'))->assertSessionHas('success');
+        $this->actingAs($user)->post(route('vendor.themes.publish', 'chrome-atelier'))->assertSessionHas('success');
 
         $resp = $this->get(route('storefront.show', ['slug' => $vendor->slug]));
         $resp->assertStatus(200);
-        $resp->assertSee('data-k71-theme="chronograph"', false);
+        $resp->assertSee('data-k71-theme="chrome-atelier"', false);
         $resp->assertSee('Calibre 04 Titanium Watch');
 
-        $colResp = $this->get(route('storefront.collection', ['slug' => $vendor->slug]));
+        // Filtered collection search works cleanly
+        $colResp = $this->get(route('storefront.collection', ['slug' => $vendor->slug, 'search' => 'Titanium', 'sort' => 'price_high']));
         $colResp->assertStatus(200);
         $colResp->assertSee('Calibre 04 Titanium Watch');
 
@@ -186,5 +206,21 @@ class Elite20ThemesTest extends TestCase
         $pdpResp->assertStatus(200);
         $pdpResp->assertSee('data-bespoke-pdp=', false);
         $pdpResp->assertSee('Calibre 04 Titanium Watch');
+
+        // Real DB add-to-cart works cleanly across storefront stack
+        $buyer = User::factory()->create();
+        $this->actingAs($buyer)->postJson(route('cart.add'), [
+            'product_id' => $product->id,
+            'variant_id' => $variant->id,
+            'quantity' => 2,
+        ])->assertStatus(200)->assertJsonPath('cart_count', 2);
+
+        $this->actingAs($buyer)->getJson(route('cart.count'))->assertStatus(200)->assertJsonPath('count', 2);
+
+        // Reset migration re-execution stays idempotent without harming products or vendors
+        $migration = require database_path('migrations/2026_12_03_000001_reset_active_themes_to_20_new_plus_protected.php');
+        $migration->up();
+        $this->assertEquals(21, StorefrontTheme::count());
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'title' => 'Calibre 04 Titanium Watch']);
     }
 }

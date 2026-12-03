@@ -22,7 +22,7 @@ class ThemeManagementController extends Controller
     ) {}
 
     /**
-     * Tab 1: Theme Catalogue & Individual Pricing Management (All 61 themes).
+     * Tab 1: Theme Catalogue & Individual Pricing Management (All 21 active themes: 20 bespoke + Earth & Grain).
      */
     public function index(Request $request)
     {

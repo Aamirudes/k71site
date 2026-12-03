@@ -2,24 +2,20 @@
 
 namespace App\Services\Storefront;
 
-use App\Services\Storefront\ThemeDefinitions\CategoryALuxuryFashionThemes;
-use App\Services\Storefront\ThemeDefinitions\CategoryBCFootwearJewelryThemes;
 use App\Services\Storefront\ThemeDefinitions\CategoryDETechFurnitureThemes;
-use App\Services\Storefront\ThemeDefinitions\CategoryFGBeautyFoodThemes;
-use App\Services\Storefront\ThemeDefinitions\CategoryHContemporaryConceptsThemes;
+use App\Services\Storefront\ThemeDefinitions\New20StorefrontThemes;
 
 class ThemeMarketplaceRegistry
 {
     public const CATEGORY_LABELS = [
-        'legacy' => 'Classic K71 (Original 11)',
         'luxury_fashion' => 'A · Luxury, Fashion & Editorial',
-        'footwear_performance' => 'B · Sneakers, Footwear & Performance',
-        'watches_jewelry' => 'C · Watches, Jewelry & Objects',
-        'tech_electronics' => 'D · Technology & Electronics',
-        'furniture_home' => 'E · Furniture, Home & Interiors',
-        'beauty_skincare' => 'F · Beauty, Skincare & Personal Care',
-        'food_artisan' => 'G · Food, Specialty & Artisan',
-        'contemporary_concepts' => 'H · Contemporary Commerce & Concepts',
+        'footwear_performance' => 'B · Sneakers, Footwear & Motion',
+        'watches_jewelry' => 'C · Watches, Jewelry & Archives',
+        'tech_electronics' => 'D · Technology, Hardware & Monochrome',
+        'furniture_home' => 'E · Furniture, Gallery & Objects',
+        'beauty_skincare' => 'F · Beauty, Botanical & Fragrance',
+        'food_artisan' => 'G · Artisan Makers & Bottega',
+        'contemporary_concepts' => 'H · Experimental, Street & Commerce',
     ];
 
     public const ALLOWED_HEADING_FONTS = [
@@ -57,37 +53,85 @@ class ThemeMarketplaceRegistry
 
     public const SETTING_REMOVED_THEMES = 'theme_marketplace_removed_ids';
 
-    public const ELITE_20_STUDIO = [
-        'maison-elite' => ['code' => '01', 'title' => 'Atelier Noir', 'studio' => 'Couture Flagship · Three.js Glass Knot'],
-        'atelier-blanc' => ['code' => '02', 'title' => 'Object Gallery', 'studio' => 'Gallery White · Split-Sticky Index'],
-        'runway-01' => ['code' => '03', 'title' => 'Form Lab', 'studio' => 'Brutalist Offset Index · Swiss Editorial'],
-        'chronograph' => ['code' => '04', 'title' => 'Chrome Atelier', 'studio' => 'Horology Tourbillon · Three.js Specular'],
-        'velvet-beauty' => ['code' => '05', 'title' => 'Velvet House', 'studio' => 'Sensory Atelier · Frosted Silk'],
-        'studio-label' => ['code' => '06', 'title' => 'Studio Commerce', 'studio' => 'Lookbook Horizontal Scroll'],
-        'pixel-foundry' => ['code' => '07', 'title' => 'Future Objects', 'studio' => 'Industrial Tech · Three.js Lattice'],
-        'forma-gallery' => ['code' => '08', 'title' => 'Gallery 01', 'studio' => 'Modular Masonry Gallery'],
-        'botanical-lab' => ['code' => '09', 'title' => 'Neo Botanica', 'studio' => 'Organic Shader · Bio-Form Canvas'],
-        'motion-lab' => ['code' => '10', 'title' => 'Objects in Motion', 'studio' => 'Kinetic Split-Screen · Interactive 3D'],
-        'the-curator' => ['code' => '11', 'title' => 'Edition House', 'studio' => 'Print Edition · Monograph Chapters'],
-        'mono-tech' => ['code' => '12', 'title' => 'Monochrome Objects', 'studio' => 'Hardware Grid · B&W Precision'],
-        'artisan-pantry' => ['code' => '13', 'title' => 'Digital Bottega', 'studio' => 'Warm Provenance · Provenance Ledger'],
-        'velocity' => ['code' => '14', 'title' => 'Orbital Commerce', 'studio' => 'Aero Spec · Three.js Wind-Tunnel'],
-        'soft-form' => ['code' => '15', 'title' => 'Soft Form', 'studio' => 'Sculptural Linen · Pillow Surfaces'],
-        'sartorial' => ['code' => '16', 'title' => 'Grid System', 'studio' => 'Swiss 12-Col Spec Matrix'],
-        'luxe-objects' => ['code' => '17', 'title' => 'Prism Studio', 'studio' => 'Crystal Refraction · Faceted Caustics'],
-        'artifact' => ['code' => '18', 'title' => 'Archive Modern', 'studio' => 'Museum Provenance · Lot Catalog'],
-        'street-culture' => ['code' => '19', 'title' => 'Flux Market', 'studio' => 'Drop Ticker · High-Velocity'],
-        'obsidian' => ['code' => '20', 'title' => 'Signature House', 'studio' => 'Three.js Obsidian Gem · Couture Vault'],
+    public const PROTECTED_THEMES = [
+        'earth-and-grain',
     ];
 
-    public function getElite20Map(): array
-    {
-        return self::ELITE_20_STUDIO;
-    }
+    /**
+     * Controlled mapping for vendors whose assignments pointed to retired themes.
+     * Never alters earth-and-grain.
+     */
+    public const RETIRED_THEME_MIGRATION_MAP = [
+        'maison-elite' => 'noir-atelier',
+        'atelier-blanc' => 'object-gallery',
+        'runway-01' => 'form-lab',
+        'chronograph' => 'chrome-atelier',
+        'velvet-beauty' => 'velvet-house',
+        'studio-label' => 'studio-commerce',
+        'pixel-foundry' => 'future-objects',
+        'future-form' => 'future-objects',
+        'circuit' => 'future-objects',
+        'audio-atelier' => 'chrome-atelier',
+        'forma-gallery' => 'gallery-01',
+        'casa-moderna' => 'gallery-01',
+        'nordic-living' => 'object-gallery',
+        'habitat-studio' => 'object-gallery',
+        'botanical-lab' => 'neo-botanica',
+        'skin-ritual' => 'velvet-house',
+        'pure-science' => 'neo-botanica',
+        'daily-ritual' => 'neo-botanica',
+        'motion-lab' => 'objects-in-motion',
+        'sneaker-vault' => 'objects-in-motion',
+        'sole-archive' => 'archive-modern',
+        'minimal-sole' => 'soft-form-studio',
+        'the-curator' => 'edition-house',
+        'monogram' => 'edition-house',
+        'mono-tech' => 'monochrome-objects',
+        'artisan-pantry' => 'digital-bottega',
+        'maison-gourmet' => 'digital-bottega',
+        'fresh-market' => 'digital-bottega',
+        'coffee-culture' => 'digital-bottega',
+        'sweet-atelier' => 'digital-bottega',
+        'velocity' => 'orbital-commerce',
+        'soft-form' => 'soft-form-studio',
+        'modest-luxe' => 'soft-form-studio',
+        'sartorial' => 'grid-system',
+        'denim-district' => 'grid-system',
+        'luxe-objects' => 'prism-studio',
+        'jewelle' => 'prism-studio',
+        'goldline' => 'signature-house',
+        'artifact' => 'archive-modern',
+        'heritage-house' => 'archive-modern',
+        'street-culture' => 'flux-market',
+        'the-drop' => 'flux-market',
+        'neo-commerce' => 'studio-commerce',
+        'market-studio' => 'studio-commerce',
+        'pop-form' => 'form-lab',
+        'color-theory' => 'gallery-01',
+        'field-and-found' => 'neo-botanica',
+        'the-specialist' => 'grid-system',
+        'obsidian' => 'signature-house',
+        'velora' => 'signature-house',
+        'noire' => 'noir-atelier',
+        'aurel' => 'soft-form-studio',
+        'chroma' => 'form-lab',
+        'orbit' => 'orbital-commerce',
+        'zenith' => 'edition-house',
+        'solaris' => 'digital-bottega',
+        'nexus' => 'future-objects',
+        'elysium' => 'signature-house',
+        'vogue' => 'noir-atelier',
+        'kinetic' => 'objects-in-motion',
+        'classic' => 'signature-house',
+    ];
 
-    public function isElite20Theme(string $themeId): bool
+    public static function mapRetiredThemeId(string $themeId): string
     {
-        return isset(self::ELITE_20_STUDIO[strtolower(trim($themeId))]);
+        $clean = strtolower(trim($themeId));
+        if ($clean === 'earth-and-grain') {
+            return 'earth-and-grain';
+        }
+        return self::RETIRED_THEME_MIGRATION_MAP[$clean] ?? 'signature-house';
     }
 
     protected ?array $cachedNewThemes = null;
@@ -107,7 +151,7 @@ class ThemeMarketplaceRegistry
             $clean = [];
             foreach ($raw as $id) {
                 $norm = strtolower(trim((string) $id));
-                if ($norm !== '' && $norm !== 'velora') {
+                if ($norm !== '' && $norm !== 'earth-and-grain') {
                     $clean[$norm] = true;
                 }
             }
@@ -126,7 +170,7 @@ class ThemeMarketplaceRegistry
     }
 
     /**
-     * All bespoke individually art-directed storefront themes (Categories A–H), excluding permanently removed themes.
+     * 20 Brand-New Structurally Independent Storefront Themes + Protected Earth & Grain.
      */
     public function getNewThemes(): array
     {
@@ -136,29 +180,30 @@ class ThemeMarketplaceRegistry
 
         $removed = array_flip($this->getRemovedThemeIds());
 
-        $raw = array_merge(
-            CategoryALuxuryFashionThemes::definitions(),
-            CategoryBCFootwearJewelryThemes::definitions(),
-            CategoryDETechFurnitureThemes::definitions(),
-            CategoryFGBeautyFoodThemes::definitions(),
-            CategoryHContemporaryConceptsThemes::definitions()
-        );
+        $newDefs = New20StorefrontThemes::definitions();
+        $protectedDefs = CategoryDETechFurnitureThemes::definitions();
+        $earthAndGrain = $protectedDefs['earth-and-grain'] ?? null;
 
         $enriched = [];
-        foreach ($raw as $id => $def) {
+        foreach ($newDefs as $id => $def) {
             if (isset($removed[$id])) {
                 continue;
             }
-            $arch = ThemeArchitectureMap::forTheme($id);
-            $def['layout']['page_architecture'] = $arch['page_architecture'];
-            $def['layout']['structural_variant'] = $arch['structural_variant'];
-            $def['layout']['pdp_architecture'] = $arch['pdp_architecture'];
-            $def['layout']['sample_art'] = $arch['sample_art'];
-            $def['layout']['band_colors'] = $arch['band_colors'];
-            $def['motion']['choreography'] = $arch['motion_choreography'];
-            $def['motion']['depth_3d'] = $arch['depth_3d'];
-            $def['signature_moment'] = $arch['signature_moment'];
+            $def['signature_moment'] = $def['tagline'] ?? '';
             $enriched[$id] = $def;
+        }
+
+        if ($earthAndGrain && !isset($removed['earth-and-grain'])) {
+            $arch = ThemeArchitectureMap::forTheme('earth-and-grain');
+            $earthAndGrain['layout']['page_architecture'] = $arch['page_architecture'];
+            $earthAndGrain['layout']['structural_variant'] = $arch['structural_variant'];
+            $earthAndGrain['layout']['pdp_architecture'] = $arch['pdp_architecture'];
+            $earthAndGrain['layout']['sample_art'] = $arch['sample_art'];
+            $earthAndGrain['layout']['band_colors'] = $arch['band_colors'];
+            $earthAndGrain['motion']['choreography'] = $arch['motion_choreography'];
+            $earthAndGrain['motion']['depth_3d'] = $arch['depth_3d'];
+            $earthAndGrain['signature_moment'] = $arch['signature_moment'];
+            $enriched['earth-and-grain'] = $earthAndGrain;
         }
 
         $this->cachedNewThemes = $enriched;
@@ -167,73 +212,19 @@ class ThemeMarketplaceRegistry
     }
 
     /**
-     * Original 11 legacy presets from StorefrontPresetService (strictly preserved).
+     * Retired legacy presets are excluded from the active Theme Marketplace.
      */
     public function getLegacyThemes(): array
     {
-        $presets = app(StorefrontPresetService::class)->getPresets(true);
-        $mapped = [];
-        $num = 1;
-        foreach ($presets as $key => $preset) {
-            $mapped[$key] = [
-                'id' => $key,
-                'slug' => $key,
-                'number' => $num++,
-                'name' => $preset['name'],
-                'category' => 'legacy',
-                'compatible_categories' => $preset['recommended_for_types'] ?? ['general'],
-                'design_attributes' => ['Preserved K71 Classic', $preset['badge'] ?? 'Classic Preset'],
-                'tagline' => $preset['tagline'] ?? '',
-                'description' => $preset['description'] ?? '',
-                'version' => '2.0.0',
-                'is_legacy' => true,
-                'is_free' => $key !== 'kinetic',
-                'is_featured' => false,
-                'palette' => [
-                    'bg' => $preset['preview_bg'] ?? '#fafaf9',
-                    'surface' => $preset['preview_card_bg'] ?? '#ffffff',
-                    'surface_alt' => $preset['preview_card_bg'] ?? '#f5f5f4',
-                    'text' => $preset['preview_text'] ?? '#18181b',
-                    'muted' => '#71717a',
-                    'accent' => $preset['preview_accent'] ?? '#c59b27',
-                    'accent_contrast' => '#ffffff',
-                    'border' => 'rgba(24, 24, 27, 0.12)',
-                    'is_dark' => in_array($key, ['noire', 'orbit', 'nexus', 'elysium', 'kinetic'], true),
-                ],
-                'typography' => [
-                    'heading_font' => $preset['display_font'] ?? 'Playfair Display',
-                    'body_font' => $preset['body_font'] ?? 'Inter',
-                    'heading_weight' => '700',
-                    'heading_tracking' => '-0.02em',
-                    'label_style' => 'uppercase-spaced',
-                ],
-                'motion' => ['profile' => 'quiet-gallery', 'duration_ms' => 450, 'easing' => 'ease-out', 'enable_parallax' => false, 'stagger_ms' => 40],
-                'layout' => [
-                    'header_template' => 'legacy',
-                    'hero_template' => 'legacy',
-                    'card_template' => 'legacy',
-                    'pdp_template' => 'luxury-lookbook',
-                    'footer_template' => 'legacy',
-                    'collection_layout' => 'clean-4col',
-                    'card_aspect' => '3/4',
-                    'default_columns' => 4,
-                    'radius' => '12px',
-                ],
-                'default_sections' => [],
-            ];
-        }
-        return $mapped;
+        return [];
     }
 
     /**
-     * Complete trusted allowlisted registry: 11 legacy + 50 bespoke = 61 total themes.
+     * Complete trusted allowlisted registry: 20 new independent themes + Earth & Grain.
      */
     public function getAllThemes(): array
     {
         $all = [];
-        foreach ($this->getLegacyThemes() as $id => $def) {
-            $all[$id] = $def;
-        }
         foreach ($this->getNewThemes() as $id => $def) {
             $def['is_legacy'] = false;
             $def['is_free'] = false;
@@ -318,7 +309,7 @@ class ThemeMarketplaceRegistry
     {
         $manifest = $this->getManifest($themeId);
         if (!$manifest) {
-            $manifest = $this->getNewThemes()['maison-elite'];
+            $manifest = $this->getNewThemes()['noir-atelier'];
         }
 
         if (!empty($manifest['is_legacy'])) {

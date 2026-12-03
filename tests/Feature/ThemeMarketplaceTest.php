@@ -128,7 +128,7 @@ class ThemeMarketplaceTest extends TestCase
         return $product;
     }
 
-    public function test_registry_has_61_themes_and_50_unique_compositional_signatures_with_per_theme_css(): void
+    public function test_registry_has_21_active_themes_and_zero_retired_legacy_themes_with_per_theme_css(): void
     {
         $registry = app(ThemeMarketplaceRegistry::class);
         $service = app(ThemeMarketplaceService::class);
@@ -137,36 +137,35 @@ class ThemeMarketplaceTest extends TestCase
         $newThemes = $registry->getNewThemes();
         $all = $registry->getAllThemes();
 
-        $this->assertCount(11, $legacy);
-        $this->assertCount(50, $newThemes);
-        $this->assertCount(61, $all);
+        $this->assertCount(0, $legacy);
+        $this->assertCount(21, $newThemes);
+        $this->assertCount(21, $all);
+        $this->assertArrayHasKey('earth-and-grain', $all);
 
-        // Verify all 50 Section 3 theme IDs exist & have individual per-theme CSS files
+        foreach (['velora', 'maison-elite', 'fresh-market', 'chronograph', 'soft-form'] as $retired) {
+            $this->assertArrayNotHasKey($retired, $all);
+            $this->assertFalse($registry->isValidThemeId($retired));
+        }
+
+        // Verify all 21 active theme IDs exist & have individual per-theme CSS files
         foreach (array_keys($newThemes) as $themeId) {
             $this->assertFileExists(public_path("css/themes/{$themeId}.css"), "Missing per-theme CSS for {$themeId}");
         }
 
-        // Verify Theme Uniqueness Matrix: ZERO duplicate compositional signatures across all 50 themes
-        // and all 15 genuinely distinct page architectures + 6 distinct PDP architectures!
+        // Verify Theme Uniqueness Matrix: ZERO duplicate structural signatures across all 21 themes
         $matrix = $registry->getThemeUniquenessMatrix();
         $uniqueSignatures = collect($matrix)->pluck('signature')->unique();
-        $uniqueArchitectures = collect($matrix)->pluck('page_architecture')->unique();
-        $uniqueArchVariants = collect($matrix)->map(fn ($m) => $m['page_architecture'] . ':' . $m['structural_variant'])->unique();
-        $uniquePdpArchs = collect($newThemes)->pluck('layout.pdp_architecture')->unique();
-        $this->assertCount(50, $uniqueSignatures, 'Two or more themes share an identical structural signature!');
-        $this->assertCount(15, $uniqueArchitectures, 'All 15 distinct page architectures must be represented across the 50 themes!');
-        $this->assertCount(50, $uniqueArchVariants, 'All 50 themes must have a unique (page_architecture, structural_variant) DOM composition!');
-        $this->assertCount(6, $uniquePdpArchs, 'All 6 distinct PDP architectures must be represented across the 50 themes!');
+        $this->assertCount(21, $uniqueSignatures, 'Two or more active themes share an identical structural signature!');
 
         // Idempotent DB sync
         $service->syncThemesToDatabase();
         $service->syncThemesToDatabase();
-        $this->assertEquals(61, StorefrontTheme::count());
-        $this->assertEquals(11, StorefrontTheme::where('is_legacy', true)->count());
-        $this->assertEquals(50, StorefrontTheme::where('is_legacy', false)->count());
+        $this->assertEquals(21, StorefrontTheme::count());
+        $this->assertEquals(0, StorefrontTheme::where('is_legacy', true)->count());
+        $this->assertEquals(21, StorefrontTheme::where('is_legacy', false)->count());
     }
 
-    public function test_all_50_new_themes_render_homepage_collection_and_pdp_with_scoped_css(): void
+    public function test_all_21_active_themes_render_homepage_collection_and_pdp_with_scoped_css(): void
     {
         [$user, $vendor] = $this->makeVendorUser('sweep-store', 'Sweep Boutique');
         $product = $this->seedProductForVendor($vendor, 'Architectural Coat', 650000);
@@ -205,7 +204,7 @@ class ThemeMarketplaceTest extends TestCase
         $service->syncThemesToDatabase();
 
         $validSignedUrl = URL::temporarySignedRoute('vendor.themes.preview', now()->addHour(), [
-            'themeId' => 'maison-elite',
+            'themeId' => 'noir-atelier',
             'v' => $vendorA->id,
         ]);
 
@@ -213,13 +212,13 @@ class ThemeMarketplaceTest extends TestCase
         $res = $this->actingAs($userA)->get($validSignedUrl);
         $res->assertStatus(200);
         $res->assertSee('PREVIEW — NOT LIVE');
-        $res->assertSee('Maison Élite');
+        $res->assertSee('Noir Atelier');
         $res->assertSee('Vendor One');
         $res->assertHeader('X-Robots-Tag', 'noindex, nofollow');
 
         // Relative signed iframe URL works cleanly when page/category/search/sort/product params are appended
         $signedFrameBase = URL::temporarySignedRoute('vendor.themes.preview_frame', now()->addHours(6), [
-            'themeId' => 'maison-elite',
+            'themeId' => 'noir-atelier',
             'v' => $vendorA->id,
         ], absolute: false);
 
@@ -236,16 +235,16 @@ class ThemeMarketplaceTest extends TestCase
         $this->actingAs($userA)->get($validSignedUrl . 'tampered')->assertStatus(403);
 
         // Disabling preview in Admin blocks vendor preview
-        $theme = StorefrontTheme::where('theme_id', 'maison-elite')->firstOrFail();
+        $theme = StorefrontTheme::where('theme_id', 'noir-atelier')->firstOrFail();
         $service->updateThemeCatalogue($theme, ['is_preview_enabled' => false], $admin);
         $this->actingAs($userA)->get($validSignedUrl)->assertStatus(403);
 
         // Admin QA Preview works for Admin and blocks non-admin Vendor
-        $this->actingAs($admin)->get(route('admin.themes.preview', 'chronograph'))
+        $this->actingAs($admin)->get(route('admin.themes.preview', 'chrome-atelier'))
             ->assertStatus(200)
             ->assertSee('PREVIEW — NOT LIVE')
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
-        $this->actingAs($userA)->get(route('admin.themes.preview', 'chronograph'))->assertRedirect(route('vendor.dashboard'));
+        $this->actingAs($userA)->get(route('admin.themes.preview', 'chrome-atelier'))->assertRedirect(route('vendor.dashboard'));
     }
 
     public function test_pricing_integrity_missing_or_zero_price_never_silently_makes_paid_theme_free(): void
@@ -255,49 +254,49 @@ class ThemeMarketplaceTest extends TestCase
         $service = app(ThemeMarketplaceService::class);
         $service->syncThemesToDatabase();
 
-        $theme = StorefrontTheme::where('theme_id', 'chronograph')->firstOrFail();
+        $theme = StorefrontTheme::where('theme_id', 'chrome-atelier')->firstOrFail();
 
         // Null price -> NOT free
         $this->assertNull($theme->price_paise);
-        $this->assertFalse($service->isVendorEntitled($vendor, 'chronograph'));
+        $this->assertFalse($service->isVendorEntitled($vendor, 'chrome-atelier'));
 
         // Price = 0 WITHOUT is_free=true -> STILL NOT free!
         $service->updateThemeCatalogue($theme, ['price_rupees' => 0, 'is_free' => false], $admin);
-        $this->assertFalse($service->isVendorEntitled($vendor, 'chronograph'));
+        $this->assertFalse($service->isVendorEntitled($vendor, 'chrome-atelier'));
 
         // Admin intentionally sets is_free = true -> NOW entitled
         $service->updateThemeCatalogue($theme->fresh(), ['price_rupees' => 0, 'is_free' => true], $admin);
-        $this->assertTrue($service->isVendorEntitled($vendor, 'chronograph'));
+        $this->assertTrue($service->isVendorEntitled($vendor, 'chrome-atelier'));
     }
 
     public function test_whatsapp_request_manual_payment_entitlement_draft_separation_and_publication(): void
     {
         $admin = $this->makeAdmin();
         [$user, $vendor] = $this->makeVendorUser('flagship-shop', 'Flagship Shop');
-        $product = $this->seedProductForVendor($vendor, 'Chronograph Steel Watch', 820000);
+        $product = $this->seedProductForVendor($vendor, 'Chrome Atelier Steel Watch', 820000);
 
         $service = app(ThemeMarketplaceService::class);
         $service->syncThemesToDatabase();
 
-        $theme = StorefrontTheme::where('theme_id', 'chronograph')->firstOrFail();
+        $theme = StorefrontTheme::where('theme_id', 'chrome-atelier')->firstOrFail();
         $service->updateThemeCatalogue($theme, ['price_rupees' => 7999], $admin);
         $service->updateMarketplaceSettings(['whatsapp_number' => '+91 98765 00001'], $admin);
 
         // 1. Vendor requests access -> price snapshot captured, WhatsApp link built, NOT entitled
         $this->actingAs($user)
-            ->post(route('vendor.themes.request', 'chronograph'))
+            ->post(route('vendor.themes.request', 'chrome-atelier'))
             ->assertRedirect(route('vendor.themes.index'));
 
-        $req = VendorThemeRequest::where('vendor_id', $vendor->id)->where('theme_id', 'chronograph')->firstOrFail();
+        $req = VendorThemeRequest::where('vendor_id', $vendor->id)->where('theme_id', 'chrome-atelier')->firstOrFail();
         $this->assertEquals(799900, $req->price_snapshot_paise);
-        $this->assertFalse($service->isVendorEntitled($vendor, 'chronograph'));
+        $this->assertFalse($service->isVendorEntitled($vendor, 'chrome-atelier'));
         $waUrl = $service->buildWhatsAppRequestUrl($req);
         $this->assertStringContainsString('https://wa.me/919876500001?text=', $waUrl);
         $this->assertStringContainsString(rawurlencode($req->reference_code), $waUrl);
 
         // 2. Unentitled vendor cannot save draft or publish
-        $this->actingAs($user)->post(route('vendor.themes.draft.save', 'chronograph'), ['config' => ['hero' => ['headline' => 'Nope']]])->assertStatus(403);
-        $this->actingAs($user)->post(route('vendor.themes.publish', 'chronograph'))->assertStatus(403);
+        $this->actingAs($user)->post(route('vendor.themes.draft.save', 'chrome-atelier'), ['config' => ['hero' => ['headline' => 'Nope']]])->assertStatus(403);
+        $this->actingAs($user)->post(route('vendor.themes.publish', 'chrome-atelier'))->assertStatus(403);
 
         // 3. Admin confirms payment -> STILL not entitled until explicit grant
         $this->actingAs($admin)->post(route('admin.themes.requests.confirm_payment', $req), [
@@ -305,15 +304,15 @@ class ThemeMarketplaceTest extends TestCase
             'payment_notes' => 'Verified via WhatsApp receipt',
         ])->assertSessionHas('success');
         $this->assertTrue($req->fresh()->isPaymentConfirmed());
-        $this->assertFalse($service->isVendorEntitled($vendor, 'chronograph'));
+        $this->assertFalse($service->isVendorEntitled($vendor, 'chrome-atelier'));
 
         // 4. Admin grants access -> STILL does not silently publish live storefront
         $this->actingAs($admin)->post(route('admin.themes.requests.grant', $req))->assertSessionHas('success');
-        $this->assertTrue($service->isVendorEntitled($vendor, 'chronograph'));
+        $this->assertTrue($service->isVendorEntitled($vendor, 'chrome-atelier'));
         $this->assertEquals('velora', $service->resolvePublicThemeId($vendor));
 
-        // 5. Vendor saves draft -> public store STILL serves velora and does NOT leak draft
-        $this->actingAs($user)->post(route('vendor.themes.draft.save', 'chronograph'), [
+        // 5. Vendor saves draft -> public store STILL serves fallback and does NOT leak draft
+        $this->actingAs($user)->post(route('vendor.themes.draft.save', 'chrome-atelier'), [
             'config' => ['hero' => ['headline' => 'PRIVATE DRAFT HOROLOGY']],
         ])->assertSessionHas('success');
 
@@ -321,19 +320,19 @@ class ThemeMarketplaceTest extends TestCase
             ->assertStatus(200)
             ->assertDontSee('PRIVATE DRAFT HOROLOGY');
 
-        // 6. Vendor explicitly publishes -> live store, collection, and PDP now render Chronograph!
-        $this->actingAs($user)->post(route('vendor.themes.publish', 'chronograph'))->assertSessionHas('success');
-        $this->assertEquals('chronograph', $service->resolvePublicThemeId($vendor));
+        // 6. Vendor explicitly publishes -> live store, collection, and PDP now render Chrome Atelier!
+        $this->actingAs($user)->post(route('vendor.themes.publish', 'chrome-atelier'))->assertSessionHas('success');
+        $this->assertEquals('chrome-atelier', $service->resolvePublicThemeId($vendor));
 
         $this->get(route('storefront.show', $vendor->slug))
             ->assertStatus(200)
-            ->assertSee('data-k71-theme="chronograph"', false)
+            ->assertSee('data-k71-theme="chrome-atelier"', false)
             ->assertSee('PRIVATE DRAFT HOROLOGY')
-            ->assertSee('Chronograph Steel Watch');
+            ->assertSee('Chrome Atelier Steel Watch');
 
         $this->get(route('storefront.collection', $vendor->slug))
             ->assertStatus(200)
-            ->assertSee('Chronograph Steel Watch');
+            ->assertSee('Chrome Atelier Steel Watch');
 
         $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $product->slug]))
             ->assertStatus(200)
@@ -341,49 +340,57 @@ class ThemeMarketplaceTest extends TestCase
             ->assertSee('8,200');
 
         // 7. Admin revokes entitlement -> preserves draft & product, falls back live safely, blocks re-publish
-        $ent = VendorThemeEntitlement::where('vendor_id', $vendor->id)->where('theme_id', 'chronograph')->firstOrFail();
+        $ent = VendorThemeEntitlement::where('vendor_id', $vendor->id)->where('theme_id', 'chrome-atelier')->firstOrFail();
         $this->actingAs($admin)->post(route('admin.themes.entitlements.revoke', $ent), ['reason' => 'Merchant refund'])->assertSessionHas('success');
 
-        $this->assertFalse($service->isVendorEntitled($vendor, 'chronograph'));
+        $this->assertFalse($service->isVendorEntitled($vendor, 'chrome-atelier'));
         $this->assertEquals('velora', $service->resolvePublicThemeId($vendor));
-        $this->assertDatabaseHas('vendor_theme_drafts', ['vendor_id' => $vendor->id, 'theme_id' => 'chronograph']);
+        $this->assertDatabaseHas('vendor_theme_drafts', ['vendor_id' => $vendor->id, 'theme_id' => 'chrome-atelier']);
         $this->assertDatabaseHas('products', ['id' => $product->id]);
-        $this->actingAs($user)->post(route('vendor.themes.publish', 'chronograph'))->assertStatus(403);
+        $this->actingAs($user)->post(route('vendor.themes.publish', 'chrome-atelier'))->assertStatus(403);
 
-        $this->assertDatabaseHas('theme_audit_logs', ['action' => 'theme.payment.confirmed', 'theme_id' => 'chronograph']);
-        $this->assertDatabaseHas('theme_audit_logs', ['action' => 'theme.entitlement.granted', 'theme_id' => 'chronograph']);
-        $this->assertDatabaseHas('theme_audit_logs', ['action' => 'theme.published', 'theme_id' => 'chronograph']);
-        $this->assertDatabaseHas('theme_audit_logs', ['action' => 'theme.entitlement.revoked', 'theme_id' => 'chronograph']);
+        $this->assertDatabaseHas('theme_audit_logs', ['action' => 'theme.payment.confirmed', 'theme_id' => 'chrome-atelier']);
+        $this->assertDatabaseHas('theme_audit_logs', ['action' => 'theme.entitlement.granted', 'theme_id' => 'chrome-atelier']);
+        $this->assertDatabaseHas('theme_audit_logs', ['action' => 'theme.published', 'theme_id' => 'chrome-atelier']);
+        $this->assertDatabaseHas('theme_audit_logs', ['action' => 'theme.entitlement.revoked', 'theme_id' => 'chrome-atelier']);
     }
 
-    public function test_all_11_original_legacy_themes_remain_preserved_and_render_cleanly(): void
+    public function test_earth_and_grain_and_retired_theme_forwarding_render_cleanly(): void
     {
-        [$user, $vendor] = $this->makeVendorUser('legacy-store', 'Legacy Boutique');
-        $vendor->forceFill(['can_use_kinetic_scroll' => true])->save();
+        $admin = $this->makeAdmin();
+        [$user, $vendor] = $this->makeVendorUser('heritage-store', 'Heritage Boutique');
         $this->seedProductForVendor($vendor, 'Classic Silk Kurta', 299900);
 
-        $registry = app(ThemeMarketplaceRegistry::class);
-        foreach (array_keys($registry->getLegacyThemes()) as $legacyId) {
-            $vendor->update(['layout_preset' => $legacyId]);
-            $vendor->storefrontConfig()->updateOrCreate(
-                ['vendor_id' => $vendor->id],
-                [
-                    'preset_key' => $legacyId,
-                    'published_theme_id' => $legacyId,
-                    'draft_theme_id' => $legacyId,
-                    'published_config' => app(\App\Services\Storefront\StorefrontPresetService::class)->getDefaultConfig($legacyId, $vendor),
-                    'is_published' => true,
-                ]
-            );
-            $vendor->unsetRelation('storefrontConfig');
+        $service = app(ThemeMarketplaceService::class);
+        $service->syncThemesToDatabase();
+        $service->grantEntitlement($vendor, 'earth-and-grain', $admin, null, 'Protected QA');
+        $service->publishTheme($vendor, 'earth-and-grain');
 
-            $this->get(route('storefront.show', $vendor->slug))
-                ->assertStatus(200)
-                ->assertSee('Legacy Boutique');
-        }
+        $this->get(route('storefront.show', $vendor->slug))
+            ->assertStatus(200)
+            ->assertSee('Heritage Boutique')
+            ->assertSee('data-k71-architecture="sculptural-arch-sanctuary"', false);
+
+        // Retired slug stored in vendor config forwards cleanly to mapped active theme when entitled
+        $service->grantEntitlement($vendor, 'noir-atelier', $admin, null, 'Migration check');
+        $vendor->storefrontConfig()->updateOrCreate(
+            ['vendor_id' => $vendor->id],
+            [
+                'preset_key' => 'maison-elite',
+                'published_theme_id' => 'maison-elite',
+                'draft_theme_id' => 'noir-atelier',
+                'published_config' => [],
+                'is_published' => true,
+            ]
+        );
+        $vendor->unsetRelation('storefrontConfig');
+        $this->assertEquals('noir-atelier', $service->resolvePublicThemeId($vendor->fresh()));
+        $this->get(route('storefront.show', $vendor->slug))
+            ->assertStatus(200)
+            ->assertSee('data-k71-theme="noir-atelier"', false);
     }
 
-    public function test_admin_can_permanently_remove_a_theme_from_database_and_everywhere(): void
+    public function test_admin_can_permanently_remove_a_theme_from_database_and_earth_grain_is_protected(): void
     {
         $admin = $this->makeAdmin();
         [$user, $vendor] = $this->makeVendorUser('removal-check-shop', 'Removal Check Shop');
@@ -393,14 +400,14 @@ class ThemeMarketplaceTest extends TestCase
         $registry = app(ThemeMarketplaceRegistry::class);
         $service->syncThemesToDatabase();
 
-        $themeId = 'pop-form';
+        $themeId = 'flux-market';
         $theme = StorefrontTheme::where('theme_id', $themeId)->firstOrFail();
 
         // Seed entitlement, request, draft, and live publication for this theme
         $service->updateThemeCatalogue($theme, ['price_rupees' => 2999], $admin);
         $req = $service->createRequest($vendor, $themeId);
         $service->grantEntitlement($vendor, $themeId, $admin, null, 'QA grant');
-        $service->saveDraft($vendor, $themeId, ['hero' => ['headline' => 'Custom Pop']]);
+        $service->saveDraft($vendor, $themeId, ['hero' => ['headline' => 'Custom Flux']]);
         $service->publishTheme($vendor, $themeId);
 
         $this->assertEquals($themeId, $service->resolvePublicThemeId($vendor->fresh()));
@@ -441,7 +448,7 @@ class ThemeMarketplaceTest extends TestCase
             $this->assertFalse($registry->isValidThemeId($themeId));
             $this->assertNull($registry->getManifest($themeId));
 
-            // 4. Live vendor safely fell back to velora and still renders 200 OK
+            // 4. Live vendor safely fell back to classic fallback and still renders 200 OK
             $vendor->unsetRelation('storefrontConfig');
             $this->assertEquals('velora', $service->resolvePublicThemeId($vendor->fresh()));
             $this->get(route('storefront.show', $vendor->slug))->assertStatus(200);
@@ -451,12 +458,12 @@ class ThemeMarketplaceTest extends TestCase
                 ->get(route('vendor.themes.preview', $themeId))
                 ->assertStatus(404);
 
-            // 6. Core fallback 'velora' is protected from removal
-            $velora = StorefrontTheme::where('theme_id', 'velora')->firstOrFail();
+            // 6. Protected theme 'earth-and-grain' is read-only & strictly protected from removal
+            $eg = StorefrontTheme::where('theme_id', 'earth-and-grain')->firstOrFail();
             $this->actingAs($admin)
-                ->delete(route('admin.themes.catalogue.destroy', $velora))
+                ->delete(route('admin.themes.catalogue.destroy', $eg))
                 ->assertSessionHas('error');
-            $this->assertDatabaseHas('storefront_themes', ['theme_id' => 'velora']);
+            $this->assertDatabaseHas('storefront_themes', ['theme_id' => 'earth-and-grain']);
         } finally {
             if ($cssBackup !== null) {
                 file_put_contents($cssPath, $cssBackup);

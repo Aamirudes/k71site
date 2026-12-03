@@ -7,7 +7,7 @@
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-950 text-white text-[10px] font-bold uppercase tracking-widest mb-2.5">
                 <span>K71 Storefront Theme Marketplace</span>
                 <span class="opacity-50">|</span>
-                <span>61 Themes · 50 Bespoke Studio Editions</span>
+                <span>20 Independent Studio Editions + Earth &amp; Grain</span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Theme Marketplace</h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl">
@@ -15,12 +15,6 @@
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
-            <a href="{{ route('vendor.themes.index', ['category' => 'elite_20']) }}" class="px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-xs font-bold text-amber-950 hover:bg-amber-100 transition">
-                ★ Elite 20 Studio (20)
-            </a>
-            <a href="{{ route('vendor.design.index') }}" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
-                Classic 11 Studio
-            </a>
             @if($vendor->storefront_url)
                 <a href="{{ $vendor->storefront_url }}" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-zinc-950 text-white text-xs font-bold hover:bg-zinc-800 transition inline-flex items-center gap-1.5">
                     <span>Live Storefront</span>
@@ -118,8 +112,7 @@
         <div class="lg:col-span-3">
             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Category</label>
             <select name="category" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-900">
-                <option value="all">All Categories (61)</option>
-                <option value="elite_20" {{ $category === 'elite_20' ? 'selected' : '' }}>★ Elite 20 Studio Editions (20)</option>
+                <option value="all">All Categories</option>
                 @foreach($categories as $catKey => $catLabel)
                     <option value="{{ $catKey }}" {{ $category === $catKey ? 'selected' : '' }}>{{ $catLabel }}</option>
                 @endforeach
@@ -189,10 +182,9 @@
                     {{-- Real Live-Captured Studio Preview Showcase (All 50 Bespoke Themes) --}}
                     @php
                         $realPreviewPath = public_path('images/theme-previews/' . $t->id . '.jpg');
-                        $hasRealPreview = !$t->is_legacy && file_exists($realPreviewPath);
-                        $previewVer = ($t->id === 'earth-and-grain') ? 'v=4' : 'v=5';
+                        $hasRealPreview = file_exists($realPreviewPath);
+                        $previewVer = ($t->id === 'earth-and-grain') ? 'v=4' : 'v=6';
                         $realPreviewUrl = $hasRealPreview ? asset('images/theme-previews/' . $t->id . '.jpg') . '?' . $previewVer : null;
-                        $eliteMeta = \App\Services\Storefront\ThemeMarketplaceRegistry::ELITE_20_STUDIO[$t->id] ?? null;
                     @endphp
                     @if($hasRealPreview)
                         <div class="relative aspect-[16/10] w-full overflow-hidden group bg-zinc-950" style="border-bottom: 1px solid rgba(0,0,0,0.08);">
@@ -206,8 +198,8 @@
                                 <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md text-white text-[10px] font-mono uppercase tracking-wider border border-white/15">
                                     <span class="w-2 h-2 rounded-full" style="background-color: {{ $pal['accent'] }};"></span>
                                     <span>#{{ str_pad((string)($m['number'] ?? ''), 2, '0', STR_PAD_LEFT) }}</span>
-                                    @if($eliteMeta)
-                                        <span class="px-1.5 py-0.5 rounded bg-amber-300/20 text-amber-300 font-sans font-bold text-[9px]">ELITE {{ $eliteMeta['code'] }} · {{ $eliteMeta['title'] }}</span>
+                                    @if($t->id === 'earth-and-grain')
+                                        <span class="px-1.5 py-0.5 rounded bg-emerald-300/20 text-emerald-200 font-sans font-bold text-[9px]">PROTECTED BASELINE</span>
                                     @elseif($t->is_featured)
                                         <span class="text-amber-300 font-sans font-bold">★</span>
                                     @endif

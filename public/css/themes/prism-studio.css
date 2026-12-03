@@ -1,0 +1,9 @@
+/* K71 Bespoke Storefront Theme: Prism Studio (prism-studio) | Category: watches_jewelry | v3.0.0 */
+.k71-sf-theme[data-k71-theme="prism-studio"] {
+  --theme-accent-soft: color-mix(in srgb, #4338ca 12%, transparent);
+  --theme-card-shadow: 0 10px 28px rgba(0, 0, 0, 0.05);
+}
+.k71-sf-theme[data-k71-theme="prism-studio"] .k71-card-shell { border: 1px solid var(--t-border); background: var(--t-surface); }
+
+/* === K71 V3 THEME CUSTOM === */
+.k71-sf-theme[data-k71-theme="prism-studio"] .k71-sheen-surface { background-image: radial-gradient(circle 220px at var(--k71-mx, 50%) var(--k71-my, 50%), rgba(255,255,255,0.28), transparent 70%); }
