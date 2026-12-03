@@ -70,7 +70,9 @@ class ThemeMarketplaceController extends Controller
             });
         }
 
-        if ($category !== '' && $category !== 'all') {
+        if ($category === 'elite_20') {
+            $query->whereIn('theme_id', array_keys(ThemeMarketplaceRegistry::ELITE_20_STUDIO));
+        } elseif ($category !== '' && $category !== 'all') {
             $query->where('category', $category);
         }
 

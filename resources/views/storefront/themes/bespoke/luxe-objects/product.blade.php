@@ -1,52 +1,14 @@
-<section data-pdp-layout="{{ $pdpArch }}" data-bespoke-pdp="utilitarian-quad-gallery" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<section data-pdp-layout="{{ $pdpArch }}" data-bespoke-pdp="prism-quad-pdp" class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div class="lg:col-span-7 grid grid-cols-2 gap-3">
-            <button type="button" id="k71-pdp-main-trigger" data-k71-lightbox-src="{{ $images->first() }}" class="col-span-2 aspect-[4/3] overflow-hidden border block cursor-zoom-in" style="border-color: var(--t-border);">
-                <img id="k71-pdp-main-img" src="{{ $images->first() }}" alt="{{ ($product->title ?? $product->name) }}" class="w-full h-full object-cover">
-            </button>
-            @foreach($images->skip(1)->take(2) as $extraImg)
-                <div class="aspect-square overflow-hidden border" style="border-color: var(--t-border);">
-                    <img src="{{ $extraImg }}" alt="{{ ($product->title ?? $product->name) }}" class="w-full h-full object-cover">
-                </div>
-            @endforeach
+            <button type="button" id="k71-pdp-main-trigger" data-k71-lightbox-src="{{ $images->first() }}" class="col-span-2 aspect-[4/3] rounded-3xl overflow-hidden border block cursor-zoom-in" style="border-color: var(--t-border);"><img id="k71-pdp-main-img" src="{{ $images->first() }}" alt="{{ $product->title ?? $product->name }}" class="w-full h-full object-cover"></button>
+            @foreach($images->skip(1)->take(2) as $ex)<div class="aspect-square rounded-2xl overflow-hidden border" style="border-color: var(--t-border);"><img src="{{ $ex }}" alt="{{ $product->title ?? $product->name }}" class="w-full h-full object-cover"></div>@endforeach
         </div>
-        <div class="lg:col-span-5 lg:sticky lg:top-20 border p-5 sm:p-7" style="background-color: var(--t-surface); border-color: var(--t-border);">
-            <div class="space-y-4">
-    <div class="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.2em]" style="color: var(--t-accent);">
-        <span>{{ $product->category?->name ?? 'Sculptural Objects' }}</span>
-        <span>{{ $isSoldOut ? 'OUT OF STOCK' : 'IN STOCK' }}</span>
-    </div>
-    <h1 class="k71-heading text-2xl sm:text-4xl leading-tight" style="color: var(--t-text);">{{ ($product->title ?? $product->name) }}</h1>
-    <div class="flex items-baseline gap-3">
-        <span id="k71-pdp-price" class="text-2xl sm:text-3xl font-semibold tabular-nums" style="color: var(--t-text);">
-            {{ $pricePaise > 0 ? '₹' . number_format($pricePaise / 100, 0) : 'Price on request' }}
-        </span>
-        @if($hasDiscount)
-            <span class="text-sm line-through opacity-50 tabular-nums">₹{{ number_format($comparePaise / 100, 0) }}</span>
-            <span class="px-2 py-0.5 text-[10px] font-bold uppercase" style="background-color: var(--t-accent); color: var(--t-accent-contrast);">-{{ $discountPct }}%</span>
-        @endif
-    </div>
-    @if(!empty($product->description))
-        <p class="text-sm leading-relaxed" style="color: var(--t-muted);">{{ strip_tags((string) $product->description) }}</p>
-    @endif
-
-    @include('storefront.themes.pdp._purchase_form', ['ctaLabel' => 'Add Object'])
-
-    @if(!empty($specs))
-        <div class="pt-4 border-t space-y-2" style="border-color: var(--t-border);">
-            <p class="text-[10px] font-mono uppercase tracking-[0.2em]" style="color: var(--t-muted);">Specifications</p>
-            <dl class="divide-y text-xs" style="border-color: var(--t-border);">
-                @foreach($specs as $k => $v)
-                    <div class="py-1.5 flex items-center justify-between gap-3">
-                        <dt style="color: var(--t-muted);">{{ $k }}</dt>
-                        <dd class="font-medium text-right" style="color: var(--t-text);">{{ $v }}</dd>
-                    </div>
-                @endforeach
-            </dl>
-        </div>
-    @endif
-</div>
-            <div class="mt-4 relative h-32 border overflow-hidden flex items-end p-3" style="background-color: var(--t-surface); border-color: var(--t-border);"><div data-k71-3d-stage="transmission-knot" class="absolute inset-0 opacity-75"></div><span class="relative z-10 text-[9px] font-mono uppercase" style="color: var(--t-accent);">AMBIENT 3D MATERIAL LIGHTING STAGE</span></div>
+        <div class="lg:col-span-5 rounded-3xl border p-6 space-y-5 backdrop-blur-xl" style="background-color: color-mix(in srgb, var(--t-surface) 88%, transparent); border-color: var(--t-border);">
+            <h1 class="k71-heading text-3xl sm:text-4xl">{{ $product->title ?? $product->name }}</h1>
+            <p id="k71-pdp-price" class="text-2xl font-semibold">{{ $pricePaise > 0 ? '₹' . number_format($pricePaise / 100, 0) : 'Price on Request' }}</p>
+            @if(!empty($product->description))<p class="text-sm" style="color: var(--t-muted);">{{ strip_tags((string) $product->description) }}</p>@endif
+            @include('storefront.themes.pdp._purchase_form', ['ctaLabel' => 'Acquire Edition'])
         </div>
     </div>
 </section>

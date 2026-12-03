@@ -1,31 +1,21 @@
 @php
     $storeName = $storeName ?? ($vendor->shop_name ?? 'K71 Store');
-    $storeHomeUrl = $storeHomeUrl ?? (!empty($previewFrameBaseUrl)
-        ? ($previewFrameBaseUrl . (str_contains($previewFrameBaseUrl, '?') ? '&' : '?') . 'page=home')
-        : ($vendor->storefront_url . (!empty($isPreview) ? '?preview=1' : '')));
-    $storeCollectionUrl = $storeCollectionUrl ?? (!empty($previewFrameBaseUrl)
-        ? ($previewFrameBaseUrl . (str_contains($previewFrameBaseUrl, '?') ? '&' : '?') . 'page=collection')
-        : route('storefront.collection', ['slug' => $vendor->slug]) . (!empty($isPreview) ? '?preview=1' : ''));
+    $frameBase = $previewFrameBaseUrl ?? null;
+    $frameGlue = ($frameBase && str_contains($frameBase, '?')) ? '&' : '?';
+    $storeHomeUrl = $storeHomeUrl ?? ($frameBase ? ($frameBase . $frameGlue . 'page=home') : ($vendor->storefront_url . (!empty($isPreview) ? '?preview=1' : '')));
+    $storeCollectionUrl = $storeCollectionUrl ?? ($frameBase ? ($frameBase . $frameGlue . 'page=collection') : route('storefront.collection', ['slug' => $vendor->slug]) . (!empty($isPreview) ? '?preview=1' : ''));
     $catUrl = fn ($cat) => $storeCollectionUrl . (str_contains($storeCollectionUrl, '?') ? '&' : '?') . 'category=' . urlencode($cat->slug);
+    $prodUrl = fn ($p) => $frameBase ? ($frameBase . $frameGlue . 'page=product&product=' . urlencode($p->slug)) : route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $p->slug]) . (!empty($isPreview) ? '?preview=1' : '');
     $cats = ($vendorCategories ?? collect())->values();
-    $eyebrowLabel = 'CAPSULE // DROP';
-    $colTitleLabel = 'DROP ARCHIVE';
-@endphp
-<footer data-bespoke-footer="brutalist-ticker-footer" data-theme-id="street-culture" class="w-full border-t-2" style="background-color: var(--t-bg); border-color: var(--t-text);">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="border-2 p-4" style="border-color: var(--t-text);">
-            <p class="text-[10px] font-mono uppercase font-bold" style="color: var(--t-accent);">{{ $eyebrowLabel }}</p>
-            <p class="k71-heading text-2xl uppercase font-extrabold mt-1" style="color: var(--t-text);">{{ $storeName }}</p>
-        </div>
-        <div class="border-2 p-4 flex flex-wrap gap-3 items-center font-mono text-xs uppercase font-bold" style="border-color: var(--t-text);">
-            <a href="{{ $storeCollectionUrl }}" class="underline" style="color: var(--t-text);">[{{ $colTitleLabel }}]</a>
-            @foreach($cats->take(4) as $cat)
-                <a href="{{ $catUrl($cat) }}" class="hover:underline" style="color: var(--t-muted);">/{{ $cat->name }}</a>
-            @endforeach
-        </div>
-        <div class="border-2 p-4 flex items-center justify-between font-mono text-xs" style="background-color: var(--t-text); color: var(--t-bg); border-color: var(--t-text);">
-            <span>OFFICIAL DROP ENGINE</span>
-            <span>{{ date('Y') }}</span>
-        </div>
-    </div>
+    $pool = ($featuredProducts ?? collect())->isNotEmpty() ? $featuredProducts : ($products ?? collect());
+    $catalogFeed = collect($products ?? collect())->isNotEmpty() ? $products : $pool;
+    $heroCfg = $themeConfig['hero'] ?? [];
+    $fallbackArt = asset('images/theme-editorial/' . ($manifest['layout']['sample_art'] ?? 'fashion-editorial') . '.jpg');
+    $heroImg = !empty($heroCfg['image_url']) ? $heroCfg['image_url'] : ($pool->first()?->images?->first()?->url ?? $vendor->banner_url ?? $fallbackArt);
+    $pImg = fn ($p) => $p?->images?->first()?->url ?? $heroImg;
+    $pPrice = fn ($p) => $p && ($p->base_price ?? 0) > 0 ? '₹' . number_format($p->base_price / 100, 0) : 'Price on Request';
+    $heroHeadline = trim((string) ($heroCfg['headline'] ?? '')) ?: $storeName;
+    $heroSub = trim((string) ($heroCfg['subheadline'] ?? '')) ?: \Illuminate\Support\Str::limit(strip_tags((string) ($vendor->description ?? 'Curated storefront collection.')), 170);
+@endphp<footer data-bespoke-footer="flux-ticker-footer" data-theme-id="street-culture" class="border-t-2 py-8 px-4 sm:px-6 font-mono text-xs uppercase" style="border-color: var(--t-text);">
+    <div class="max-w-7xl mx-auto flex justify-between font-bold"><span>{{ $storeName }} // FLUX MARKET 19</span><span>© {{ date('Y') }}</span></div>
 </footer>

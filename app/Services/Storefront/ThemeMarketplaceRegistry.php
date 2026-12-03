@@ -57,6 +57,39 @@ class ThemeMarketplaceRegistry
 
     public const SETTING_REMOVED_THEMES = 'theme_marketplace_removed_ids';
 
+    public const ELITE_20_STUDIO = [
+        'maison-elite' => ['code' => '01', 'title' => 'Atelier Noir', 'studio' => 'Couture Flagship · Three.js Glass Knot'],
+        'atelier-blanc' => ['code' => '02', 'title' => 'Object Gallery', 'studio' => 'Gallery White · Split-Sticky Index'],
+        'runway-01' => ['code' => '03', 'title' => 'Form Lab', 'studio' => 'Brutalist Offset Index · Swiss Editorial'],
+        'chronograph' => ['code' => '04', 'title' => 'Chrome Atelier', 'studio' => 'Horology Tourbillon · Three.js Specular'],
+        'velvet-beauty' => ['code' => '05', 'title' => 'Velvet House', 'studio' => 'Sensory Atelier · Frosted Silk'],
+        'studio-label' => ['code' => '06', 'title' => 'Studio Commerce', 'studio' => 'Lookbook Horizontal Scroll'],
+        'pixel-foundry' => ['code' => '07', 'title' => 'Future Objects', 'studio' => 'Industrial Tech · Three.js Lattice'],
+        'forma-gallery' => ['code' => '08', 'title' => 'Gallery 01', 'studio' => 'Modular Masonry Gallery'],
+        'botanical-lab' => ['code' => '09', 'title' => 'Neo Botanica', 'studio' => 'Organic Shader · Bio-Form Canvas'],
+        'motion-lab' => ['code' => '10', 'title' => 'Objects in Motion', 'studio' => 'Kinetic Split-Screen · Interactive 3D'],
+        'the-curator' => ['code' => '11', 'title' => 'Edition House', 'studio' => 'Print Edition · Monograph Chapters'],
+        'mono-tech' => ['code' => '12', 'title' => 'Monochrome Objects', 'studio' => 'Hardware Grid · B&W Precision'],
+        'artisan-pantry' => ['code' => '13', 'title' => 'Digital Bottega', 'studio' => 'Warm Provenance · Provenance Ledger'],
+        'velocity' => ['code' => '14', 'title' => 'Orbital Commerce', 'studio' => 'Aero Spec · Three.js Wind-Tunnel'],
+        'soft-form' => ['code' => '15', 'title' => 'Soft Form', 'studio' => 'Sculptural Linen · Pillow Surfaces'],
+        'sartorial' => ['code' => '16', 'title' => 'Grid System', 'studio' => 'Swiss 12-Col Spec Matrix'],
+        'luxe-objects' => ['code' => '17', 'title' => 'Prism Studio', 'studio' => 'Crystal Refraction · Faceted Caustics'],
+        'artifact' => ['code' => '18', 'title' => 'Archive Modern', 'studio' => 'Museum Provenance · Lot Catalog'],
+        'street-culture' => ['code' => '19', 'title' => 'Flux Market', 'studio' => 'Drop Ticker · High-Velocity'],
+        'obsidian' => ['code' => '20', 'title' => 'Signature House', 'studio' => 'Three.js Obsidian Gem · Couture Vault'],
+    ];
+
+    public function getElite20Map(): array
+    {
+        return self::ELITE_20_STUDIO;
+    }
+
+    public function isElite20Theme(string $themeId): bool
+    {
+        return isset(self::ELITE_20_STUDIO[strtolower(trim($themeId))]);
+    }
+
     protected ?array $cachedNewThemes = null;
     protected ?array $cachedRemovedIds = null;
 

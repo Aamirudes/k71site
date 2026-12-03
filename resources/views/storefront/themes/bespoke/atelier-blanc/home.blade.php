@@ -6,73 +6,58 @@
     $storeCollectionUrl = $storeCollectionUrl ?? ($frameBase ? ($frameBase . $frameGlue . 'page=collection') : route('storefront.collection', ['slug' => $vendor->slug]) . (!empty($isPreview) ? '?preview=1' : ''));
     $catUrl = fn ($cat) => $storeCollectionUrl . (str_contains($storeCollectionUrl, '?') ? '&' : '?') . 'category=' . urlencode($cat->slug);
     $prodUrl = fn ($p) => $frameBase ? ($frameBase . $frameGlue . 'page=product&product=' . urlencode($p->slug)) : route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $p->slug]) . (!empty($isPreview) ? '?preview=1' : '');
-
-    $heroCfg = $themeConfig['hero'] ?? [];
-    $heroHeadline = trim((string) ($heroCfg['headline'] ?? '')) ?: $storeName;
-    $heroSub = trim((string) ($heroCfg['subheadline'] ?? '')) ?: \Illuminate\Support\Str::limit(strip_tags((string) ($vendor->description ?? 'Curated direct-to-collector releases and signature editions.')), 170);
-    $heroEyebrow = trim((string) ($heroCfg['eyebrow'] ?? '')) ?: 'Exhibition Space';
-    $heroCta = trim((string) ($heroCfg['cta_label'] ?? '')) ?: 'View Exhibition';
-    $heroCtaHref = trim((string) ($heroCfg['cta_url'] ?? '')) ?: $storeCollectionUrl;
-
-    $pool = ($featuredProducts ?? collect())->isNotEmpty()
-        ? $featuredProducts
-        : (($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : ($products ?? collect()));
-    $catalogFeed = collect($products ?? collect())->isNotEmpty() ? $products : $pool;
     $cats = ($vendorCategories ?? collect())->values();
-
+    $pool = ($featuredProducts ?? collect())->isNotEmpty() ? $featuredProducts : ($products ?? collect());
+    $catalogFeed = collect($products ?? collect())->isNotEmpty() ? $products : $pool;
+    $heroCfg = $themeConfig['hero'] ?? [];
     $fallbackArt = asset('images/theme-editorial/' . ($manifest['layout']['sample_art'] ?? 'fashion-editorial') . '.jpg');
     $heroImg = !empty($heroCfg['image_url']) ? $heroCfg['image_url'] : ($pool->first()?->images?->first()?->url ?? $vendor->banner_url ?? $fallbackArt);
-    $pImg = fn ($p, $alt = null) => $p?->images?->first()?->url ?? ($alt ?? $heroImg);
-    $pPrice = fn ($p) => $p && ($p->base_price ?? 0) > 0 ? '₹' . number_format($p->base_price / 100, 0) : 'Explore';
-    $colTitleLabel = 'Archive Index';
-    $pdpCtaLabel = 'Add to Acquisition';
-    $themeNum = '02';
-@endphp
-<div data-bespoke-home="museum-plinth-wall" data-theme-id="atelier-blanc">
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10" data-k71-hero-stage>
-        <div class="border-b pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6" style="border-color: var(--t-border);">
-            <div class="space-y-3 max-w-2xl">
-                <p class="text-[10px] font-mono uppercase tracking-[0.26em]" style="color: var(--t-accent);">ROOM 2 · {{ $heroEyebrow }}</p>
-                <h1 class="k71-heading text-4xl sm:text-6xl leading-[0.95]" style="color: var(--t-text);">{{ $heroHeadline }}</h1>
-                <p class="text-sm leading-relaxed" style="color: var(--t-muted);">{{ $heroSub }}</p>
+    $pImg = fn ($p) => $p?->images?->first()?->url ?? $heroImg;
+    $pPrice = fn ($p) => $p && ($p->base_price ?? 0) > 0 ? '₹' . number_format($p->base_price / 100, 0) : 'Price on Request';
+    $heroHeadline = trim((string) ($heroCfg['headline'] ?? '')) ?: $storeName;
+    $heroSub = trim((string) ($heroCfg['subheadline'] ?? '')) ?: \Illuminate\Support\Str::limit(strip_tags((string) ($vendor->description ?? 'Curated storefront collection.')), 170);
+@endphp<div data-bespoke-home="object-gallery-museum-wall" data-theme-id="atelier-blanc">
+    <section class="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-20 space-y-14" data-k71-hero-stage>
+        <div class="border-b pb-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-end" style="border-color: var(--t-border);">
+            <div class="md:col-span-8 space-y-3">
+                <p class="text-[10px] font-mono uppercase tracking-[0.28em]" style="color: var(--t-muted);">Permanent Collection · Industrial Design & Collectible Objects</p>
+                <h1 class="k71-heading text-4xl sm:text-6xl leading-[0.96]" style="color: var(--t-text);">{{ $heroHeadline }}</h1>
             </div>
-            <a href="{{ $storeCollectionUrl }}" class="k71-btn k71-btn-primary text-xs shrink-0">{{ $heroCta }}</a>
+            <div class="md:col-span-4 space-y-3 md:text-right">
+                <p class="text-xs leading-relaxed" style="color: var(--t-muted);">{{ $heroSub }}</p>
+                <a href="{{ $storeCollectionUrl }}" data-k71-magnetic class="k71-btn k71-btn-primary text-xs uppercase font-mono">Inspect Full Archive →</a>
+            </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8" data-k71-stagger-reveal>
-            @foreach($pool->take(3) as $idx => $exhibit)
-                <a href="{{ $prodUrl($exhibit) }}" class="group border p-5 flex flex-col justify-between" style="background-color: var(--t-surface); border-color: var(--t-border);">
-                    <div class="flex justify-between text-[10px] font-mono pb-3" style="color: var(--t-muted);">
-                        <span>PLINTH 0{{ $idx + 1 }}</span>
-                        <span>{{ $pPrice($exhibit) }}</span>
+
+        {{-- Sculptural Plinth Study Triptych --}}
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-10" data-k71-stagger-reveal>
+            @foreach($pool->take(3) as $idx => $obj)
+                <a href="{{ $prodUrl($obj) }}" class="group flex flex-col justify-between p-6 border transition-all duration-500 hover:shadow-lg" style="background-color: var(--t-surface); border-color: var(--t-border);">
+                    <div class="flex justify-between text-[10px] font-mono pb-4" style="color: var(--t-muted);">
+                        <span>OBJ. 0{{ $idx + 1 }}</span>
+                        <span>{{ $obj->material ?: ($obj->category?->name ?? 'Edition') }}</span>
                     </div>
-                    <div class="aspect-square overflow-hidden border p-4" style="background-color: var(--t-bg); border-color: var(--t-border);" data-k71-wipe>
-                        <img src="{{ $pImg($exhibit) }}" alt="{{ ($exhibit->title ?? $exhibit->name) }}" class="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700">
+                    <div class="aspect-square p-5 border overflow-hidden" style="background-color: var(--t-bg); border-color: var(--t-border);">
+                        <img src="{{ $pImg($obj) }}" alt="{{ $obj->title ?? $obj->name }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
                     </div>
-                    <p class="k71-heading text-base pt-4 truncate" style="color: var(--t-text);">{{ ($exhibit->title ?? $exhibit->name) }}</p>
+                    <div class="pt-5 flex items-baseline justify-between gap-2">
+                        <h2 class="k71-heading text-base truncate" style="color: var(--t-text);">{{ $obj->title ?? $obj->name }}</h2>
+                        <span class="text-xs font-mono shrink-0" style="color: var(--t-muted);">{{ $pPrice($obj) }}</span>
+                    </div>
                 </a>
             @endforeach
         </div>
     </section>
-    <section id="collection" class="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-t" style="border-color: var(--t-border);">
-    <div class="max-w-7xl mx-auto space-y-6">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-            <div>
-                <p class="text-[11px] font-mono uppercase tracking-[0.2em]" style="color: var(--t-accent);">{{ $heroEyebrow }}</p>
-                <h2 class="k71-heading text-2xl sm:text-4xl mt-1" style="color: var(--t-text);">{{ $colTitleLabel }}</h2>
-            </div>
-            <a href="{{ $storeCollectionUrl }}" class="k71-btn k71-btn-outline text-xs uppercase tracking-wider">Browse All →</a>
+
+    <section class="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 py-12 border-t space-y-8" style="border-color: var(--t-border);">
+        <div class="flex items-end justify-between">
+            <h2 class="k71-heading text-2xl sm:text-3xl" style="color: var(--t-text);">Catalogued Pieces</h2>
+            <a href="{{ $storeCollectionUrl }}" class="text-xs font-mono underline uppercase">Gallery Index →</a>
         </div>
-        @if($catalogFeed->isNotEmpty())
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" data-k71-stagger-reveal>
-                @foreach($catalogFeed->take(8) as $product)
-                    @include('storefront.themes.bespoke.atelier-blanc.card', ['product' => $product])
-                @endforeach
-            </div>
-        @else
-            <div class="p-10 text-center border" style="background-color: var(--t-surface); border-color: var(--t-border);">
-                <p class="text-sm" style="color: var(--t-muted);">New releases are being curated for {{ $storeName }}.</p>
-            </div>
-        @endif
-    </div>
-</section>
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-10" data-k71-stagger-reveal>
+            @foreach($catalogFeed->take(6) as $product)
+                @include('storefront.themes.bespoke.atelier-blanc.card', ['product' => $product])
+            @endforeach
+        </div>
+    </section>
 </div>

@@ -1,42 +1,21 @@
 @php
     $storeName = $storeName ?? ($vendor->shop_name ?? 'K71 Store');
-    $storeHomeUrl = $storeHomeUrl ?? (!empty($previewFrameBaseUrl)
-        ? ($previewFrameBaseUrl . (str_contains($previewFrameBaseUrl, '?') ? '&' : '?') . 'page=home')
-        : ($vendor->storefront_url . (!empty($isPreview) ? '?preview=1' : '')));
-    $storeCollectionUrl = $storeCollectionUrl ?? (!empty($previewFrameBaseUrl)
-        ? ($previewFrameBaseUrl . (str_contains($previewFrameBaseUrl, '?') ? '&' : '?') . 'page=collection')
-        : route('storefront.collection', ['slug' => $vendor->slug]) . (!empty($isPreview) ? '?preview=1' : ''));
+    $frameBase = $previewFrameBaseUrl ?? null;
+    $frameGlue = ($frameBase && str_contains($frameBase, '?')) ? '&' : '?';
+    $storeHomeUrl = $storeHomeUrl ?? ($frameBase ? ($frameBase . $frameGlue . 'page=home') : ($vendor->storefront_url . (!empty($isPreview) ? '?preview=1' : '')));
+    $storeCollectionUrl = $storeCollectionUrl ?? ($frameBase ? ($frameBase . $frameGlue . 'page=collection') : route('storefront.collection', ['slug' => $vendor->slug]) . (!empty($isPreview) ? '?preview=1' : ''));
     $catUrl = fn ($cat) => $storeCollectionUrl . (str_contains($storeCollectionUrl, '?') ? '&' : '?') . 'category=' . urlencode($cat->slug);
+    $prodUrl = fn ($p) => $frameBase ? ($frameBase . $frameGlue . 'page=product&product=' . urlencode($p->slug)) : route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $p->slug]) . (!empty($isPreview) ? '?preview=1' : '');
     $cats = ($vendorCategories ?? collect())->values();
-    $eyebrowLabel = 'Form & Structure';
-    $colTitleLabel = 'Sculptural Living';
-@endphp
-<footer data-bespoke-footer="newspaper-colophon" data-theme-id="forma-gallery" class="w-full border-t-2 py-10 px-4 sm:px-6 lg:px-8" style="background-color: var(--t-surface); border-color: var(--t-text);">
-    <div class="max-w-7xl mx-auto">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b" style="border-color: var(--t-border);">
-            <div class="md:col-span-5 space-y-2">
-                <p class="text-[10px] font-mono uppercase tracking-[0.22em]" style="color: var(--t-accent);">COLOPHON · {{ $eyebrowLabel }}</p>
-                <h2 class="k71-heading text-2xl sm:text-3xl" style="color: var(--t-text);">{{ $storeName }}</h2>
-                <p class="text-xs leading-relaxed" style="color: var(--t-muted);">{{ \Illuminate\Support\Str::limit(strip_tags((string)($vendor->description ?? '')), 150) }}</p>
-            </div>
-            <div class="md:col-span-3 space-y-1.5 text-xs font-mono">
-                <p class="font-bold uppercase pb-1 border-b" style="border-color: var(--t-border); color: var(--t-text);">Index</p>
-                <a href="{{ $storeHomeUrl }}" class="block hover:underline" style="color: var(--t-muted);">Home Edition</a>
-                <a href="{{ $storeCollectionUrl }}" class="block hover:underline" style="color: var(--t-muted);">{{ $colTitleLabel }}</a>
-                <a href="{{ route('cart.index') }}" class="block hover:underline" style="color: var(--t-muted);">Bag</a>
-            </div>
-            <div class="md:col-span-4 space-y-1.5 text-xs font-mono">
-                <p class="font-bold uppercase pb-1 border-b" style="border-color: var(--t-border); color: var(--t-text);">Sections</p>
-                <div class="grid grid-cols-2 gap-1.5">
-                    @foreach($cats->take(6) as $cat)
-                        <a href="{{ $catUrl($cat) }}" class="truncate hover:underline" style="color: var(--t-muted);">{{ $cat->name }}</a>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-        <div class="pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono" style="color: var(--t-muted);">
-            <span>PUBLISHED BY {{ strtoupper($storeName) }}</span>
-            <span>{{ date('Y') }} · K71 STOREFRONT ARCHIVE</span>
-        </div>
-    </div>
+    $pool = ($featuredProducts ?? collect())->isNotEmpty() ? $featuredProducts : ($products ?? collect());
+    $catalogFeed = collect($products ?? collect())->isNotEmpty() ? $products : $pool;
+    $heroCfg = $themeConfig['hero'] ?? [];
+    $fallbackArt = asset('images/theme-editorial/' . ($manifest['layout']['sample_art'] ?? 'fashion-editorial') . '.jpg');
+    $heroImg = !empty($heroCfg['image_url']) ? $heroCfg['image_url'] : ($pool->first()?->images?->first()?->url ?? $vendor->banner_url ?? $fallbackArt);
+    $pImg = fn ($p) => $p?->images?->first()?->url ?? $heroImg;
+    $pPrice = fn ($p) => $p && ($p->base_price ?? 0) > 0 ? '₹' . number_format($p->base_price / 100, 0) : 'Price on Request';
+    $heroHeadline = trim((string) ($heroCfg['headline'] ?? '')) ?: $storeName;
+    $heroSub = trim((string) ($heroCfg['subheadline'] ?? '')) ?: \Illuminate\Support\Str::limit(strip_tags((string) ($vendor->description ?? 'Curated storefront collection.')), 170);
+@endphp<footer data-bespoke-footer="gallery-01-colophon" data-theme-id="forma-gallery" class="border-t-2 py-8 px-4 sm:px-6 font-mono text-xs uppercase" style="border-color: var(--t-text); background-color: var(--t-surface);">
+    <div class="max-w-7xl mx-auto flex justify-between"><span>{{ $storeName }} · GALLERY 01</span><span>© {{ date('Y') }}</span></div>
 </footer>

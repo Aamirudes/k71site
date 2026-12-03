@@ -70,9 +70,5 @@
 
 /* === K71 BESPOKE STRUCTURAL FX START === */
 .k71-sf-theme[data-k71-theme="street-culture"] { overflow-x: clip; }
-.k71-sf-theme[data-k71-theme="street-culture"] [data-bespoke-card] { transition: transform 180ms ease, box-shadow 180ms ease; }
 .k71-sf-theme[data-k71-theme="street-culture"] [data-bespoke-card]:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--t-text); }
-@media (max-width: 768px) {
-  .k71-sf-theme[data-k71-theme="street-culture"] .k71-heading { word-break: break-word; }
-}
 /* === K71 BESPOKE STRUCTURAL FX END === */

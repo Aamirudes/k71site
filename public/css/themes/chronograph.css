@@ -70,9 +70,5 @@
 
 /* === K71 BESPOKE STRUCTURAL FX START === */
 .k71-sf-theme[data-k71-theme="chronograph"] { overflow-x: clip; }
-.k71-sf-theme[data-k71-theme="chronograph"] { background-image: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--t-accent) 14%, transparent), transparent 62%); }
-.k71-sf-theme[data-k71-theme="chronograph"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 55%, var(--t-border)); box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--t-accent) 35%, transparent); }
-@media (max-width: 768px) {
-  .k71-sf-theme[data-k71-theme="chronograph"] .k71-heading { word-break: break-word; }
-}
+.k71-sf-theme[data-k71-theme="chronograph"] .k71-sheen-surface { background-image: radial-gradient(circle 220px at var(--k71-mx, 50%) var(--k71-my, 50%), rgba(255,255,255,0.09), transparent 70%); }
 /* === K71 BESPOKE STRUCTURAL FX END === */

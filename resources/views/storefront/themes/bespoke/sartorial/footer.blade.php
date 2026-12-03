@@ -1,39 +1,21 @@
 @php
     $storeName = $storeName ?? ($vendor->shop_name ?? 'K71 Store');
-    $storeHomeUrl = $storeHomeUrl ?? (!empty($previewFrameBaseUrl)
-        ? ($previewFrameBaseUrl . (str_contains($previewFrameBaseUrl, '?') ? '&' : '?') . 'page=home')
-        : ($vendor->storefront_url . (!empty($isPreview) ? '?preview=1' : '')));
-    $storeCollectionUrl = $storeCollectionUrl ?? (!empty($previewFrameBaseUrl)
-        ? ($previewFrameBaseUrl . (str_contains($previewFrameBaseUrl, '?') ? '&' : '?') . 'page=collection')
-        : route('storefront.collection', ['slug' => $vendor->slug]) . (!empty($isPreview) ? '?preview=1' : ''));
+    $frameBase = $previewFrameBaseUrl ?? null;
+    $frameGlue = ($frameBase && str_contains($frameBase, '?')) ? '&' : '?';
+    $storeHomeUrl = $storeHomeUrl ?? ($frameBase ? ($frameBase . $frameGlue . 'page=home') : ($vendor->storefront_url . (!empty($isPreview) ? '?preview=1' : '')));
+    $storeCollectionUrl = $storeCollectionUrl ?? ($frameBase ? ($frameBase . $frameGlue . 'page=collection') : route('storefront.collection', ['slug' => $vendor->slug]) . (!empty($isPreview) ? '?preview=1' : ''));
     $catUrl = fn ($cat) => $storeCollectionUrl . (str_contains($storeCollectionUrl, '?') ? '&' : '?') . 'category=' . urlencode($cat->slug);
+    $prodUrl = fn ($p) => $frameBase ? ($frameBase . $frameGlue . 'page=product&product=' . urlencode($p->slug)) : route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $p->slug]) . (!empty($isPreview) ? '?preview=1' : '');
     $cats = ($vendorCategories ?? collect())->values();
-    $eyebrowLabel = 'Bespoke Tailoring';
-    $colTitleLabel = 'Tailored Wardrobe';
-@endphp
-<footer data-bespoke-footer="heritage-framed-columns" data-theme-id="sartorial" class="w-full py-10 px-4 sm:px-6 lg:px-8 border-t" style="background-color: var(--t-bg); border-color: var(--t-border);">
-    <div class="max-w-7xl mx-auto border p-6 sm:p-8" style="border-color: var(--t-border); background-color: var(--t-surface);">
-        <div class="text-center pb-6 mb-6 border-b" style="border-color: var(--t-border);">
-            <span class="text-[10px] uppercase tracking-[0.28em]" style="color: var(--t-accent);">{{ $eyebrowLabel }}</span>
-            <h2 class="k71-heading text-2xl sm:text-3xl mt-1" style="color: var(--t-text);">{{ $storeName }}</h2>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center text-xs">
-            <div class="space-y-1.5">
-                <p class="uppercase tracking-[0.2em] font-semibold" style="color: var(--t-text);">Archives</p>
-                <a href="{{ $storeHomeUrl }}" class="block" style="color: var(--t-muted);">Home</a>
-                <a href="{{ $storeCollectionUrl }}" class="block" style="color: var(--t-muted);">{{ $colTitleLabel }}</a>
-            </div>
-            <div class="space-y-1.5">
-                <p class="uppercase tracking-[0.2em] font-semibold" style="color: var(--t-text);">Curated Rooms</p>
-                @foreach($cats->take(3) as $cat)
-                    <a href="{{ $catUrl($cat) }}" class="block" style="color: var(--t-muted);">{{ $cat->name }}</a>
-                @endforeach
-            </div>
-            <div class="space-y-1.5">
-                <p class="uppercase tracking-[0.2em] font-semibold" style="color: var(--t-text);">House</p>
-                <span class="block" style="color: var(--t-muted);">{{ $vendor->city ?? 'Atelier Dispatch' }}</span>
-                <span class="block" style="color: var(--t-muted);">© {{ date('Y') }}</span>
-            </div>
-        </div>
-    </div>
+    $pool = ($featuredProducts ?? collect())->isNotEmpty() ? $featuredProducts : ($products ?? collect());
+    $catalogFeed = collect($products ?? collect())->isNotEmpty() ? $products : $pool;
+    $heroCfg = $themeConfig['hero'] ?? [];
+    $fallbackArt = asset('images/theme-editorial/' . ($manifest['layout']['sample_art'] ?? 'fashion-editorial') . '.jpg');
+    $heroImg = !empty($heroCfg['image_url']) ? $heroCfg['image_url'] : ($pool->first()?->images?->first()?->url ?? $vendor->banner_url ?? $fallbackArt);
+    $pImg = fn ($p) => $p?->images?->first()?->url ?? $heroImg;
+    $pPrice = fn ($p) => $p && ($p->base_price ?? 0) > 0 ? '₹' . number_format($p->base_price / 100, 0) : 'Price on Request';
+    $heroHeadline = trim((string) ($heroCfg['headline'] ?? '')) ?: $storeName;
+    $heroSub = trim((string) ($heroCfg['subheadline'] ?? '')) ?: \Illuminate\Support\Str::limit(strip_tags((string) ($vendor->description ?? 'Curated storefront collection.')), 170);
+@endphp<footer data-bespoke-footer="swiss-grid-footer" data-theme-id="sartorial" class="border-t py-8 px-4 sm:px-6 font-mono text-xs" style="border-color: var(--t-text); background-color: var(--t-surface);">
+    <div class="max-w-7xl mx-auto flex justify-between"><span>{{ strtoupper($storeName) }} · GRID SYSTEM 16</span><span>© {{ date('Y') }}</span></div>
 </footer>

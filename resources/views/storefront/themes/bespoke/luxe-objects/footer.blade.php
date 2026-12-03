@@ -1,29 +1,21 @@
 @php
     $storeName = $storeName ?? ($vendor->shop_name ?? 'K71 Store');
-    $storeHomeUrl = $storeHomeUrl ?? (!empty($previewFrameBaseUrl)
-        ? ($previewFrameBaseUrl . (str_contains($previewFrameBaseUrl, '?') ? '&' : '?') . 'page=home')
-        : ($vendor->storefront_url . (!empty($isPreview) ? '?preview=1' : '')));
-    $storeCollectionUrl = $storeCollectionUrl ?? (!empty($previewFrameBaseUrl)
-        ? ($previewFrameBaseUrl . (str_contains($previewFrameBaseUrl, '?') ? '&' : '?') . 'page=collection')
-        : route('storefront.collection', ['slug' => $vendor->slug]) . (!empty($isPreview) ? '?preview=1' : ''));
+    $frameBase = $previewFrameBaseUrl ?? null;
+    $frameGlue = ($frameBase && str_contains($frameBase, '?')) ? '&' : '?';
+    $storeHomeUrl = $storeHomeUrl ?? ($frameBase ? ($frameBase . $frameGlue . 'page=home') : ($vendor->storefront_url . (!empty($isPreview) ? '?preview=1' : '')));
+    $storeCollectionUrl = $storeCollectionUrl ?? ($frameBase ? ($frameBase . $frameGlue . 'page=collection') : route('storefront.collection', ['slug' => $vendor->slug]) . (!empty($isPreview) ? '?preview=1' : ''));
     $catUrl = fn ($cat) => $storeCollectionUrl . (str_contains($storeCollectionUrl, '?') ? '&' : '?') . 'category=' . urlencode($cat->slug);
+    $prodUrl = fn ($p) => $frameBase ? ($frameBase . $frameGlue . 'page=product&product=' . urlencode($p->slug)) : route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $p->slug]) . (!empty($isPreview) ? '?preview=1' : '');
     $cats = ($vendorCategories ?? collect())->values();
-    $eyebrowLabel = 'Sculptural Objects';
-    $colTitleLabel = 'Design Editions';
-@endphp
-<footer data-bespoke-footer="compact-single-strip" data-theme-id="luxe-objects" class="w-full border-t py-6 px-4 sm:px-6 lg:px-8" style="background-color: var(--t-bg); border-color: var(--t-border);">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 text-xs">
-        <div class="flex items-center gap-3">
-            <span class="w-2 h-2 rounded-full" style="background-color: var(--t-accent);"></span>
-            <span class="k71-heading font-semibold" style="color: var(--t-text);">{{ $storeName }}</span>
-            <span style="color: var(--t-muted);">· {{ $eyebrowLabel }}</span>
-        </div>
-        <nav aria-label="Footer" class="flex flex-wrap items-center gap-5">
-            <a href="{{ $storeHomeUrl }}" class="hover:opacity-70" style="color: var(--t-muted);">Home</a>
-            <a href="{{ $storeCollectionUrl }}" class="hover:opacity-70" style="color: var(--t-text);">{{ $colTitleLabel }}</a>
-            <button type="button" data-k71-open="k71-search-modal" class="cursor-pointer hover:opacity-70" style="color: var(--t-muted);">Search</button>
-            <a href="{{ route('cart.index') }}" class="hover:opacity-70" style="color: var(--t-muted);">Bag</a>
-        </nav>
-        <span class="font-mono text-[11px]" style="color: var(--t-muted);">© {{ date('Y') }}</span>
-    </div>
+    $pool = ($featuredProducts ?? collect())->isNotEmpty() ? $featuredProducts : ($products ?? collect());
+    $catalogFeed = collect($products ?? collect())->isNotEmpty() ? $products : $pool;
+    $heroCfg = $themeConfig['hero'] ?? [];
+    $fallbackArt = asset('images/theme-editorial/' . ($manifest['layout']['sample_art'] ?? 'fashion-editorial') . '.jpg');
+    $heroImg = !empty($heroCfg['image_url']) ? $heroCfg['image_url'] : ($pool->first()?->images?->first()?->url ?? $vendor->banner_url ?? $fallbackArt);
+    $pImg = fn ($p) => $p?->images?->first()?->url ?? $heroImg;
+    $pPrice = fn ($p) => $p && ($p->base_price ?? 0) > 0 ? '₹' . number_format($p->base_price / 100, 0) : 'Price on Request';
+    $heroHeadline = trim((string) ($heroCfg['headline'] ?? '')) ?: $storeName;
+    $heroSub = trim((string) ($heroCfg['subheadline'] ?? '')) ?: \Illuminate\Support\Str::limit(strip_tags((string) ($vendor->description ?? 'Curated storefront collection.')), 170);
+@endphp<footer data-bespoke-footer="prism-strip" data-theme-id="luxe-objects" class="border-t py-6 px-4 sm:px-6 text-xs" style="border-color: var(--t-border); color: var(--t-muted);">
+    <div class="max-w-7xl mx-auto flex justify-between"><span>{{ $storeName }} · Prism Studio 17</span><span>© {{ date('Y') }}</span></div>
 </footer>

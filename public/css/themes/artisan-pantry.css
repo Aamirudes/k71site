@@ -66,8 +66,5 @@
 
 /* === K71 BESPOKE STRUCTURAL FX START === */
 .k71-sf-theme[data-k71-theme="artisan-pantry"] { overflow-x: clip; }
-.k71-sf-theme[data-k71-theme="artisan-pantry"] [data-bespoke-card]:hover { border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border)); }
-@media (max-width: 768px) {
-  .k71-sf-theme[data-k71-theme="artisan-pantry"] .k71-heading { word-break: break-word; }
-}
+
 /* === K71 BESPOKE STRUCTURAL FX END === */
