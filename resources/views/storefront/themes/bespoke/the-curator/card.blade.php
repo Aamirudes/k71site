@@ -23,7 +23,7 @@
     $compareLabel = $hasDiscount ? '₹' . number_format($comparePaise / 100, 0) : null;
     $isCataloguePreview = !empty($isCataloguePreview);
 @endphp
-<article data-bespoke-card="broadsheet-clipping" data-k71-card-item class="group flex flex-col border-t-2 pt-2.5 pb-3 border-b" style="border-color: var(--t-text); border-bottom-color: var(--t-border);">
+<article data-bespoke-card="broadsheet-clipping" data-k71-card-item  class="group flex flex-col border-t-2 pt-2.5 pb-3 border-b" style="border-color: var(--t-text); border-bottom-color: var(--t-border);">
     <div class="flex items-center justify-between text-[10px] font-mono uppercase mb-1.5" style="color: var(--t-muted);">
         <span class="truncate">{{ $catName }}</span>
         <span>{{ $priceLabel }}</span>

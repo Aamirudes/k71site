@@ -20,7 +20,7 @@
         <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between" style="background-color: var(--t-surface);">
             <div class="space-y-4">
     <div class="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.2em]" style="color: var(--t-accent);">
-        <span>{{ $product->category?->name ?? 'Raw Selvedge Mill' }}</span>
+        <span>{{ $product->category?->name ?? '14 OZ SELVEDGE MILL' }}</span>
         <span>{{ $isSoldOut ? 'OUT OF STOCK' : 'IN STOCK' }}</span>
     </div>
     <h1 class="k71-heading text-2xl sm:text-4xl leading-tight" style="color: var(--t-text);">{{ ($product->title ?? $product->name) }}</h1>
@@ -53,6 +53,7 @@
         </div>
     @endif
 </div>
+            
         </div>
     </div>
 </section>

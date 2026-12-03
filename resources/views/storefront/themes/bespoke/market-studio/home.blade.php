@@ -18,7 +18,6 @@
         ? $featuredProducts
         : (($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : ($products ?? collect()));
     $catalogFeed = collect($products ?? collect())->isNotEmpty() ? $products : $pool;
-    $newFeed = ($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : $pool;
     $cats = ($vendorCategories ?? collect())->values();
 
     $fallbackArt = asset('images/theme-editorial/' . ($manifest['layout']['sample_art'] ?? 'fashion-editorial') . '.jpg');
@@ -33,6 +32,7 @@
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12" data-k71-hero-stage>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div class="md:col-span-2 md:row-span-2 rounded-2xl border p-6 sm:p-8 flex flex-col justify-between min-h-[360px] relative overflow-hidden" style="background-color: var(--t-surface); border-color: var(--t-border);" data-k71-hero-media>
+                
                 <div class="relative z-10 space-y-3 max-w-md">
                     <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-mono uppercase font-bold" style="background-color: var(--t-accent); color: var(--t-accent-contrast);">{{ $heroEyebrow }}</span>
                     <h1 class="k71-heading text-3xl sm:text-4xl leading-tight" style="color: var(--t-text);">{{ $heroHeadline }}</h1>
@@ -58,7 +58,7 @@
             @endforeach
         </div>
     </section>
-    <section id="collection" class="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-t" style="border-color: var(--t-border);" data-k71-reveal>
+    <section id="collection" class="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-t" style="border-color: var(--t-border);">
     <div class="max-w-7xl mx-auto space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -68,7 +68,7 @@
             <a href="{{ $storeCollectionUrl }}" class="k71-btn k71-btn-outline text-xs uppercase tracking-wider">Browse All →</a>
         </div>
         @if($catalogFeed->isNotEmpty())
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" data-k71-stagger-grid>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" data-k71-stagger-reveal>
                 @foreach($catalogFeed->take(8) as $product)
                     @include('storefront.themes.bespoke.market-studio.card', ['product' => $product])
                 @endforeach

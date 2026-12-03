@@ -18,7 +18,6 @@
         ? $featuredProducts
         : (($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : ($products ?? collect()));
     $catalogFeed = collect($products ?? collect())->isNotEmpty() ? $products : $pool;
-    $newFeed = ($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : $pool;
     $cats = ($vendorCategories ?? collect())->values();
 
     $fallbackArt = asset('images/theme-editorial/' . ($manifest['layout']['sample_art'] ?? 'fashion-editorial') . '.jpg');
@@ -30,25 +29,31 @@
     $themeNum = '02';
 @endphp
 <div data-bespoke-home="museum-plinth-wall" data-theme-id="atelier-blanc">
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12" data-k71-hero-stage>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center border  p-5 sm:p-8 lg:p-10" style="background-color: var(--t-surface); border-color: var(--t-border);">
-            <div class="lg:col-span-6 space-y-4">
-                <span class="inline-block text-[10px] font-mono uppercase tracking-[0.22em]" style="color: var(--t-accent);">{{ $heroEyebrow }}</span>
-                <h1 class="k71-heading text-3xl sm:text-5xl lg:text-6xl leading-[0.98]" style="color: var(--t-text);">{{ $heroHeadline }}</h1>
-                <p class="text-sm leading-relaxed max-w-xl" style="color: var(--t-muted);">{{ $heroSub }}</p>
-                <div class="pt-2 flex flex-wrap items-center gap-3">
-                    <a href="{{ $storeCollectionUrl }}" class="k71-btn k71-btn-primary text-xs uppercase tracking-wider">{{ $heroCta }}</a>
-                    @foreach($cats->take(3) as $cat)
-                        <a href="{{ $catUrl($cat) }}" class="px-3.5 py-2 border text-xs hover:opacity-75" style="border-color: var(--t-border); color: var(--t-text);">{{ $cat->name }}</a>
-                    @endforeach
-                </div>
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10" data-k71-hero-stage>
+        <div class="border-b pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6" style="border-color: var(--t-border);">
+            <div class="space-y-3 max-w-2xl">
+                <p class="text-[10px] font-mono uppercase tracking-[0.26em]" style="color: var(--t-accent);">ROOM 2 · {{ $heroEyebrow }}</p>
+                <h1 class="k71-heading text-4xl sm:text-6xl leading-[0.95]" style="color: var(--t-text);">{{ $heroHeadline }}</h1>
+                <p class="text-sm leading-relaxed" style="color: var(--t-muted);">{{ $heroSub }}</p>
             </div>
-            <div class="lg:col-span-6 aspect-[4/3]  overflow-hidden border" style="border-color: var(--t-border);" data-k71-hero-media>
-                <img src="{{ $heroImg }}" alt="{{ $heroHeadline }}" class="w-full h-full object-cover">
-            </div>
+            <a href="{{ $storeCollectionUrl }}" class="k71-btn k71-btn-primary text-xs shrink-0">{{ $heroCta }}</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8" data-k71-stagger-reveal>
+            @foreach($pool->take(3) as $idx => $exhibit)
+                <a href="{{ $prodUrl($exhibit) }}" class="group border p-5 flex flex-col justify-between" style="background-color: var(--t-surface); border-color: var(--t-border);">
+                    <div class="flex justify-between text-[10px] font-mono pb-3" style="color: var(--t-muted);">
+                        <span>PLINTH 0{{ $idx + 1 }}</span>
+                        <span>{{ $pPrice($exhibit) }}</span>
+                    </div>
+                    <div class="aspect-square overflow-hidden border p-4" style="background-color: var(--t-bg); border-color: var(--t-border);" data-k71-wipe>
+                        <img src="{{ $pImg($exhibit) }}" alt="{{ ($exhibit->title ?? $exhibit->name) }}" class="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700">
+                    </div>
+                    <p class="k71-heading text-base pt-4 truncate" style="color: var(--t-text);">{{ ($exhibit->title ?? $exhibit->name) }}</p>
+                </a>
+            @endforeach
         </div>
     </section>
-    <section id="collection" class="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-t" style="border-color: var(--t-border);" data-k71-reveal>
+    <section id="collection" class="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-t" style="border-color: var(--t-border);">
     <div class="max-w-7xl mx-auto space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -58,7 +63,7 @@
             <a href="{{ $storeCollectionUrl }}" class="k71-btn k71-btn-outline text-xs uppercase tracking-wider">Browse All →</a>
         </div>
         @if($catalogFeed->isNotEmpty())
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" data-k71-stagger-grid>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" data-k71-stagger-reveal>
                 @foreach($catalogFeed->take(8) as $product)
                     @include('storefront.themes.bespoke.atelier-blanc.card', ['product' => $product])
                 @endforeach

@@ -1,7 +1,11 @@
-<section data-pdp-layout="{{ $pdpArch }}" data-bespoke-pdp="editorial-spec-dossier" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        <div class="lg:col-span-7 space-y-4">
-            <button type="button" id="k71-pdp-main-trigger" data-k71-lightbox-src="{{ $images->first() }}" class="w-full aspect-[4/5] overflow-hidden border block cursor-zoom-in" style="border-color: var(--t-border); background-color: var(--t-surface);">
+<section data-pdp-layout="{{ $pdpArch }}" data-bespoke-pdp="editorial-spec-dossier" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="border-y-2 py-4 flex flex-wrap items-center justify-between gap-2 text-xs font-mono uppercase" style="border-color: var(--t-text);">
+        <span>EDITORIAL SPECIFICATION // DOSSIER #5</span>
+        <span>{{ $product->category?->name ?? 'Issue Vol. IV' }}</span>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 border p-2" style="border-color: var(--t-text);">
+            <button type="button" id="k71-pdp-main-trigger" data-k71-lightbox-src="{{ $images->first() }}" class="w-full aspect-[4/3] overflow-hidden block cursor-zoom-in">
                 <img id="k71-pdp-main-img" src="{{ $images->first() }}" alt="{{ ($product->title ?? $product->name) }}" class="w-full h-full object-cover">
             </button>
             @if($images->count() > 1)
@@ -17,7 +21,7 @@
     </div>
 @endif
         </div>
-        <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-6">
+        <div class="lg:col-span-5">
             <div class="space-y-4">
     <div class="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.2em]" style="color: var(--t-accent);">
         <span>{{ $product->category?->name ?? 'Issue Vol. IV' }}</span>

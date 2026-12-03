@@ -23,17 +23,23 @@
     $compareLabel = $hasDiscount ? '₹' . number_format($comparePaise / 100, 0) : null;
     $isCataloguePreview = !empty($isCataloguePreview);
 @endphp
-<article data-bespoke-card="scandi-pure-frame" data-k71-card-item class="group flex flex-col">
-    <div class="relative aspect-[4/5] overflow-hidden" style="background-color: var(--t-surface);">
+<article data-bespoke-card="scandi-pure-frame" data-k71-card-item  class="group flex flex-col">
+    <div class="relative aspect-[4/5] overflow-hidden rounded-sm" style="background-color: var(--t-surface);">
         <a href="{{ $productUrl }}" class="block w-full h-full">
-            <img src="{{ $primaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+            <img src="{{ $primaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-103">
+            @if($secondaryImg)
+                <img src="{{ $secondaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="hidden sm:block absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+            @endif
         </a>
         @include('storefront.themes.partials._card_media_controls')
     </div>
-    <div class="pt-2.5 flex items-baseline justify-between gap-2">
-        <h3 class="text-xs sm:text-sm uppercase tracking-[0.08em] font-medium truncate" style="color: var(--t-text);">
+    <div class="pt-3 space-y-0.5">
+        <h3 class="text-xs sm:text-sm font-medium truncate" style="color: var(--t-text);">
             <a href="{{ $productUrl }}">{{ ($product->title ?? $product->name) }}</a>
         </h3>
-        <span class="text-xs sm:text-sm font-mono shrink-0 tabular-nums" style="color: var(--t-muted);">{{ $priceLabel }}</span>
+        <div class="flex items-center justify-between text-xs" style="color: var(--t-muted);">
+            <span class="tabular-nums">{{ $priceLabel }}</span>
+            <span class="opacity-0 group-hover:opacity-100 transition-opacity">View →</span>
+        </div>
     </div>
 </article>

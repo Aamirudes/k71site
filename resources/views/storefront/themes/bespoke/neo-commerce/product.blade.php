@@ -1,23 +1,16 @@
-<section data-pdp-layout="{{ $pdpArch }}" data-bespoke-pdp="utilitarian-quad-gallery" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        <div class="lg:col-span-7 space-y-4">
-            <button type="button" id="k71-pdp-main-trigger" data-k71-lightbox-src="{{ $images->first() }}" class="w-full aspect-[4/5] overflow-hidden border block cursor-zoom-in" style="border-color: var(--t-border); background-color: var(--t-surface);">
+<section data-pdp-layout="{{ $pdpArch }}" data-bespoke-pdp="utilitarian-quad-gallery" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 grid grid-cols-2 gap-3">
+            <button type="button" id="k71-pdp-main-trigger" data-k71-lightbox-src="{{ $images->first() }}" class="col-span-2 aspect-[4/3] overflow-hidden border block cursor-zoom-in" style="border-color: var(--t-border);">
                 <img id="k71-pdp-main-img" src="{{ $images->first() }}" alt="{{ ($product->title ?? $product->name) }}" class="w-full h-full object-cover">
             </button>
-            @if($images->count() > 1)
-    <div class="flex items-center gap-2.5 overflow-x-auto k71-no-scrollbar pt-2">
-        @foreach($images as $imgUrl)
-            <button type="button" data-src="{{ $imgUrl }}"
-                    onclick="var m=document.getElementById('k71-pdp-main-img'),t=document.getElementById('k71-pdp-main-trigger');if(m){m.src=this.dataset.src;}if(t){t.setAttribute('data-k71-lightbox-src',this.dataset.src);}"
-                    class="w-16 h-20 shrink-0 overflow-hidden border cursor-pointer hover:opacity-80"
-                    style="border-color: var(--t-border);">
-                <img src="{{ $imgUrl }}" alt="{{ ($product->title ?? $product->name) }}" class="w-full h-full object-cover">
-            </button>
-        @endforeach
-    </div>
-@endif
+            @foreach($images->skip(1)->take(2) as $extraImg)
+                <div class="aspect-square overflow-hidden border" style="border-color: var(--t-border);">
+                    <img src="{{ $extraImg }}" alt="{{ ($product->title ?? $product->name) }}" class="w-full h-full object-cover">
+                </div>
+            @endforeach
         </div>
-        <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-6">
+        <div class="lg:col-span-5 lg:sticky lg:top-20 border p-5 sm:p-7" style="background-color: var(--t-surface); border-color: var(--t-border);">
             <div class="space-y-4">
     <div class="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.2em]" style="color: var(--t-accent);">
         <span>{{ $product->category?->name ?? 'Next-Gen D2C' }}</span>
@@ -53,6 +46,7 @@
         </div>
     @endif
 </div>
+            
         </div>
     </div>
 </section>

@@ -8,7 +8,7 @@
         : route('storefront.collection', ['slug' => $vendor->slug]) . (!empty($isPreview) ? '?preview=1' : ''));
     $catUrl = fn ($cat) => $storeCollectionUrl . (str_contains($storeCollectionUrl, '?') ? '&' : '?') . 'category=' . urlencode($cat->slug);
     $cats = ($vendorCategories ?? collect())->values();
-    $eyebrowLabel = 'Raw Selvedge Mill';
+    $eyebrowLabel = '14 OZ SELVEDGE MILL';
     $colTitleLabel = 'Mill Inventory';
 @endphp
 <footer data-bespoke-footer="heritage-framed-columns" data-theme-id="denim-district" class="w-full py-10 px-4 sm:px-6 lg:px-8 border-t" style="background-color: var(--t-bg); border-color: var(--t-border);">

@@ -18,7 +18,6 @@
         ? $featuredProducts
         : (($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : ($products ?? collect()));
     $catalogFeed = collect($products ?? collect())->isNotEmpty() ? $products : $pool;
-    $newFeed = ($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : $pool;
     $cats = ($vendorCategories ?? collect())->values();
 
     $fallbackArt = asset('images/theme-editorial/' . ($manifest['layout']['sample_art'] ?? 'fashion-editorial') . '.jpg');
@@ -30,9 +29,10 @@
     $themeNum = '19';
 @endphp
 <div data-bespoke-home="asymmetric-left-arch-salon" data-theme-id="jewelle">
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14" data-k71-hero-stage>
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-            <div class="md:col-span-4 aspect-[3/4] rounded-t-full overflow-hidden border p-2" style="background-color: var(--t-surface); border-color: var(--t-border);" data-k71-hero-media>
+    <section class="relative overflow-hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14" data-k71-hero-stage>
+        <div data-k71-3d-stage="obsidian-gem" class="absolute inset-0 pointer-events-none opacity-65"></div>
+        <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            <div class="md:col-span-4 aspect-[3/4] rounded-t-full overflow-hidden border p-2" style="background-color: var(--t-surface); border-color: var(--t-border);" >
                 <img src="{{ $heroImg }}" alt="{{ $heroHeadline }}" class="w-full h-full object-cover rounded-t-full">
             </div>
             <div class="md:col-span-4 text-center space-y-4 px-2">
@@ -46,7 +46,7 @@
             </div>
         </div>
     </section>
-    <section id="collection" class="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-t" style="border-color: var(--t-border);" data-k71-reveal>
+    <section id="collection" class="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-t" style="border-color: var(--t-border);">
     <div class="max-w-7xl mx-auto space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -56,7 +56,7 @@
             <a href="{{ $storeCollectionUrl }}" class="k71-btn k71-btn-outline text-xs uppercase tracking-wider">Browse All →</a>
         </div>
         @if($catalogFeed->isNotEmpty())
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" data-k71-stagger-grid>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" data-k71-stagger-reveal>
                 @foreach($catalogFeed->take(8) as $product)
                     @include('storefront.themes.bespoke.jewelle.card', ['product' => $product])
                 @endforeach

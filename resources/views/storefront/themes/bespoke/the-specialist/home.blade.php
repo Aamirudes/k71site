@@ -18,7 +18,6 @@
         ? $featuredProducts
         : (($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : ($products ?? collect()));
     $catalogFeed = collect($products ?? collect())->isNotEmpty() ? $products : $pool;
-    $newFeed = ($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : $pool;
     $cats = ($vendorCategories ?? collect())->values();
 
     $fallbackArt = asset('images/theme-editorial/' . ($manifest['layout']['sample_art'] ?? 'fashion-editorial') . '.jpg');
@@ -59,12 +58,13 @@
                     <a href="{{ $storeCollectionUrl }}" class="k71-btn k71-btn-primary w-full text-center text-xs font-mono uppercase">{{ $heroCta }}</a>
                 </div>
             </div>
-            <div class="lg:col-span-7 aspect-[16/10] lg:aspect-auto min-h-[340px] overflow-hidden" data-k71-hero-media>
+            <div class="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto min-h-[340px] overflow-hidden" data-k71-hero-media>
                 <img src="{{ $heroImg }}" alt="{{ $heroHeadline }}" class="w-full h-full object-cover">
+                
             </div>
         </div>
     </section>
-    <section id="collection" class="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-t" style="border-color: var(--t-border);" data-k71-reveal>
+    <section id="collection" class="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-t" style="border-color: var(--t-border);">
     <div class="max-w-7xl mx-auto space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -74,7 +74,7 @@
             <a href="{{ $storeCollectionUrl }}" class="k71-btn k71-btn-outline text-xs uppercase tracking-wider">Browse All →</a>
         </div>
         @if($catalogFeed->isNotEmpty())
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" data-k71-stagger-grid>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" data-k71-stagger-reveal>
                 @foreach($catalogFeed->take(8) as $product)
                     @include('storefront.themes.bespoke.the-specialist.card', ['product' => $product])
                 @endforeach

@@ -18,7 +18,6 @@
         ? $featuredProducts
         : (($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : ($products ?? collect()));
     $catalogFeed = collect($products ?? collect())->isNotEmpty() ? $products : $pool;
-    $newFeed = ($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : $pool;
     $cats = ($vendorCategories ?? collect())->values();
 
     $fallbackArt = asset('images/theme-editorial/' . ($manifest['layout']['sample_art'] ?? 'fashion-editorial') . '.jpg');
@@ -33,20 +32,15 @@
     <section class="w-full border-b" style="border-color: var(--t-border);" data-k71-hero-stage>
         <div class="grid grid-cols-2 lg:grid-cols-4 border-b" style="border-color: var(--t-border);" data-k71-hero-media>
             @foreach($pool->take(4) as $idx => $sliceItem)
-                <a href="{{ $prodUrl($sliceItem) }}" class="group relative aspect-[3/5] overflow-hidden border-r last:border-r-0" style="border-color: var(--t-border);">
+                <a href="{{ $prodUrl($sliceItem) }}" class="group relative aspect-[3/5] overflow-hidden border-r last:border-r-0" style="border-color: var(--t-border);" >
                     <img src="{{ $pImg($sliceItem) }}" alt="{{ ($sliceItem->title ?? $sliceItem->name) }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
                     <div class="absolute bottom-3 left-3 right-3 text-white">
-                        <span class="text-[9px] font-mono uppercase tracking-[0.2em] block opacity-75">CURTAIN 0{{ $idx + 1 }}</span>
+                        <span class="text-[9px] font-mono uppercase tracking-[0.2em] block opacity-75">PLATE 0{{ $idx + 1 }}</span>
                         <span class="k71-heading text-sm sm:text-base block truncate">{{ ($sliceItem->title ?? $sliceItem->name) }}</span>
                     </div>
                 </a>
             @endforeach
-            @if($pool->isEmpty())
-                <div class="col-span-4 aspect-[16/6] overflow-hidden">
-                    <img src="{{ $heroImg }}" alt="{{ $heroHeadline }}" class="w-full h-full object-cover">
-                </div>
-            @endif
         </div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
@@ -59,7 +53,7 @@
             </div>
         </div>
     </section>
-    <section id="collection" class="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-t" style="border-color: var(--t-border);" data-k71-reveal>
+    <section id="collection" class="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-t" style="border-color: var(--t-border);">
     <div class="max-w-7xl mx-auto space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -69,7 +63,7 @@
             <a href="{{ $storeCollectionUrl }}" class="k71-btn k71-btn-outline text-xs uppercase tracking-wider">Browse All →</a>
         </div>
         @if($catalogFeed->isNotEmpty())
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" data-k71-stagger-grid>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" data-k71-stagger-reveal>
                 @foreach($catalogFeed->take(8) as $product)
                     @include('storefront.themes.bespoke.artisan-pantry.card', ['product' => $product])
                 @endforeach

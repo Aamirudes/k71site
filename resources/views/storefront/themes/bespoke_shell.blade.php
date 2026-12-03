@@ -79,7 +79,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
-    @vite(['resources/css/app.css', 'resources/js/k71-theme-motion.js'])
+    @vite(['resources/css/app.css', 'resources/js/k71-theme-motion.js', 'resources/js/k71-bespoke-stage.js'])
     <link rel="stylesheet" href="{{ asset('css/k71-theme-engine.css') }}?v={{ @filemtime(public_path('css/k71-theme-engine.css')) ?: '6.0.0' }}">
     <link rel="stylesheet" href="{{ asset('css/themes/' . $themeId . '.css') }}?v={{ @filemtime(public_path('css/themes/' . $themeId . '.css')) ?: '6.0.0' }}">
 </head>

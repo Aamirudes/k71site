@@ -23,7 +23,7 @@
     $compareLabel = $hasDiscount ? '₹' . number_format($comparePaise / 100, 0) : null;
     $isCataloguePreview = !empty($isCataloguePreview);
 @endphp
-<article data-bespoke-card="gourmet-weight-ticket" data-k71-card-item class="group flex flex-col border overflow-hidden" style="background-color: var(--t-surface); border-color: var(--t-border);">
+<article data-bespoke-card="gourmet-weight-ticket" data-k71-card-item  class="group flex flex-col border overflow-hidden" style="background-color: var(--t-surface); border-color: var(--t-border);">
     <div class="relative aspect-[4/3] overflow-hidden">
         <a href="{{ $productUrl }}" class="block w-full h-full">
             <img src="{{ $primaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
@@ -33,7 +33,7 @@
     <div class="p-3.5 space-y-1.5 border-t" style="border-color: var(--t-border);">
         <div class="flex items-center justify-between text-[10px] font-mono uppercase" style="color: var(--t-accent);">
             <span>{{ $catName }}</span>
-            <span>{{ $product->weight_grams ? $product->weight_grams . 'g' : 'BATCH' }}</span>
+            <span>{{ $product->weight_grams ? $product->weight_grams . 'g' : 'SMALL BATCH' }}</span>
         </div>
         <h3 class="k71-heading text-sm sm:text-base truncate" style="color: var(--t-text);">
             <a href="{{ $productUrl }}">{{ ($product->title ?? $product->name) }}</a>

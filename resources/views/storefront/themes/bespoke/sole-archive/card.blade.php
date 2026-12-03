@@ -23,7 +23,7 @@
     $compareLabel = $hasDiscount ? '₹' . number_format($comparePaise / 100, 0) : null;
     $isCataloguePreview = !empty($isCataloguePreview);
 @endphp
-<article data-bespoke-card="museum-accession-plinth" data-k71-card-item class="group flex flex-col border p-3 sm:p-4" style="background-color: var(--t-surface); border-color: var(--t-border);">
+<article data-bespoke-card="museum-accession-plinth" data-k71-card-item  class="group flex flex-col border p-3 sm:p-4" style="background-color: var(--t-surface); border-color: var(--t-border);">
     <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] pb-2" style="color: var(--t-muted);">
         <span>CAT. #{{ str_pad((string)($product->id ?? 1), 3, '0', STR_PAD_LEFT) }}</span>
         <span>{{ $isSoldOut ? 'ARCHIVED' : 'AVAILABLE' }}</span>

@@ -23,28 +23,27 @@
     $compareLabel = $hasDiscount ? '₹' . number_format($comparePaise / 100, 0) : null;
     $isCataloguePreview = !empty($isCataloguePreview);
 @endphp
-<article data-bespoke-card="velvet-swatch-card" data-k71-card-item class="group flex flex-col">
-    <div class="relative aspect-[3/4] overflow-hidden border" style="background-color: var(--t-surface); border-color: var(--t-border);">
+<article data-bespoke-card="velvet-swatch-card" data-k71-card-item  class="group flex flex-col border overflow-hidden" style="background-color: var(--t-surface); border-color: var(--t-border);">
+    <div class="relative aspect-[3/4] overflow-hidden">
         <a href="{{ $productUrl }}" class="block w-full h-full">
             <img src="{{ $primaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-            @if($secondaryImg)
-                <img src="{{ $secondaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="hidden sm:block absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-            @endif
         </a>
         @include('storefront.themes.partials._card_media_controls')
     </div>
-    <div class="pt-3 pb-2 flex items-start justify-between gap-2 border-b" style="border-color: var(--t-border);">
-        <div class="min-w-0">
-            <div class="flex items-center gap-1 pt-1"><span class="w-3 h-3 rounded-full border" style="background-color: var(--t-accent); border-color: var(--t-border);"></span><span class="w-3 h-3 rounded-full border" style="background-color: var(--t-text); border-color: var(--t-border);"></span><span class="w-3 h-3 rounded-full border" style="background-color: var(--t-surface-alt); border-color: var(--t-border);"></span></div>
-            <h3 class="k71-heading text-sm sm:text-base leading-snug truncate mt-0.5" style="color: var(--t-text);">
+    <div class="p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5" aria-label="Available finish shades">
+                <span class="w-3.5 h-3.5 rounded-full border ring-1 ring-offset-1" style="background-color: var(--t-accent); border-color: var(--t-border);"></span>
+                <span class="w-3.5 h-3.5 rounded-full border" style="background-color: color-mix(in srgb, var(--t-accent) 60%, #fff); border-color: var(--t-border);"></span>
+                <span class="w-3.5 h-3.5 rounded-full border" style="background-color: var(--t-text); border-color: var(--t-border);"></span>
+            </div>
+            <span class="text-[10px] uppercase tracking-[0.16em]" style="color: var(--t-muted);">{{ $catName }}</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-2">
+            <h3 class="k71-heading text-sm sm:text-base truncate" style="color: var(--t-text);">
                 <a href="{{ $productUrl }}">{{ ($product->title ?? $product->name) }}</a>
             </h3>
-        </div>
-        <div class="text-right shrink-0">
-            <span class="text-sm font-medium tabular-nums block" style="color: var(--t-text);">{{ $priceLabel }}</span>
-            @if($compareLabel)
-                <span class="text-[11px] line-through opacity-50 tabular-nums">{{ $compareLabel }}</span>
-            @endif
+            <span class="text-xs sm:text-sm font-semibold shrink-0 tabular-nums" style="color: var(--t-text);">{{ $priceLabel }}</span>
         </div>
     </div>
 </article>

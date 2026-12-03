@@ -23,18 +23,20 @@
     $compareLabel = $hasDiscount ? '₹' . number_format($comparePaise / 100, 0) : null;
     $isCataloguePreview = !empty($isCataloguePreview);
 @endphp
-<article data-bespoke-card="frosted-object-pod" data-k71-card-item class="group rounded-3xl border p-2.5 flex flex-col transition-transform duration-300 hover:-translate-y-1" style="background-color: var(--t-surface); border-color: var(--t-border);">
+<article data-bespoke-card="frosted-object-pod" data-k71-card-item data-k71-tilt class="group rounded-3xl border p-3 backdrop-blur-md flex flex-col transition-transform duration-300 hover:-translate-y-1" style="background-color: color-mix(in srgb, var(--t-surface) 84%, transparent); border-color: var(--t-border);">
     <div class="relative aspect-square rounded-2xl overflow-hidden" style="background-color: var(--t-bg);">
         <a href="{{ $productUrl }}" class="block w-full h-full">
             <img src="{{ $primaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
         </a>
         @include('storefront.themes.partials._card_media_controls')
     </div>
-    <div class="pt-3 pb-1 px-1.5 text-center space-y-1">
-        <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-medium" style="background-color: var(--t-surface-alt); color: var(--t-accent);">{{ $catName }}</span>
-        <h3 class="k71-heading text-sm sm:text-base truncate" style="color: var(--t-text);">
-            <a href="{{ $productUrl }}">{{ ($product->title ?? $product->name) }}</a>
-        </h3>
-        <p class="text-sm font-semibold tabular-nums" style="color: var(--t-text);">{{ $priceLabel }}</p>
+    <div class="pt-3 flex items-center justify-between gap-2 px-1">
+        <div class="min-w-0">
+            <span class="text-[10px] uppercase tracking-wider block" style="color: var(--t-muted);">{{ $catName }}</span>
+            <h3 class="k71-heading text-sm font-semibold truncate" style="color: var(--t-text);">
+                <a href="{{ $productUrl }}">{{ ($product->title ?? $product->name) }}</a>
+            </h3>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 tabular-nums" style="background-color: var(--t-surface-alt); color: var(--t-text);">{{ $priceLabel }}</span>
     </div>
 </article>

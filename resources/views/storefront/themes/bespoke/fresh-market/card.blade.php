@@ -23,7 +23,7 @@
     $compareLabel = $hasDiscount ? '₹' . number_format($comparePaise / 100, 0) : null;
     $isCataloguePreview = !empty($isCataloguePreview);
 @endphp
-<article data-bespoke-card="hypermarket-fast-card" data-k71-card-item class="group flex flex-col rounded-xl border overflow-hidden shadow-xs" style="background-color: var(--t-surface); border-color: var(--t-border);">
+<article data-bespoke-card="hypermarket-fast-card" data-k71-card-item  class="group flex flex-col rounded-xl border overflow-hidden shadow-xs" style="background-color: var(--t-surface); border-color: var(--t-border);">
     <div class="relative aspect-square overflow-hidden" style="background-color: var(--t-bg);">
         <a href="{{ $productUrl }}" class="block w-full h-full">
             <img src="{{ $primaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-104">

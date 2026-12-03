@@ -23,9 +23,9 @@
     $compareLabel = $hasDiscount ? '₹' . number_format($comparePaise / 100, 0) : null;
     $isCataloguePreview = !empty($isCataloguePreview);
 @endphp
-<article data-bespoke-card="brutalist-drop-ticket" data-k71-card-item class="group flex flex-col border-2" style="background-color: var(--t-bg); border-color: var(--t-text);">
+<article data-bespoke-card="brutalist-drop-ticket" data-k71-card-item  class="group flex flex-col border-2" style="background-color: var(--t-bg); border-color: var(--t-text);">
     <div class="px-2.5 py-1 border-b-2 flex items-center justify-between text-[10px] font-mono uppercase font-bold" style="background-color: var(--t-surface); border-color: var(--t-text); color: var(--t-text);">
-        <span>LOT #{{ $product->id ?? 1 }}</span>
+        <span>DROP #{{ $product->id ?? 1 }}</span>
         <span style="color: var(--t-accent);">{{ $isSoldOut ? 'SOLD' : 'LIVE' }}</span>
     </div>
     <div class="relative aspect-square overflow-hidden border-b-2" style="border-color: var(--t-text);">

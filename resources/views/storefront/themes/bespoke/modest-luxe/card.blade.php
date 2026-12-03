@@ -23,7 +23,7 @@
     $compareLabel = $hasDiscount ? '₹' . number_format($comparePaise / 100, 0) : null;
     $isCataloguePreview = !empty($isCataloguePreview);
 @endphp
-<article data-bespoke-card="couture-portrait" data-k71-card-item class="group flex flex-col">
+<article data-bespoke-card="couture-portrait" data-k71-card-item  class="group flex flex-col">
     <div class="relative aspect-[3/4] overflow-hidden border" style="background-color: var(--t-surface); border-color: var(--t-border);">
         <a href="{{ $productUrl }}" class="block w-full h-full">
             <img src="{{ $primaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
@@ -31,6 +31,13 @@
                 <img src="{{ $secondaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="hidden sm:block absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500">
             @endif
         </a>
+        @if($variants->count() > 0)
+            <div class="hidden sm:flex absolute left-2.5 bottom-2.5 gap-1 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                @foreach($variants->take(3) as $v)
+                    <span class="px-1.5 py-0.5 text-[9px] font-mono backdrop-blur-sm" style="background-color: color-mix(in srgb, var(--t-bg) 85%, transparent); color: var(--t-text);">{{ $v->size ?: ($v->sku ?: 'STD') }}</span>
+                @endforeach
+            </div>
+        @endif
         @include('storefront.themes.partials._card_media_controls')
     </div>
     <div class="pt-3 pb-2 flex items-start justify-between gap-2 border-b" style="border-color: var(--t-border);">

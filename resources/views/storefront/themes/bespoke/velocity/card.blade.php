@@ -23,7 +23,7 @@
     $compareLabel = $hasDiscount ? '₹' . number_format($comparePaise / 100, 0) : null;
     $isCataloguePreview = !empty($isCataloguePreview);
 @endphp
-<article data-bespoke-card="carbon-spec-tile" data-k71-card-item class="group flex flex-col border p-3" style="background-color: var(--t-surface); border-color: var(--t-border);">
+<article data-bespoke-card="carbon-spec-tile" data-k71-card-item  class="group flex flex-col border p-3" style="background-color: var(--t-surface); border-color: var(--t-border);">
     <div class="flex items-center justify-between text-[10px] font-mono uppercase mb-2" style="color: var(--t-accent);">
         <span>SPEC // {{ strtoupper(\Illuminate\Support\Str::limit($catName, 14, '')) }}</span>
         <span style="color: var(--t-muted);">ID:{{ $product->id ?? 0 }}</span>

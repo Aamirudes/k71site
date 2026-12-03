@@ -8,7 +8,7 @@
         : route('storefront.collection', ['slug' => $vendor->slug]) . (!empty($isPreview) ? '?preview=1' : ''));
     $catUrl = fn ($cat) => $storeCollectionUrl . (str_contains($storeCollectionUrl, '?') ? '&' : '?') . 'category=' . urlencode($cat->slug);
     $cats = ($vendorCategories ?? collect())->values();
-    $eyebrowLabel = 'Raw Selvedge Mill';
+    $eyebrowLabel = '14 OZ SELVEDGE MILL';
     $colTitleLabel = 'Mill Inventory';
 @endphp
 <header data-bespoke-header="roastery-copper-bar" data-theme-id="denim-district" class="sticky top-0 z-40 w-full border-b" style="background-color: var(--t-surface); border-color: var(--t-border);">

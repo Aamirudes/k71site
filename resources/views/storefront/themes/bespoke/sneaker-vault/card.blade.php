@@ -23,10 +23,10 @@
     $compareLabel = $hasDiscount ? '₹' . number_format($comparePaise / 100, 0) : null;
     $isCataloguePreview = !empty($isCataloguePreview);
 @endphp
-<article data-bespoke-card="sneaker-box-tag" data-k71-card-item class="group flex flex-col border-2" style="background-color: var(--t-bg); border-color: var(--t-text);">
-    <div class="px-2.5 py-1 border-b-2 flex items-center justify-between text-[10px] font-mono uppercase font-bold" style="background-color: var(--t-surface); border-color: var(--t-text); color: var(--t-text);">
-        <span>LOT #{{ $product->id ?? 1 }}</span>
-        <span style="color: var(--t-accent);">{{ $isSoldOut ? 'SOLD' : 'LIVE' }}</span>
+<article data-bespoke-card="sneaker-box-tag" data-k71-card-item  class="group flex flex-col border-2" style="background-color: var(--t-surface); border-color: var(--t-text);">
+    <div class="px-2.5 py-1 border-b-2 flex items-center justify-between text-[10px] font-mono uppercase" style="border-color: var(--t-text); color: var(--t-muted);">
+        <span>LOCKER #{{ str_pad((string)($product->id ?? 1), 2, '0', STR_PAD_LEFT) }}</span>
+        <span class="font-bold" style="color: var(--t-accent);">AUTH VERIFIED</span>
     </div>
     <div class="relative aspect-square overflow-hidden border-b-2" style="border-color: var(--t-text);">
         <a href="{{ $productUrl }}" class="block w-full h-full">
@@ -34,10 +34,13 @@
         </a>
         @include('storefront.themes.partials._card_media_controls')
     </div>
-    <div class="p-3 flex items-center justify-between gap-2">
-        <h3 class="k71-heading text-xs sm:text-sm uppercase font-extrabold truncate" style="color: var(--t-text);">
-            <a href="{{ $productUrl }}">{{ ($product->title ?? $product->name) }}</a>
-        </h3>
-        <span class="px-2 py-0.5 text-xs font-mono font-bold shrink-0" style="background-color: var(--t-accent); color: var(--t-accent-contrast);">{{ $priceLabel }}</span>
+    <div class="p-3 space-y-1">
+        <div class="flex items-center justify-between gap-2">
+            <h3 class="k71-heading text-xs sm:text-sm uppercase font-extrabold truncate" style="color: var(--t-text);">
+                <a href="{{ $productUrl }}">{{ ($product->title ?? $product->name) }}</a>
+            </h3>
+            <span class="text-xs font-mono font-bold shrink-0" style="color: var(--t-accent);">{{ $priceLabel }}</span>
+        </div>
+        <p class="text-[10px] font-mono uppercase" style="color: var(--t-muted);">{{ $variants->count() ?: 1 }} Sizes · Direct Vault</p>
     </div>
 </article>

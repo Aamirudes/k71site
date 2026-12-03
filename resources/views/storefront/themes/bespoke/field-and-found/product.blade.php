@@ -21,6 +21,7 @@
         @endforeach
     </div>
 @endif
+            
         </div>
         <div class="lg:col-span-5 lg:sticky lg:top-20 border p-5 sm:p-7" style="background-color: var(--t-surface); border-color: var(--t-border);">
             <div class="space-y-4">

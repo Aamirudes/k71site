@@ -21,6 +21,7 @@
         @endforeach
     </div>
 @endif
+            <div class="mt-4 relative h-32 border overflow-hidden flex items-end p-3" style="background-color: var(--t-surface); border-color: var(--t-border);"><div data-k71-3d-stage="horology-tourbillon" class="absolute inset-0 opacity-75"></div><span class="relative z-10 text-[9px] font-mono uppercase" style="color: var(--t-accent);">AMBIENT 3D MATERIAL LIGHTING STAGE</span></div>
         </div>
         <div class="lg:col-span-5 lg:sticky lg:top-20 border p-5 sm:p-7" style="background-color: var(--t-surface); border-color: var(--t-border);">
             <div class="space-y-4">

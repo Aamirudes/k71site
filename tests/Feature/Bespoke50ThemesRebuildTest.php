@@ -135,5 +135,35 @@ class Bespoke50ThemesRebuildTest extends TestCase
             $this->assertStringContainsString('data-bespoke-pdp=', $pdpHtml);
             $this->assertStringContainsString('id="k71-pdp-price"', $pdpHtml);
         }
+
+        // Verify Three.js WebGL stages mounted across targeted 3D/Shader themes and NEVER on Earth & Grain
+        $this->assertStringNotContainsString('k71-bespoke-stage', $egHtml);
+        $this->assertStringNotContainsString('data-k71-3d-stage', $egHtml);
+
+        foreach (['chronograph', 'luxe-objects', 'future-form', 'audio-atelier', 'obsidian', 'motion-lab', 'botanical-lab'] as $threeId) {
+            $m = $registry->getManifest($threeId);
+            $h = $controller->renderIsolatedPreviewFrame(
+                Request::create("/preview/{$threeId}?page=home", 'GET'),
+                $vendor,
+                $m,
+                "/preview/{$threeId}",
+                false
+            )->getContent();
+            $this->assertStringContainsString('k71-bespoke-stage', $h);
+            $this->assertStringContainsString('data-k71-3d-stage=', $h);
+        }
+
+        // Verify GSAP horizontal lookbook tracks exist on editorial runway themes
+        foreach (['maison-elite', 'runway-01', 'velvet-beauty', 'coffee-culture', 'pop-form'] as $hsId) {
+            $m = $registry->getManifest($hsId);
+            $h = $controller->renderIsolatedPreviewFrame(
+                Request::create("/preview/{$hsId}?page=home", 'GET'),
+                $vendor,
+                $m,
+                "/preview/{$hsId}",
+                false
+            )->getContent();
+            $this->assertStringContainsString('data-k71-hscroll', $h);
+        }
     }
 }

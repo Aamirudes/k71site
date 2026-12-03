@@ -1,6 +1,25 @@
 {
+  "_ScrollTrigger-BiKpgMyt.js": {
+    "file": "assets/ScrollTrigger-BiKpgMyt.js",
+    "name": "ScrollTrigger"
+  },
+  "node_modules/three/build/three.module.js": {
+    "file": "assets/three.module-DECzateg.js",
+    "name": "three.module",
+    "src": "node_modules/three/build/three.module.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/three/examples/jsm/environments/RoomEnvironment.js": {
+    "file": "assets/RoomEnvironment-DXHVkNMj.js",
+    "name": "RoomEnvironment",
+    "src": "node_modules/three/examples/jsm/environments/RoomEnvironment.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "node_modules/three/build/three.module.js"
+    ]
+  },
   "resources/css/app.css": {
-    "file": "assets/app-rlwpKYL9.css",
+    "file": "assets/app-BXZdtApr.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -14,10 +33,26 @@
     "src": "resources/js/app.js",
     "isEntry": true
   },
+  "resources/js/k71-bespoke-stage.js": {
+    "file": "assets/k71-bespoke-stage-DmKORNpm.js",
+    "name": "k71-bespoke-stage",
+    "src": "resources/js/k71-bespoke-stage.js",
+    "isEntry": true,
+    "imports": [
+      "_ScrollTrigger-BiKpgMyt.js"
+    ],
+    "dynamicImports": [
+      "node_modules/three/build/three.module.js",
+      "node_modules/three/examples/jsm/environments/RoomEnvironment.js"
+    ]
+  },
   "resources/js/k71-theme-motion.js": {
-    "file": "assets/k71-theme-motion-BNBAuce9.js",
+    "file": "assets/k71-theme-motion-D4abYwOl.js",
     "name": "k71-theme-motion",
     "src": "resources/js/k71-theme-motion.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "_ScrollTrigger-BiKpgMyt.js"
+    ]
   }
 }

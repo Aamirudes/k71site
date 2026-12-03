@@ -18,7 +18,6 @@
         ? $featuredProducts
         : (($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : ($products ?? collect()));
     $catalogFeed = collect($products ?? collect())->isNotEmpty() ? $products : $pool;
-    $newFeed = ($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : $pool;
     $cats = ($vendorCategories ?? collect())->values();
 
     $fallbackArt = asset('images/theme-editorial/' . ($manifest['layout']['sample_art'] ?? 'fashion-editorial') . '.jpg');
@@ -46,10 +45,10 @@
         </div>
     </section>
 
-    <section class="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8" data-k71-reveal>
+    <section class="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto">
             @if($catalogFeed->isNotEmpty())
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-10" data-k71-stagger-grid>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-10" data-k71-stagger-reveal>
                     @foreach($catalogFeed->take(12) as $product)
                         @include('storefront.themes.bespoke.nordic-living.card', ['product' => $product])
                     @endforeach

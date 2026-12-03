@@ -23,24 +23,22 @@
     $compareLabel = $hasDiscount ? '₹' . number_format($comparePaise / 100, 0) : null;
     $isCataloguePreview = !empty($isCataloguePreview);
 @endphp
-<article data-bespoke-card="milanese-terracotta-card" data-k71-card-item class="group flex flex-col border overflow-hidden" style="background-color: var(--t-surface); border-color: var(--t-border);">
-    <div class="relative aspect-[4/3] overflow-hidden">
-        <a href="{{ $productUrl }}" class="block w-full h-full">
-            <img src="{{ $primaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-        </a>
-        @include('storefront.themes.partials._card_media_controls')
+<article data-bespoke-card="milanese-terracotta-card" data-k71-card-item  class="group flex flex-col border rounded-sm overflow-hidden" style="background-color: var(--t-surface); border-color: var(--t-border);">
+    <div class="p-2">
+        <div class="relative aspect-[4/3] overflow-hidden">
+            <a href="{{ $productUrl }}" class="block w-full h-full">
+                <img src="{{ $primaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+            </a>
+            @include('storefront.themes.partials._card_media_controls')
+        </div>
     </div>
-    <div class="p-3.5 space-y-1.5 border-t" style="border-color: var(--t-border);">
-        <div class="flex items-center justify-between text-[10px] font-mono uppercase" style="color: var(--t-accent);">
-            <span>{{ $catName }}</span>
-            <span>{{ $product->weight_grams ? $product->weight_grams . 'g' : 'BATCH' }}</span>
+    <div class="px-3.5 pb-3.5 pt-1 flex items-end justify-between gap-2">
+        <div class="min-w-0">
+            <span class="text-[9px] uppercase tracking-[0.2em] block" style="color: var(--t-accent);">{{ $catName }}</span>
+            <h3 class="k71-heading text-sm sm:text-base truncate" style="color: var(--t-text);">
+                <a href="{{ $productUrl }}">{{ ($product->title ?? $product->name) }}</a>
+            </h3>
         </div>
-        <h3 class="k71-heading text-sm sm:text-base truncate" style="color: var(--t-text);">
-            <a href="{{ $productUrl }}">{{ ($product->title ?? $product->name) }}</a>
-        </h3>
-        <div class="flex items-center justify-between pt-1">
-            <span class="text-sm font-semibold tabular-nums" style="color: var(--t-text);">{{ $priceLabel }}</span>
-            <a href="{{ $productUrl }}" class="text-[11px] uppercase tracking-wider font-semibold" style="color: var(--t-accent);">Select →</a>
-        </div>
+        <span class="text-sm font-medium shrink-0 tabular-nums" style="color: var(--t-text);">{{ $priceLabel }}</span>
     </div>
 </article>

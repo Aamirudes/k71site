@@ -23,7 +23,7 @@
     $compareLabel = $hasDiscount ? '₹' . number_format($comparePaise / 100, 0) : null;
     $isCataloguePreview = !empty($isCataloguePreview);
 @endphp
-<article data-bespoke-card="obsidian-chamfer-slab" data-k71-card-item class="group relative overflow-hidden border" style="background-color: var(--t-surface); border-color: var(--t-border);">
+<article data-bespoke-card="obsidian-chamfer-slab" data-k71-card-item data-k71-tilt class="group relative overflow-hidden border" style="background-color: var(--t-surface); border-color: var(--t-border);">
     <div class="relative aspect-[4/5] overflow-hidden">
         <a href="{{ $productUrl }}" class="block w-full h-full">
             <img src="{{ $primaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">

@@ -23,24 +23,23 @@
     $compareLabel = $hasDiscount ? '₹' . number_format($comparePaise / 100, 0) : null;
     $isCataloguePreview = !empty($isCataloguePreview);
 @endphp
-<article data-bespoke-card="aerodynamic-runner" data-k71-card-item class="group flex flex-col border p-3" style="background-color: var(--t-surface); border-color: var(--t-border);">
-    <div class="flex items-center justify-between text-[10px] font-mono uppercase mb-2" style="color: var(--t-accent);">
-        <span>SPEC // {{ strtoupper(\Illuminate\Support\Str::limit($catName, 14, '')) }}</span>
-        <span style="color: var(--t-muted);">ID:{{ $product->id ?? 0 }}</span>
-    </div>
-    <div class="relative aspect-[4/3] overflow-hidden border" style="background-color: var(--t-bg); border-color: var(--t-border);">
+<article data-bespoke-card="aerodynamic-runner" data-k71-card-item data-k71-tilt class="group flex flex-col border overflow-hidden" style="background-color: var(--t-surface); border-color: var(--t-border);">
+    <div class="relative aspect-[4/3] overflow-hidden" style="background-color: var(--t-bg);">
         <a href="{{ $productUrl }}" class="block w-full h-full">
-            <img src="{{ $primaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+            <img src="{{ $primaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-106">
         </a>
+        <span class="absolute top-2 left-2 px-2 py-0.5 text-[9px] font-mono font-bold uppercase" style="background-color: var(--t-accent); color: var(--t-accent-contrast);">AERO // SPEC</span>
         @include('storefront.themes.partials._card_media_controls')
     </div>
-    <div class="pt-3 flex items-end justify-between gap-2">
-        <div class="min-w-0">
+    <div class="p-3 space-y-2 border-t" style="border-color: var(--t-border);">
+        <div class="flex items-center justify-between gap-2">
             <h3 class="k71-heading text-sm font-bold truncate" style="color: var(--t-text);">
                 <a href="{{ $productUrl }}">{{ ($product->title ?? $product->name) }}</a>
             </h3>
-            <span class="text-[10px] font-mono" style="color: var(--t-muted);">{{ $variants->count() > 0 ? $variants->count() . ' configs' : 'Standard spec' }}</span>
+            <span class="text-sm font-mono font-bold shrink-0" style="color: var(--t-accent);">{{ $priceLabel }}</span>
         </div>
-        <span class="text-sm font-mono font-bold shrink-0 tabular-nums" style="color: var(--t-accent);">{{ $priceLabel }}</span>
+        <div class="h-1 w-full overflow-hidden" style="background-color: var(--t-border);">
+            <div class="h-full w-3/4" style="background-color: var(--t-accent);"></div>
+        </div>
     </div>
 </article>

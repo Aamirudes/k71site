@@ -18,7 +18,6 @@
         ? $featuredProducts
         : (($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : ($products ?? collect()));
     $catalogFeed = collect($products ?? collect())->isNotEmpty() ? $products : $pool;
-    $newFeed = ($newArrivals ?? collect())->isNotEmpty() ? $newArrivals : $pool;
     $cats = ($vendorCategories ?? collect())->values();
 
     $fallbackArt = asset('images/theme-editorial/' . ($manifest['layout']['sample_art'] ?? 'fashion-editorial') . '.jpg');
@@ -30,25 +29,31 @@
     $themeNum = '03';
 @endphp
 <div data-bespoke-home="nocturnal-spotlight-reel" data-theme-id="obsidian">
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12" data-k71-hero-stage>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center border  p-5 sm:p-8 lg:p-10" style="background-color: var(--t-surface); border-color: var(--t-border);">
-            <div class="lg:col-span-6 space-y-4">
-                <span class="inline-block text-[10px] font-mono uppercase tracking-[0.22em]" style="color: var(--t-accent);">{{ $heroEyebrow }}</span>
-                <h1 class="k71-heading text-3xl sm:text-5xl lg:text-6xl leading-[0.98]" style="color: var(--t-text);">{{ $heroHeadline }}</h1>
-                <p class="text-sm leading-relaxed max-w-xl" style="color: var(--t-muted);">{{ $heroSub }}</p>
-                <div class="pt-2 flex flex-wrap items-center gap-3">
-                    <a href="{{ $storeCollectionUrl }}" class="k71-btn k71-btn-primary text-xs uppercase tracking-wider">{{ $heroCta }}</a>
-                    @foreach($cats->take(3) as $cat)
-                        <a href="{{ $catUrl($cat) }}" class="px-3.5 py-2 border text-xs hover:opacity-75" style="border-color: var(--t-border); color: var(--t-text);">{{ $cat->name }}</a>
-                    @endforeach
+    <section class="relative overflow-hidden border-b" style="border-color: var(--t-border);" data-k71-hero-stage>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-5 space-y-5 relative z-10">
+                <span class="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.24em]" style="color: var(--t-accent);">
+                    <span class="w-2 h-2 rounded-full" style="background-color: var(--t-accent);"></span>
+                    {{ $heroEyebrow }}
+                </span>
+                <h1 class="k71-heading text-4xl sm:text-6xl leading-[0.95]" style="color: var(--t-text);">{{ $heroHeadline }}</h1>
+                <p class="text-sm leading-relaxed" style="color: var(--t-muted);">{{ $heroSub }}</p>
+                <div class="flex flex-wrap gap-3 pt-2">
+                    <a href="{{ $storeCollectionUrl }}" class="k71-btn k71-btn-primary text-xs uppercase">{{ $heroCta }}</a>
                 </div>
             </div>
-            <div class="lg:col-span-6 aspect-[4/3]  overflow-hidden border" style="border-color: var(--t-border);" data-k71-hero-media>
-                <img src="{{ $heroImg }}" alt="{{ $heroHeadline }}" class="w-full h-full object-cover">
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+                <div class="relative min-h-[260px] border overflow-hidden flex items-end p-4" style="background-color: var(--t-surface); border-color: var(--t-border);">
+                    <div data-k71-3d-stage="obsidian-gem" class="absolute inset-0"></div>
+                    <span class="relative z-10 text-[10px] font-mono uppercase px-2 py-1 border" style="background-color: color-mix(in srgb, var(--t-bg) 80%, transparent); border-color: var(--t-border); color: var(--t-accent);">3D REAL-TIME STUDIO STAGE</span>
+                </div>
+                <div class="aspect-[4/5] overflow-hidden border" style="border-color: var(--t-border);" data-k71-hero-media>
+                    <img src="{{ $heroImg }}" alt="{{ $heroHeadline }}" class="w-full h-full object-cover">
+                </div>
             </div>
         </div>
     </section>
-    <section id="collection" class="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-t" style="border-color: var(--t-border);" data-k71-reveal>
+    <section id="collection" class="w-full py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-t" style="border-color: var(--t-border);">
     <div class="max-w-7xl mx-auto space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -58,7 +63,7 @@
             <a href="{{ $storeCollectionUrl }}" class="k71-btn k71-btn-outline text-xs uppercase tracking-wider">Browse All →</a>
         </div>
         @if($catalogFeed->isNotEmpty())
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" data-k71-stagger-grid>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" data-k71-stagger-reveal>
                 @foreach($catalogFeed->take(8) as $product)
                     @include('storefront.themes.bespoke.obsidian.card', ['product' => $product])
                 @endforeach

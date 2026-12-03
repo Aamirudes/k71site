@@ -23,18 +23,18 @@
     $compareLabel = $hasDiscount ? '₹' . number_format($comparePaise / 100, 0) : null;
     $isCataloguePreview = !empty($isCataloguePreview);
 @endphp
-<article data-bespoke-card="pop-sticker-card" data-k71-card-item class="group rounded-2xl border-2 p-2.5 flex flex-col transition-transform duration-300 hover:-translate-y-1" style="background-color: var(--t-surface); border-color: var(--t-border);">
-    <div class="relative aspect-square rounded-2xl overflow-hidden" style="background-color: var(--t-bg);">
+<article data-bespoke-card="pop-sticker-card" data-k71-card-item  class="group rounded-2xl border-2 p-2.5 flex flex-col" style="background-color: var(--t-surface); border-color: var(--t-text);">
+    <div class="relative aspect-square rounded-xl overflow-hidden border-2" style="background-color: var(--t-bg); border-color: var(--t-text);">
         <a href="{{ $productUrl }}" class="block w-full h-full">
-            <img src="{{ $primaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+            <img src="{{ $primaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
         </a>
+        <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase -rotate-3 border" style="background-color: var(--t-accent); color: var(--t-accent-contrast); border-color: var(--t-text);">{{ $catName }}</span>
         @include('storefront.themes.partials._card_media_controls')
     </div>
-    <div class="pt-3 pb-1 px-1.5 text-center space-y-1">
-        <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-medium" style="background-color: var(--t-surface-alt); color: var(--t-accent);">{{ $catName }}</span>
-        <h3 class="k71-heading text-sm sm:text-base truncate" style="color: var(--t-text);">
+    <div class="pt-3 pb-1 px-1 flex items-center justify-between gap-2">
+        <h3 class="k71-heading text-sm font-bold truncate" style="color: var(--t-text);">
             <a href="{{ $productUrl }}">{{ ($product->title ?? $product->name) }}</a>
         </h3>
-        <p class="text-sm font-semibold tabular-nums" style="color: var(--t-text);">{{ $priceLabel }}</p>
+        <span class="text-sm font-black shrink-0 tabular-nums" style="color: var(--t-accent);">{{ $priceLabel }}</span>
     </div>
 </article>

@@ -18,26 +18,26 @@
     $discountPct = $hasDiscount ? (int) round((($comparePaise - $pricePaise) / $comparePaise) * 100) : 0;
     $totalStock = $variants->isNotEmpty() ? (int) $variants->sum('stock') : (int) ($product->total_stock ?? $product->stock_quantity ?? 1);
     $isSoldOut = $totalStock <= 0;
-    $catName = $product->category?->name ?? 'Raw Selvedge Mill';
+    $catName = $product->category?->name ?? '14 OZ SELVEDGE MILL';
     $priceLabel = $pricePaise > 0 ? '₹' . number_format($pricePaise / 100, 0) : 'Price on request';
     $compareLabel = $hasDiscount ? '₹' . number_format($comparePaise / 100, 0) : null;
     $isCataloguePreview = !empty($isCataloguePreview);
 @endphp
-<article data-bespoke-card="selvedge-workshop-tag" data-k71-card-item class="group flex flex-col border-2" style="background-color: var(--t-bg); border-color: var(--t-text);">
-    <div class="px-2.5 py-1 border-b-2 flex items-center justify-between text-[10px] font-mono uppercase font-bold" style="background-color: var(--t-surface); border-color: var(--t-text); color: var(--t-text);">
-        <span>LOT #{{ $product->id ?? 1 }}</span>
-        <span style="color: var(--t-accent);">{{ $isSoldOut ? 'SOLD' : 'LIVE' }}</span>
+<article data-bespoke-card="selvedge-workshop-tag" data-k71-card-item  class="group flex flex-col border border-dashed p-2.5" style="background-color: var(--t-surface); border-color: var(--t-accent);">
+    <div class="flex items-center justify-between text-[10px] font-mono uppercase pb-2" style="color: var(--t-accent);">
+        <span>MILL LOT #{{ $product->id ?? 1 }}</span>
+        <span>{{ $catName }}</span>
     </div>
-    <div class="relative aspect-square overflow-hidden border-b-2" style="border-color: var(--t-text);">
+    <div class="relative aspect-square overflow-hidden border" style="border-color: var(--t-border);">
         <a href="{{ $productUrl }}" class="block w-full h-full">
-            <img src="{{ $primaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+            <img src="{{ $primaryImg }}" alt="{{ ($product->title ?? $product->name) }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-104">
         </a>
         @include('storefront.themes.partials._card_media_controls')
     </div>
-    <div class="p-3 flex items-center justify-between gap-2">
-        <h3 class="k71-heading text-xs sm:text-sm uppercase font-extrabold truncate" style="color: var(--t-text);">
+    <div class="pt-3 flex items-center justify-between gap-2">
+        <h3 class="k71-heading text-sm font-bold truncate" style="color: var(--t-text);">
             <a href="{{ $productUrl }}">{{ ($product->title ?? $product->name) }}</a>
         </h3>
-        <span class="px-2 py-0.5 text-xs font-mono font-bold shrink-0" style="background-color: var(--t-accent); color: var(--t-accent-contrast);">{{ $priceLabel }}</span>
+        <span class="text-xs font-mono font-bold shrink-0 px-2 py-0.5 border" style="border-color: var(--t-text); color: var(--t-text);">{{ $priceLabel }}</span>
     </div>
 </article>
