@@ -40,38 +40,62 @@ return new class extends Migration
 
         // 2. Safely migrate vendor assignments & configs referencing retired themes (NEVER touching earth-and-grain)
         if (Schema::hasTable('vendors')) {
-            $vendors = DB::table('vendors')->select('id', 'layout_preset', 'published_theme_id')->get();
-            foreach ($vendors as $v) {
-                $updates = [];
-                $lp = strtolower(trim((string) ($v->layout_preset ?? '')));
-                if ($lp !== '' && !in_array($lp, $keepIds, true)) {
-                    $updates['layout_preset'] = ThemeMarketplaceRegistry::mapRetiredThemeId($lp);
-                }
-                $pt = strtolower(trim((string) ($v->published_theme_id ?? '')));
-                if ($pt !== '' && !in_array($pt, $keepIds, true)) {
-                    $updates['published_theme_id'] = ThemeMarketplaceRegistry::mapRetiredThemeId($pt);
-                }
-                if (!empty($updates)) {
-                    DB::table('vendors')->where('id', $v->id)->update($updates);
+            $hasLayoutPreset = Schema::hasColumn('vendors', 'layout_preset');
+            $hasPubTheme = Schema::hasColumn('vendors', 'published_theme_id');
+            $cols = ['id'];
+            if ($hasLayoutPreset) {
+                $cols[] = 'layout_preset';
+            }
+            if ($hasPubTheme) {
+                $cols[] = 'published_theme_id';
+            }
+            if (count($cols) > 1) {
+                $vendors = DB::table('vendors')->select($cols)->get();
+                foreach ($vendors as $v) {
+                    $updates = [];
+                    if ($hasLayoutPreset) {
+                        $lp = strtolower(trim((string) ($v->layout_preset ?? '')));
+                        if ($lp !== '' && !in_array($lp, $keepIds, true)) {
+                            $updates['layout_preset'] = ThemeMarketplaceRegistry::mapRetiredThemeId($lp);
+                        }
+                    }
+                    if ($hasPubTheme) {
+                        $pt = strtolower(trim((string) ($v->published_theme_id ?? '')));
+                        if ($pt !== '' && !in_array($pt, $keepIds, true)) {
+                            $updates['published_theme_id'] = ThemeMarketplaceRegistry::mapRetiredThemeId($pt);
+                        }
+                    }
+                    if (!empty($updates)) {
+                        DB::table('vendors')->where('id', $v->id)->update($updates);
+                    }
                 }
             }
         }
 
         if (Schema::hasTable('vendor_storefront_configs')) {
+            $hasPk = Schema::hasColumn('vendor_storefront_configs', 'preset_key');
+            $hasPubTid = Schema::hasColumn('vendor_storefront_configs', 'published_theme_id');
+            $hasDraftTid = Schema::hasColumn('vendor_storefront_configs', 'draft_theme_id');
             $configs = DB::table('vendor_storefront_configs')->get();
             foreach ($configs as $cfg) {
                 $updates = [];
-                $pk = strtolower(trim((string) ($cfg->preset_key ?? '')));
-                if ($pk !== '' && !in_array($pk, $keepIds, true)) {
-                    $updates['preset_key'] = ThemeMarketplaceRegistry::mapRetiredThemeId($pk);
+                if ($hasPk) {
+                    $pk = strtolower(trim((string) ($cfg->preset_key ?? '')));
+                    if ($pk !== '' && !in_array($pk, $keepIds, true)) {
+                        $updates['preset_key'] = ThemeMarketplaceRegistry::mapRetiredThemeId($pk);
+                    }
                 }
-                $pubTid = strtolower(trim((string) ($cfg->published_theme_id ?? '')));
-                if ($pubTid !== '' && !in_array($pubTid, $keepIds, true)) {
-                    $updates['published_theme_id'] = ThemeMarketplaceRegistry::mapRetiredThemeId($pubTid);
+                if ($hasPubTid) {
+                    $pubTid = strtolower(trim((string) ($cfg->published_theme_id ?? '')));
+                    if ($pubTid !== '' && !in_array($pubTid, $keepIds, true)) {
+                        $updates['published_theme_id'] = ThemeMarketplaceRegistry::mapRetiredThemeId($pubTid);
+                    }
                 }
-                $draftTid = strtolower(trim((string) ($cfg->draft_theme_id ?? '')));
-                if ($draftTid !== '' && !in_array($draftTid, $keepIds, true)) {
-                    $updates['draft_theme_id'] = ThemeMarketplaceRegistry::mapRetiredThemeId($draftTid);
+                if ($hasDraftTid) {
+                    $draftTid = strtolower(trim((string) ($cfg->draft_theme_id ?? '')));
+                    if ($draftTid !== '' && !in_array($draftTid, $keepIds, true)) {
+                        $updates['draft_theme_id'] = ThemeMarketplaceRegistry::mapRetiredThemeId($draftTid);
+                    }
                 }
                 if (!empty($updates)) {
                     DB::table('vendor_storefront_configs')->where('id', $cfg->id)->update($updates);
