@@ -387,14 +387,24 @@ class ThemeMarketplaceController extends Controller
             ]));
         } elseif ($page === 'collection') {
             $filtered = $productsCollection;
+            $activeCat = strtolower(trim((string) $request->input('category', '')));
+            if ($activeCat !== '') {
+                $filtered = $filtered->filter(fn ($p) => strtolower((string) ($p->category?->slug ?? '')) === $activeCat)->values();
+            }
             $qSearch = strtolower(trim((string) $request->input('search', '')));
             if ($qSearch !== '') {
-                $filtered = $filtered->filter(fn ($p) => str_contains(strtolower((string) $p->title), $qSearch))->values();
+                $filtered = $filtered->filter(fn ($p) => str_contains(strtolower((string) $p->title . ' ' . ($p->material ?? '') . ' ' . ($p->sku ?? '')), $qSearch))->values();
+            }
+            $sort = (string) $request->input('sort', 'newest');
+            if ($sort === 'price_low') {
+                $filtered = $filtered->sortBy('base_price')->values();
+            } elseif ($sort === 'price_high') {
+                $filtered = $filtered->sortByDesc('base_price')->values();
             }
             $view = view('storefront.themes.collection', array_merge($shared, [
                 'products' => $filtered,
-                'activeCategorySlug' => (string) $request->input('category', ''),
-                'pageTitle' => 'Collection Preview',
+                'activeCategorySlug' => $activeCat,
+                'pageTitle' => $activeCat !== '' ? ucwords(str_replace('-', ' ', $activeCat)) : 'Collection Preview',
             ]));
         } else {
             $view = view('storefront.themes.home', array_merge($shared, [

@@ -19,15 +19,16 @@ class Bespoke50ThemesRebuildTest extends TestCase
         $registry = app(ThemeMarketplaceRegistry::class);
         $themes = $registry->getNewThemes();
 
-        $this->assertCount(21, $themes);
+        $this->assertCount(22, $themes);
         $this->assertArrayHasKey('earth-and-grain', $themes);
+        $this->assertArrayHasKey('oscuro-atelier', $themes);
 
         // Earth & Grain must NEVER have a bespoke override directory
         $this->assertDirectoryDoesNotExist(resource_path('views/storefront/themes/bespoke/earth-and-grain'));
 
         // Zero retired theme directories remain inside active bespoke directory
         $bespokeDirs = array_map('basename', glob(resource_path('views/storefront/themes/bespoke/*'), GLOB_ONLYDIR));
-        $this->assertCount(20, $bespokeDirs, 'Active bespoke template folder must contain strictly the 20 new themes');
+        $this->assertCount(21, $bespokeDirs, 'Active bespoke template folder must contain strictly the 21 bespoke themes');
 
         $headers = [];
         $homes = [];
@@ -71,10 +72,10 @@ class Bespoke50ThemesRebuildTest extends TestCase
             }
         }
 
-        $this->assertCount(20, $headers, 'Expected 20 distinct header architectures');
-        $this->assertCount(20, $homes, 'Expected 20 distinct homepage architectures');
-        $this->assertCount(20, $cards, 'Expected 20 distinct product card anatomies');
-        $this->assertCount(20, $footers, 'Expected 20 distinct footer architectures');
+        $this->assertCount(21, $headers, 'Expected 21 distinct header architectures');
+        $this->assertCount(21, $homes, 'Expected 21 distinct homepage architectures');
+        $this->assertCount(21, $cards, 'Expected 21 distinct product card anatomies');
+        $this->assertCount(21, $footers, 'Expected 21 distinct footer architectures');
     }
 
     public function test_earth_and_grain_renders_legacy_layout_while_20_new_themes_render_bespoke_shell(): void

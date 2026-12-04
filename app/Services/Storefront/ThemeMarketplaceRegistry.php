@@ -4,6 +4,7 @@ namespace App\Services\Storefront;
 
 use App\Services\Storefront\ThemeDefinitions\CategoryDETechFurnitureThemes;
 use App\Services\Storefront\ThemeDefinitions\New20StorefrontThemes;
+use App\Services\Storefront\ThemeDefinitions\OscuroAtelierTheme;
 
 class ThemeMarketplaceRegistry
 {
@@ -180,7 +181,7 @@ class ThemeMarketplaceRegistry
 
         $removed = array_flip($this->getRemovedThemeIds());
 
-        $newDefs = New20StorefrontThemes::definitions();
+        $newDefs = array_merge(New20StorefrontThemes::definitions(), OscuroAtelierTheme::definitions());
         $protectedDefs = CategoryDETechFurnitureThemes::definitions();
         $earthAndGrain = $protectedDefs['earth-and-grain'] ?? null;
 

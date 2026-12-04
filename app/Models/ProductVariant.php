@@ -69,6 +69,26 @@ class ProductVariant extends Model
     }
 
     /**
+     * Expose normalized size attribute from attributes_hash when not stored as a column.
+     */
+    public function getSizeAttribute(): ?string
+    {
+        $attrs = is_array($this->attributes_hash) ? $this->attributes_hash : [];
+        $val = $attrs['size'] ?? $attrs['Size'] ?? null;
+        return $val !== null && $val !== '' ? (string) $val : null;
+    }
+
+    /**
+     * Expose normalized color attribute from attributes_hash when not stored as a column.
+     */
+    public function getColorAttribute(): ?string
+    {
+        $attrs = is_array($this->attributes_hash) ? $this->attributes_hash : [];
+        $val = $attrs['color'] ?? $attrs['Color'] ?? null;
+        return $val !== null && $val !== '' ? (string) $val : null;
+    }
+
+    /**
      * Human-friendly variant title or label
      */
     public function getTitleAttribute(): string

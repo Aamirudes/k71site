@@ -131,7 +131,7 @@ class Elite20ThemesTest extends TestCase
         $response->assertDontSee('Chronograph');
         $response->assertDontSee('Velora');
 
-        $this->assertEquals(21, StorefrontTheme::count());
+        $this->assertEquals(22, StorefrontTheme::count());
     }
 
     public function test_live_storefront_commerce_cart_filtering_and_idempotent_reset_migration(): void
@@ -220,7 +220,7 @@ class Elite20ThemesTest extends TestCase
         // Reset migration re-execution stays idempotent without harming products or vendors
         $migration = require database_path('migrations/2026_12_03_000001_reset_active_themes_to_20_new_plus_protected.php');
         $migration->up();
-        $this->assertEquals(21, StorefrontTheme::count());
+        $this->assertEquals(22, StorefrontTheme::count());
         $this->assertDatabaseHas('products', ['id' => $product->id, 'title' => 'Calibre 04 Titanium Watch']);
     }
 }

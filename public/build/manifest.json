@@ -4,7 +4,7 @@
     "name": "ScrollTrigger"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BwuLcoIc.css",
+    "file": "assets/app-Cj5gbGQ7.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -19,11 +19,12 @@
     "isEntry": true
   },
   "resources/js/k71-bespoke-stage.js": {
-    "file": "assets/k71-bespoke-stage-CtnyAvja.js",
+    "file": "assets/k71-bespoke-stage-f-sBRBsW.js",
     "name": "k71-bespoke-stage",
     "src": "resources/js/k71-bespoke-stage.js",
     "isEntry": true,
     "dynamicImports": [
+      "resources/js/k71-modules/oscuro-atelier-fx.js",
       "resources/js/k71-modules/interactive-fx.js",
       "resources/js/k71-modules/motion-stage.js",
       "resources/js/k71-modules/webgl-scenes.js"
@@ -39,6 +40,15 @@
     "file": "assets/motion-stage-BRTWIO5z.js",
     "name": "motion-stage",
     "src": "resources/js/k71-modules/motion-stage.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_ScrollTrigger-BiKpgMyt.js"
+    ]
+  },
+  "resources/js/k71-modules/oscuro-atelier-fx.js": {
+    "file": "assets/oscuro-atelier-fx-D4KiaH-9.js",
+    "name": "oscuro-atelier-fx",
+    "src": "resources/js/k71-modules/oscuro-atelier-fx.js",
     "isDynamicEntry": true,
     "imports": [
       "_ScrollTrigger-BiKpgMyt.js"

@@ -11,6 +11,10 @@ const prefersReduced = () =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function bootBespokeStage() {
+    if (document.querySelector('[data-k71-theme="oscuro-atelier"]')) {
+        import('./k71-modules/oscuro-atelier-fx.js').then((m) => m.mountOscuroAtelier()).catch(() => {});
+    }
+
     const has3D = Boolean(document.querySelector('[data-k71-3d-stage]'));
     const hasMotion = Boolean(
         document.querySelector('[data-k71-hscroll], [data-k71-kinetic-marquee], [data-k71-wipe], [data-k71-parallax-y], [data-k71-stagger-reveal]')

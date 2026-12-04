@@ -1,0 +1,217 @@
+/* ============================================================================
+ * K71 THEME 01 — OSCURO ATELIER (Strictly Scoped Stylesheet)
+ * Dark luxury editorial fashion system: near-black canvas, midnight-navy panels,
+ * selective electric cyan edge lighting, and oversized crimson display accents.
+ * ============================================================================ */
+
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] {
+  --oa-black: #050609;
+  --oa-navy: #0b0f1a;
+  --oa-navy-elev: #121826;
+  --oa-ivory: #f3efe6;
+  --oa-grey: #939aaa;
+  --oa-red: #e11d38;
+  --oa-cyan: #22d3ee;
+  --oa-cyan-line: rgba(34, 211, 238, 0.36);
+  --oa-cyan-glow: rgba(34, 211, 238, 0.14);
+  --oa-line: rgba(243, 239, 230, 0.12);
+  --oa-radius-panel: 24px;
+  --oa-radius-card: 16px;
+  background-color: var(--t-bg, #050609);
+  color: var(--t-text, #f3efe6);
+  font-family: var(--t-font-body, 'Plus Jakarta Sans', system-ui, sans-serif);
+}
+
+/* Primary Commerce Buttons: Ivory & Smoked Obsidian (NOT all red!) */
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-btn-ivory,
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .k71-btn-primary {
+  background-color: var(--oa-ivory);
+  color: var(--oa-black);
+  border: 1px solid var(--oa-ivory);
+  border-radius: 9999px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  min-height: 44px;
+  padding: 0.72rem 1.45rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 240ms ease;
+}
+
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-btn-ivory:hover,
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .k71-btn-primary:hover {
+  background-color: #ffffff;
+  border-color: var(--oa-cyan-line);
+  box-shadow: 0 0 24px -6px rgba(34, 211, 238, 0.45);
+  transform: translateY(-1px);
+}
+
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-btn-ghost,
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .k71-btn-outline {
+  background-color: rgba(11, 15, 26, 0.72);
+  color: var(--oa-ivory);
+  border: 1px solid var(--oa-line);
+  border-radius: 9999px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0.72rem 1.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: border-color 220ms ease, color 220ms ease, box-shadow 220ms ease, background-color 220ms ease;
+}
+
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-btn-ghost:hover,
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .k71-btn-outline:hover {
+  border-color: var(--oa-cyan);
+  color: #ffffff;
+  background-color: rgba(18, 24, 38, 0.92);
+  box-shadow: 0 0 20px -8px rgba(34, 211, 238, 0.55);
+}
+
+/* Header & Scrolled Transition */
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-header {
+  background: linear-gradient(180deg, rgba(5, 6, 9, 0.92) 0%, rgba(5, 6, 9, 0.72) 100%);
+  border-bottom: 1px solid rgba(243, 239, 230, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: background-color 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+}
+
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-header[data-scrolled="true"] {
+  background: rgba(5, 6, 9, 0.96);
+  border-bottom-color: rgba(34, 211, 238, 0.24);
+  box-shadow: 0 12px 36px -14px rgba(0, 0, 0, 0.85);
+}
+
+/* Selective Cyan Edge-Lit Obsidian Panel */
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-edge-panel {
+  position: relative;
+  background: linear-gradient(155deg, rgba(16, 22, 37, 0.94) 0%, rgba(8, 10, 17, 0.98) 100%);
+  border: 1px solid rgba(243, 239, 230, 0.12);
+  border-radius: var(--oa-radius-panel);
+  box-shadow: 0 28px 65px -24px rgba(0, 0, 0, 0.85);
+}
+
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-edge-panel-cyan {
+  border-color: rgba(34, 211, 238, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(34, 211, 238, 0.42),
+    0 24px 60px -28px rgba(34, 211, 238, 0.22);
+}
+
+/* Expressive Display Typography & Oversized Red Layering */
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-display-title {
+  font-family: var(--t-font-heading, 'Bodoni Moda', Georgia, serif);
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+}
+
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-crimson-text {
+  color: var(--t-accent, #e11d38);
+  text-shadow: 0 10px 44px rgba(5, 6, 9, 0.85);
+}
+
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-cyan-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--oa-cyan);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.9);
+}
+
+/* Garment Cards & Subtle Alternate Hover Reveal */
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-card {
+  background: linear-gradient(180deg, rgba(12, 16, 28, 0.94) 0%, rgba(7, 9, 15, 0.98) 100%);
+  border: 1px solid rgba(243, 239, 230, 0.11);
+  border-radius: var(--oa-radius-card);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), border-color 280ms ease, box-shadow 360ms ease;
+}
+
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-card:hover {
+  border-color: rgba(34, 211, 238, 0.42);
+  box-shadow: 0 22px 50px -24px rgba(34, 211, 238, 0.24);
+  transform: translateY(-3px);
+}
+
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-card .k71-wish-pill {
+  background-color: rgba(5, 6, 9, 0.78);
+  color: var(--oa-ivory);
+  border: 1px solid rgba(243, 239, 230, 0.22);
+}
+
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-card .k71-card-actions-bar {
+  background: linear-gradient(180deg, rgba(5, 6, 9, 0.15) 0%, rgba(5, 6, 9, 0.92) 100%);
+  border-top: 1px solid rgba(243, 239, 230, 0.12);
+}
+
+/* Text & Aperture Reveals: Always visible by default if JS fails or reduced motion */
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] [data-oa-text-reveal] {
+  opacity: 1;
+  transform: none;
+}
+
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-ticker-track {
+  display: flex;
+  width: max-content;
+  gap: 2.5rem;
+  animation: oa-marquee 34s linear infinite;
+}
+
+@keyframes oa-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-ticker-track {
+    animation: none;
+  }
+  .k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-card,
+  .k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-btn-ivory,
+  .k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-btn-ghost {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Focus Accessibility */
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] a:focus-visible,
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] button:focus-visible,
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] input:focus-visible,
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] select:focus-visible {
+  outline: 2px solid var(--oa-cyan);
+  outline-offset: 2px;
+}
+
+/* Scoped Shared Overlays Harmonization (Cart Drawer / Search Modal / Mobile Fallback / Sticky Bar) */
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] #k71-sticky-pdp-bar,
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] #k71-cart-drawer > div.relative,
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] #k71-search-modal > div.relative,
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] #k71-quickview-modal > div.relative {
+  background-color: #0b0f1a !important;
+  color: #f3efe6 !important;
+  border-color: rgba(34, 211, 238, 0.28) !important;
+}
+
+.k71-sf-theme[data-k71-theme="oscuro-atelier"] #k71-theme-toast {
+  background-color: #0b0f1a !important;
+  color: #f3efe6 !important;
+  border: 1px solid rgba(34, 211, 238, 0.45);
+}
+
+@media (max-width: 639px) {
+  .k71-sf-theme[data-k71-theme="oscuro-atelier"] .oa-edge-panel {
+    border-radius: 18px;
+  }
+}

@@ -18,7 +18,7 @@ class GenerateStorefrontThemeAssets extends Command
         }
 
         foreach (glob($dir . '/*.css') ?: [] as $old) {
-            if (basename($old) === 'earth-and-grain.css') {
+            if (in_array(basename($old), ['earth-and-grain.css', 'oscuro-atelier.css'], true)) {
                 continue;
             }
             @unlink($old);
@@ -26,7 +26,7 @@ class GenerateStorefrontThemeAssets extends Command
 
         $count = 0;
         foreach ($registry->getNewThemes() as $id => $m) {
-            if ($id === 'earth-and-grain') {
+            if (in_array($id, ['earth-and-grain', 'oscuro-atelier'], true)) {
                 continue;
             }
             $pal = $m['palette'];

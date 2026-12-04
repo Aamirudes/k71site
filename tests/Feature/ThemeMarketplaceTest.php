@@ -128,7 +128,7 @@ class ThemeMarketplaceTest extends TestCase
         return $product;
     }
 
-    public function test_registry_has_21_active_themes_and_zero_retired_legacy_themes_with_per_theme_css(): void
+    public function test_registry_has_22_active_themes_and_zero_retired_legacy_themes_with_per_theme_css(): void
     {
         $registry = app(ThemeMarketplaceRegistry::class);
         $service = app(ThemeMarketplaceService::class);
@@ -138,31 +138,32 @@ class ThemeMarketplaceTest extends TestCase
         $all = $registry->getAllThemes();
 
         $this->assertCount(0, $legacy);
-        $this->assertCount(21, $newThemes);
-        $this->assertCount(21, $all);
+        $this->assertCount(22, $newThemes);
+        $this->assertCount(22, $all);
         $this->assertArrayHasKey('earth-and-grain', $all);
+        $this->assertArrayHasKey('oscuro-atelier', $all);
 
         foreach (['velora', 'maison-elite', 'fresh-market', 'chronograph', 'soft-form'] as $retired) {
             $this->assertArrayNotHasKey($retired, $all);
             $this->assertFalse($registry->isValidThemeId($retired));
         }
 
-        // Verify all 21 active theme IDs exist & have individual per-theme CSS files
+        // Verify all 22 active theme IDs exist & have individual per-theme CSS files
         foreach (array_keys($newThemes) as $themeId) {
             $this->assertFileExists(public_path("css/themes/{$themeId}.css"), "Missing per-theme CSS for {$themeId}");
         }
 
-        // Verify Theme Uniqueness Matrix: ZERO duplicate structural signatures across all 21 themes
+        // Verify Theme Uniqueness Matrix: ZERO duplicate structural signatures across all 22 themes
         $matrix = $registry->getThemeUniquenessMatrix();
         $uniqueSignatures = collect($matrix)->pluck('signature')->unique();
-        $this->assertCount(21, $uniqueSignatures, 'Two or more active themes share an identical structural signature!');
+        $this->assertCount(22, $uniqueSignatures, 'Two or more active themes share an identical structural signature!');
 
         // Idempotent DB sync
         $service->syncThemesToDatabase();
         $service->syncThemesToDatabase();
-        $this->assertEquals(21, StorefrontTheme::count());
+        $this->assertEquals(22, StorefrontTheme::count());
         $this->assertEquals(0, StorefrontTheme::where('is_legacy', true)->count());
-        $this->assertEquals(21, StorefrontTheme::where('is_legacy', false)->count());
+        $this->assertEquals(22, StorefrontTheme::where('is_legacy', false)->count());
     }
 
     public function test_all_21_active_themes_render_homepage_collection_and_pdp_with_scoped_css(): void
