@@ -1,6 +1,0 @@
-/* K71 Bespoke Storefront Theme: Flux Market (flux-market) | Category: contemporary_concepts | v3.0.0 */
-.k71-sf-theme[data-k71-theme="flux-market"] {
-  --theme-accent-soft: color-mix(in srgb, #dc2626 12%, transparent);
-  --theme-card-shadow: 0 10px 28px rgba(0, 0, 0, 0.05);
-}
-.k71-sf-theme[data-k71-theme="flux-market"] .k71-card-shell { border: 1px solid var(--t-border); background: var(--t-surface); }

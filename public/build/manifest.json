@@ -1,10 +1,6 @@
 {
-  "_ScrollTrigger-BiKpgMyt.js": {
-    "file": "assets/ScrollTrigger-BiKpgMyt.js",
-    "name": "ScrollTrigger"
-  },
   "resources/css/app.css": {
-    "file": "assets/app-Cj5gbGQ7.css",
+    "file": "assets/app-9YIKzexh.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -17,56 +13,5 @@
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true
-  },
-  "resources/js/k71-bespoke-stage.js": {
-    "file": "assets/k71-bespoke-stage-f-sBRBsW.js",
-    "name": "k71-bespoke-stage",
-    "src": "resources/js/k71-bespoke-stage.js",
-    "isEntry": true,
-    "dynamicImports": [
-      "resources/js/k71-modules/oscuro-atelier-fx.js",
-      "resources/js/k71-modules/interactive-fx.js",
-      "resources/js/k71-modules/motion-stage.js",
-      "resources/js/k71-modules/webgl-scenes.js"
-    ]
-  },
-  "resources/js/k71-modules/interactive-fx.js": {
-    "file": "assets/interactive-fx-CEsuFC7R.js",
-    "name": "interactive-fx",
-    "src": "resources/js/k71-modules/interactive-fx.js",
-    "isDynamicEntry": true
-  },
-  "resources/js/k71-modules/motion-stage.js": {
-    "file": "assets/motion-stage-BRTWIO5z.js",
-    "name": "motion-stage",
-    "src": "resources/js/k71-modules/motion-stage.js",
-    "isDynamicEntry": true,
-    "imports": [
-      "_ScrollTrigger-BiKpgMyt.js"
-    ]
-  },
-  "resources/js/k71-modules/oscuro-atelier-fx.js": {
-    "file": "assets/oscuro-atelier-fx-D4KiaH-9.js",
-    "name": "oscuro-atelier-fx",
-    "src": "resources/js/k71-modules/oscuro-atelier-fx.js",
-    "isDynamicEntry": true,
-    "imports": [
-      "_ScrollTrigger-BiKpgMyt.js"
-    ]
-  },
-  "resources/js/k71-modules/webgl-scenes.js": {
-    "file": "assets/webgl-scenes-DQLNyL0M.js",
-    "name": "webgl-scenes",
-    "src": "resources/js/k71-modules/webgl-scenes.js",
-    "isDynamicEntry": true
-  },
-  "resources/js/k71-theme-motion.js": {
-    "file": "assets/k71-theme-motion-D4abYwOl.js",
-    "name": "k71-theme-motion",
-    "src": "resources/js/k71-theme-motion.js",
-    "isEntry": true,
-    "imports": [
-      "_ScrollTrigger-BiKpgMyt.js"
-    ]
   }
 }

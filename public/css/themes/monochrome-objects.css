@@ -1,6 +1,0 @@
-/* K71 Bespoke Storefront Theme: Monochrome Objects (monochrome-objects) | Category: tech_electronics | v3.0.0 */
-.k71-sf-theme[data-k71-theme="monochrome-objects"] {
-  --theme-accent-soft: color-mix(in srgb, #09090b 12%, transparent);
-  --theme-card-shadow: 0 10px 28px rgba(0, 0, 0, 0.05);
-}
-.k71-sf-theme[data-k71-theme="monochrome-objects"] .k71-card-shell { border: 1px solid var(--t-border); background: var(--t-surface); }

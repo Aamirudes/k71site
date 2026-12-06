@@ -6,7 +6,7 @@ export default defineConfig({
     root: __dirname,
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/k71-theme-motion.js', 'resources/js/k71-bespoke-stage.js'],
+            input: ['resources/css/app.css', 'resources/js/app.js'],
             refresh: true,
         }),
         tailwindcss(),

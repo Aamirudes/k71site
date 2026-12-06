@@ -216,6 +216,33 @@ if ($syncRequested) {
                     }
                 }
 
+                // Remove obsolete marketplace theme files/folders while Theme Marketplace is under construction
+                $obsoletePaths = [
+                    $baseDir . '/app/Services/Storefront/ThemeDefinitions',
+                    $baseDir . '/app/Services/Storefront/ThemeArchitectureMap.php',
+                    $baseDir . '/app/Console/Commands/GenerateStorefrontThemeAssets.php',
+                    $baseDir . '/app/Console/Commands/GenerateThemeSampleArtworks.php',
+                    $baseDir . '/resources/views/storefront/themes',
+                    $baseDir . '/public/css/themes',
+                    $baseDir . '/public/css/k71-theme-engine.css',
+                    $baseDir . '/css/themes',
+                    $baseDir . '/css/k71-theme-engine.css',
+                    $baseDir . '/public/images/theme-previews',
+                    $baseDir . '/public/images/theme-editorial',
+                    $baseDir . '/images/theme-previews',
+                    $baseDir . '/images/theme-editorial',
+                    $baseDir . '/resources/js/k71-modules',
+                    $baseDir . '/resources/js/k71-bespoke-stage.js',
+                    $baseDir . '/resources/js/k71-theme-motion.js',
+                ];
+                foreach ($obsoletePaths as $obsPath) {
+                    if (is_dir($obsPath)) {
+                        $removeTree($obsPath);
+                    } elseif (is_file($obsPath)) {
+                        @unlink($obsPath);
+                    }
+                }
+
                 $removeTree($extractDir);
                 if (function_exists('opcache_reset')) {
                     @opcache_reset();
@@ -228,6 +255,33 @@ if ($syncRequested) {
                     echo "<pre class='error'>⚠️ Copied {$copiedFiles} files with " . count($copyErrors) . " error(s):\n" . htmlspecialchars($preview) . "</pre>";
                 }
             } else {
+                // Remove obsolete marketplace theme files/folders while Theme Marketplace is under construction
+                $obsoletePaths = [
+                    $baseDir . '/app/Services/Storefront/ThemeDefinitions',
+                    $baseDir . '/app/Services/Storefront/ThemeArchitectureMap.php',
+                    $baseDir . '/app/Console/Commands/GenerateStorefrontThemeAssets.php',
+                    $baseDir . '/app/Console/Commands/GenerateThemeSampleArtworks.php',
+                    $baseDir . '/resources/views/storefront/themes',
+                    $baseDir . '/public/css/themes',
+                    $baseDir . '/public/css/k71-theme-engine.css',
+                    $baseDir . '/css/themes',
+                    $baseDir . '/css/k71-theme-engine.css',
+                    $baseDir . '/public/images/theme-previews',
+                    $baseDir . '/public/images/theme-editorial',
+                    $baseDir . '/images/theme-previews',
+                    $baseDir . '/images/theme-editorial',
+                    $baseDir . '/resources/js/k71-modules',
+                    $baseDir . '/resources/js/k71-bespoke-stage.js',
+                    $baseDir . '/resources/js/k71-theme-motion.js',
+                ];
+                foreach ($obsoletePaths as $obsPath) {
+                    if (is_dir($obsPath)) {
+                        $removeTree($obsPath);
+                    } elseif (is_file($obsPath)) {
+                        @unlink($obsPath);
+                    }
+                }
+
                 $removeTree($extractDir);
                 echo "<pre class='error'>Error: Archive directory structure not recognized.</pre>";
             }
@@ -649,14 +703,14 @@ try {
         }
     } catch (\Throwable $e) {}
 
-    // Convert taj-empire to Gift Store
+    // Convert taj-empire to Gift Store (using default preset 'velora', never overriding with removed marketplace themes)
     try {
         if (Schema::hasTable('vendors')) {
             $taj = \App\Models\Vendor::where('slug', 'taj-empire')->first();
             if ($taj) {
                 $taj->update([
                     'vendor_type' => 'gift_store',
-                    'layout_preset' => 'monogram',
+                    'layout_preset' => 'velora',
                     'operating_sectors' => ['products'],
                 ]);
 
@@ -664,45 +718,11 @@ try {
                     \App\Models\VendorStorefrontConfig::updateOrCreate(
                         ['vendor_id' => $taj->id],
                         [
-                            'published_theme_id' => 'monogram',
-                            'preset_key' => 'monogram',
-                            'draft_theme_id' => 'monogram',
-                            'published_config' => [
-                                'theme_id' => 'monogram',
-                                'preset' => 'monogram',
-                                'layout' => [
-                                    'page_architecture' => 'horizontal-gallery-wall',
-                                    'header_template' => 'heritage-framed',
-                                    'card_template' => 'luxury-atelier',
-                                    'pdp_template' => 'gallery-plinth-museum',
-                                    'footer_template' => 'heritage-seal',
-                                ],
-                            ],
+                            'published_theme_id' => null,
+                            'preset_key' => 'velora',
+                            'draft_theme_id' => null,
                         ]
                     );
-                }
-
-                if (Schema::hasTable('storefront_themes')) {
-                    DB::table('storefront_themes')->update([
-                        'qa_verified' => true,
-                        'implementation_status' => 'ready',
-                        'is_preview_enabled' => true,
-                        'is_visible_in_catalogue' => true,
-                    ]);
-                }
-
-                if (Schema::hasTable('vendor_theme_entitlements')) {
-                    $reg = app(\App\Services\Storefront\ThemeMarketplaceRegistry::class);
-                    foreach (array_keys($reg->getAllThemes()) as $thmId) {
-                        \App\Models\VendorThemeEntitlement::updateOrCreate(
-                            ['vendor_id' => $taj->id, 'theme_id' => $thmId],
-                            [
-                                'status' => 'granted',
-                                'source' => 'system',
-                                'granted_at' => now(),
-                            ]
-                        );
-                    }
                 }
 
                 if (Schema::hasTable('subscription_plans') && Schema::hasTable('vendor_subscriptions')) {

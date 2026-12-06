@@ -2,10 +2,6 @@
 
 namespace App\Services\Storefront;
 
-use App\Services\Storefront\ThemeDefinitions\CategoryDETechFurnitureThemes;
-use App\Services\Storefront\ThemeDefinitions\New20StorefrontThemes;
-use App\Services\Storefront\ThemeDefinitions\OscuroAtelierTheme;
-
 class ThemeMarketplaceRegistry
 {
     public const CATEGORY_LABELS = [
@@ -54,85 +50,16 @@ class ThemeMarketplaceRegistry
 
     public const SETTING_REMOVED_THEMES = 'theme_marketplace_removed_ids';
 
-    public const PROTECTED_THEMES = [
-        'earth-and-grain',
-    ];
+    public const PROTECTED_THEMES = [];
 
     /**
-     * Controlled mapping for vendors whose assignments pointed to retired themes.
-     * Never alters earth-and-grain.
+     * Legacy marketplace theme forwarding disabled while Theme Marketplace is under construction.
      */
-    public const RETIRED_THEME_MIGRATION_MAP = [
-        'maison-elite' => 'noir-atelier',
-        'atelier-blanc' => 'object-gallery',
-        'runway-01' => 'form-lab',
-        'chronograph' => 'chrome-atelier',
-        'velvet-beauty' => 'velvet-house',
-        'studio-label' => 'studio-commerce',
-        'pixel-foundry' => 'future-objects',
-        'future-form' => 'future-objects',
-        'circuit' => 'future-objects',
-        'audio-atelier' => 'chrome-atelier',
-        'forma-gallery' => 'gallery-01',
-        'casa-moderna' => 'gallery-01',
-        'nordic-living' => 'object-gallery',
-        'habitat-studio' => 'object-gallery',
-        'botanical-lab' => 'neo-botanica',
-        'skin-ritual' => 'velvet-house',
-        'pure-science' => 'neo-botanica',
-        'daily-ritual' => 'neo-botanica',
-        'motion-lab' => 'objects-in-motion',
-        'sneaker-vault' => 'objects-in-motion',
-        'sole-archive' => 'archive-modern',
-        'minimal-sole' => 'soft-form-studio',
-        'the-curator' => 'edition-house',
-        'monogram' => 'edition-house',
-        'mono-tech' => 'monochrome-objects',
-        'artisan-pantry' => 'digital-bottega',
-        'maison-gourmet' => 'digital-bottega',
-        'fresh-market' => 'digital-bottega',
-        'coffee-culture' => 'digital-bottega',
-        'sweet-atelier' => 'digital-bottega',
-        'velocity' => 'orbital-commerce',
-        'soft-form' => 'soft-form-studio',
-        'modest-luxe' => 'soft-form-studio',
-        'sartorial' => 'grid-system',
-        'denim-district' => 'grid-system',
-        'luxe-objects' => 'prism-studio',
-        'jewelle' => 'prism-studio',
-        'goldline' => 'signature-house',
-        'artifact' => 'archive-modern',
-        'heritage-house' => 'archive-modern',
-        'street-culture' => 'flux-market',
-        'the-drop' => 'flux-market',
-        'neo-commerce' => 'studio-commerce',
-        'market-studio' => 'studio-commerce',
-        'pop-form' => 'form-lab',
-        'color-theory' => 'gallery-01',
-        'field-and-found' => 'neo-botanica',
-        'the-specialist' => 'grid-system',
-        'obsidian' => 'signature-house',
-        'velora' => 'signature-house',
-        'noire' => 'noir-atelier',
-        'aurel' => 'soft-form-studio',
-        'chroma' => 'form-lab',
-        'orbit' => 'orbital-commerce',
-        'zenith' => 'edition-house',
-        'solaris' => 'digital-bottega',
-        'nexus' => 'future-objects',
-        'elysium' => 'signature-house',
-        'vogue' => 'noir-atelier',
-        'kinetic' => 'objects-in-motion',
-        'classic' => 'signature-house',
-    ];
+    public const RETIRED_THEME_MIGRATION_MAP = [];
 
     public static function mapRetiredThemeId(string $themeId): string
     {
-        $clean = strtolower(trim($themeId));
-        if ($clean === 'earth-and-grain') {
-            return 'earth-and-grain';
-        }
-        return self::RETIRED_THEME_MIGRATION_MAP[$clean] ?? 'signature-house';
+        return strtolower(trim($themeId));
     }
 
     protected ?array $cachedNewThemes = null;
@@ -140,28 +67,7 @@ class ThemeMarketplaceRegistry
 
     public function getRemovedThemeIds(): array
     {
-        if ($this->cachedRemovedIds !== null) {
-            return $this->cachedRemovedIds;
-        }
-
-        try {
-            $raw = \App\Models\Setting::get(self::SETTING_REMOVED_THEMES, []);
-            if (!is_array($raw)) {
-                $raw = [];
-            }
-            $clean = [];
-            foreach ($raw as $id) {
-                $norm = strtolower(trim((string) $id));
-                if ($norm !== '' && $norm !== 'earth-and-grain') {
-                    $clean[$norm] = true;
-                }
-            }
-            $this->cachedRemovedIds = array_keys($clean);
-        } catch (\Throwable $e) {
-            $this->cachedRemovedIds = [];
-        }
-
-        return $this->cachedRemovedIds;
+        return [];
     }
 
     public function clearRemovedCache(): void
@@ -171,45 +77,11 @@ class ThemeMarketplaceRegistry
     }
 
     /**
-     * 20 Brand-New Structurally Independent Storefront Themes + Protected Earth & Grain.
+     * All marketplace themes are currently removed while Theme Marketplace is under construction.
      */
     public function getNewThemes(): array
     {
-        if ($this->cachedNewThemes !== null) {
-            return $this->cachedNewThemes;
-        }
-
-        $removed = array_flip($this->getRemovedThemeIds());
-
-        $newDefs = array_merge(New20StorefrontThemes::definitions(), OscuroAtelierTheme::definitions());
-        $protectedDefs = CategoryDETechFurnitureThemes::definitions();
-        $earthAndGrain = $protectedDefs['earth-and-grain'] ?? null;
-
-        $enriched = [];
-        foreach ($newDefs as $id => $def) {
-            if (isset($removed[$id])) {
-                continue;
-            }
-            $def['signature_moment'] = $def['tagline'] ?? '';
-            $enriched[$id] = $def;
-        }
-
-        if ($earthAndGrain && !isset($removed['earth-and-grain'])) {
-            $arch = ThemeArchitectureMap::forTheme('earth-and-grain');
-            $earthAndGrain['layout']['page_architecture'] = $arch['page_architecture'];
-            $earthAndGrain['layout']['structural_variant'] = $arch['structural_variant'];
-            $earthAndGrain['layout']['pdp_architecture'] = $arch['pdp_architecture'];
-            $earthAndGrain['layout']['sample_art'] = $arch['sample_art'];
-            $earthAndGrain['layout']['band_colors'] = $arch['band_colors'];
-            $earthAndGrain['motion']['choreography'] = $arch['motion_choreography'];
-            $earthAndGrain['motion']['depth_3d'] = $arch['depth_3d'];
-            $earthAndGrain['signature_moment'] = $arch['signature_moment'];
-            $enriched['earth-and-grain'] = $earthAndGrain;
-        }
-
-        $this->cachedNewThemes = $enriched;
-
-        return $this->cachedNewThemes;
+        return [];
     }
 
     /**
@@ -309,12 +181,8 @@ class ThemeMarketplaceRegistry
     public function getDefaultConfig(string $themeId, ?\App\Models\Vendor $vendor = null): array
     {
         $manifest = $this->getManifest($themeId);
-        if (!$manifest) {
-            $manifest = $this->getNewThemes()['noir-atelier'];
-        }
-
-        if (!empty($manifest['is_legacy'])) {
-            return app(StorefrontPresetService::class)->getDefaultConfig($manifest['id'], $vendor);
+        if (!$manifest || !empty($manifest['is_legacy'])) {
+            return app(StorefrontPresetService::class)->getDefaultConfig($themeId ?: 'velora', $vendor);
         }
 
         $palette = $manifest['palette'];

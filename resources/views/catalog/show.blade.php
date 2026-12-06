@@ -731,7 +731,7 @@
 
                         @if($product->isGiftCustomizable())
                             <div class="mb-5">
-                                @include('storefront.themes.pdp._gift_customizer', [
+                                @include('catalog.partials._gift_customizer', [
                                     'product' => $product,
                                     'pricePaise' => $product->base_price,
                                 ])

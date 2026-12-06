@@ -12,19 +12,19 @@
 
     <div class="py-6 sm:py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
 
-        <!-- 61-Theme Marketplace Launchpad Banner -->
-        <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+        <!-- Theme Marketplace Status Banner -->
+        <div class="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
             <div class="space-y-0.5">
-                <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-emerald-700">
-                    <span>✦ New</span>
+                <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-amber-700">
+                    <span>🚧 Under Construction</span>
                     <span>·</span>
-                    <span>50 Individually Art-Directed Studio Themes</span>
+                    <span>New Marketplace Themes Coming Soon</span>
                 </div>
-                <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Explore the K71 Storefront Theme Marketplace (61 Themes)</h2>
-                <p class="text-xs text-slate-500">Preview all 50 new luxury, fashion, beauty, tech, spatial &amp; flagship themes in Desktop/Tablet/Mobile modes without changing your live store.</p>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900">K71 Storefront Theme Marketplace</h2>
+                <p class="text-xs text-slate-600">Theme Marketplace is currently under construction. Customize your live store anytime using the 10 Signature Storefront Presets below.</p>
             </div>
             <a href="{{ route('vendor.themes.index') }}" class="shrink-0 px-4 py-2.5 rounded-xl bg-zinc-900 text-white text-xs font-bold hover:bg-zinc-800 transition text-center">
-                Open Theme Marketplace &rarr;
+                Theme Marketplace Status &rarr;
             </a>
         </div>
 

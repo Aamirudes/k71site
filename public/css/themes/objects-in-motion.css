@@ -1,6 +1,0 @@
-/* K71 Bespoke Storefront Theme: Objects in Motion (objects-in-motion) | Category: footwear_performance | v3.0.0 */
-.k71-sf-theme[data-k71-theme="objects-in-motion"] {
-  --theme-accent-soft: color-mix(in srgb, #0284c7 12%, transparent);
-  --theme-card-shadow: 0 10px 28px rgba(0, 0, 0, 0.05);
-}
-.k71-sf-theme[data-k71-theme="objects-in-motion"] .k71-card-shell { border: 1px solid var(--t-border); background: var(--t-surface); }

@@ -1,6 +1,0 @@
-/* K71 Bespoke Storefront Theme: Grid System (grid-system) | Category: luxury_fashion | v3.0.0 */
-.k71-sf-theme[data-k71-theme="grid-system"] {
-  --theme-accent-soft: color-mix(in srgb, #1e3a8a 12%, transparent);
-  --theme-card-shadow: 0 10px 28px rgba(0, 0, 0, 0.05);
-}
-.k71-sf-theme[data-k71-theme="grid-system"] .k71-card-shell { border: 1px solid var(--t-border); background: var(--t-surface); }

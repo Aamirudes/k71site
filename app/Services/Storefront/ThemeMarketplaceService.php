@@ -60,76 +60,23 @@ class ThemeMarketplaceService
     ) {}
 
     /**
-     * Idempotently sync all 61 themes (11 Classic + 50 Bespoke) into storefront_themes table.
-     * Preserves admin-configured prices, visibility, availability, and featured status on existing rows.
-     * Safely removes obsolete unreferenced V1 theme slugs that have zero entitlements or requests.
+     * All marketplace themes are removed while Theme Marketplace is under construction.
+     * Clears any residual catalogue rows safely without altering default 10 vendor presets.
      */
     public function syncThemesToDatabase(): void
     {
         $this->registry->clearRemovedCache();
-        $removed = array_flip($this->registry->getRemovedThemeIds());
-        $all = $this->registry->getAllThemes();
-        $validIds = array_keys($all);
-        $existingIds = StorefrontTheme::pluck('theme_id')->flip()->all();
-
-        $sort = 1;
-        foreach ($all as $id => $def) {
-            if (isset($removed[$id])) {
-                continue;
-            }
-            if (!isset($existingIds[$id])) {
-                StorefrontTheme::create([
-                    'theme_id' => $id,
-                    'slug' => $def['slug'],
-                    'name' => $def['name'],
-                    'category' => $def['category'],
-                    'compatible_categories' => $def['compatible_categories'] ?? ['general'],
-                    'design_attributes' => $def['design_attributes'] ?? [],
-                    'tagline' => $def['tagline'] ?? '',
-                    'description' => $def['description'] ?? '',
-                    'version' => $def['version'] ?? '2.0.0',
-                    'is_legacy' => !empty($def['is_legacy']),
-                    'is_free' => !empty($def['is_free']),
-                    'implementation_status' => 'ready',
-                    'qa_verified' => true,
-                    'is_visible_in_catalogue' => true,
-                    'is_available_for_request' => empty($def['is_free']),
-                    'is_featured' => !empty($def['is_featured']),
-                    'is_preview_enabled' => true,
-                    'price_paise' => null, // Admin sets individual price in Admin Theme Center
-                    'currency' => 'INR',
-                    'sort_order' => $sort,
-                ]);
-            } else {
-                StorefrontTheme::where('theme_id', $id)->update([
-                    'version' => $def['version'] ?? '2.0.0',
-                    'is_legacy' => !empty($def['is_legacy']),
-                    'sort_order' => $sort,
-                    'design_attributes' => $def['design_attributes'] ?? [],
-                ]);
-            }
-            $sort++;
-        }
-
-        // Retire any obsolete themes not in the 21-theme registry (20 new + Earth & Grain).
-        // Preserves VendorThemeRequest audit history & never deletes unrelated vendor/product data.
-        $obsoleteIds = array_values(array_diff(array_keys($existingIds), $validIds));
-        $obsoleteIds = array_values(array_filter($obsoleteIds, fn ($id) => $id !== 'earth-and-grain'));
-        if (!empty($obsoleteIds)) {
-            StorefrontTheme::whereIn('theme_id', $obsoleteIds)->delete();
+        if (StorefrontTheme::count() > 0) {
+            StorefrontTheme::query()->delete();
         }
     }
 
     /**
-     * Ensure catalogue is populated with all active (non-removed) registry themes.
+     * Ensure catalogue matches active registry state (empty while under construction).
      */
     public function ensureSynced(): void
     {
-        $this->registry->clearRemovedCache();
-        $expectedCount = count($this->registry->getAllThemes());
-        if (StorefrontTheme::count() !== $expectedCount) {
-            $this->syncThemesToDatabase();
-        }
+        $this->syncThemesToDatabase();
     }
 
     /**
@@ -294,8 +241,7 @@ class ThemeMarketplaceService
     }
 
     /**
-     * Resolve the active published theme ID for a public storefront safely.
-     * Enforces revocation policy without mutating vendor drafts or products.
+     * Resolve the active published preset ID for a public storefront strictly from the default 10 presets.
      */
     public function resolvePublicThemeId(Vendor $vendor): string
     {
@@ -303,36 +249,12 @@ class ThemeMarketplaceService
             ? $vendor->storefrontConfig
             : $vendor->storefrontConfig()->first();
 
-        $candidate = $configRecord?->published_theme_id
-            ?: ($configRecord?->published_config['theme_id'] ?? null)
-            ?: ($configRecord?->published_config['preset'] ?? null)
-            ?: ($configRecord?->preset_key ?? null)
-            ?: ($vendor->layout_preset ?: 'velora');
+        $candidate = $configRecord?->published_config['preset']
+            ?? $configRecord?->preset_key
+            ?? $vendor->layout_preset
+            ?? 'velora';
 
         $clean = strtolower(trim((string) $candidate));
-
-        // Retired theme slug safe forwarding (never alters earth-and-grain)
-        if ($clean !== 'earth-and-grain' && isset(ThemeMarketplaceRegistry::RETIRED_THEME_MIGRATION_MAP[$clean])) {
-            $clean = ThemeMarketplaceRegistry::mapRetiredThemeId($clean);
-        } elseif (!$this->registry->isValidThemeId($clean)) {
-            $clean = app(StorefrontPresetService::class)->normalizePresetKeyForVendor($clean, $vendor);
-        }
-
-        if ($this->registry->isNewTheme($clean)) {
-            $dbTheme = StorefrontTheme::where('theme_id', $clean)->first();
-            if ($dbTheme && !$dbTheme->isReady()) {
-                return 'velora';
-            }
-
-            if (!$this->isVendorEntitled($vendor, $clean)) {
-                if ($this->getRevocationPolicy() === 'keep_live_flagged') {
-                    return $clean;
-                }
-                return 'velora';
-            }
-
-            return $clean;
-        }
 
         return app(StorefrontPresetService::class)->normalizePresetKeyForVendor($clean, $vendor);
     }
