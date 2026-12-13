@@ -150,17 +150,20 @@
                                     {{ $user->created_at ? $user->created_at->format('M d, Y') : '—' }}
                                 </td>
 
-                                <td class="py-3.5 px-5 text-right">
+                                <td class="py-3.5 px-5 text-right space-x-1 whitespace-nowrap">
+                                    <a href="{{ route('admin.session_activity.index', ['user_id' => $user->id]) }}"
+                                       class="inline-flex items-center px-2.5 py-1 rounded-lg border border-zinc-200 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-100 transition"
+                                       title="View Login/Logout Session Logs">
+                                        Sessions
+                                    </a>
                                     @if($user->id !== auth()->id())
                                         <form action="{{ route('admin.users.destroy', $user) }}" method="POST" onsubmit="return confirm('Are you sure you want to permanently delete user {{ $user->name }}? This action cannot be undone.');" class="inline-block">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Delete User">
+                                            <button type="submit" class="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition align-middle" title="Delete User">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                             </button>
                                         </form>
-                                    @else
-                                        <span class="text-zinc-300 text-xs font-mono">—</span>
                                     @endif
                                 </td>
                             </tr>

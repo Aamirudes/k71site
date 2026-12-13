@@ -41,5 +41,11 @@ Artisan::command('inspire', function () {
     ->timezone('Asia/Kolkata')
     ->withoutOverlapping();
 
+// Hourly MasterAdmin 5m/55m presence cycle sync, 8-9 PM IST auto-message & session expiry check
+\Illuminate\Support\Facades\Schedule::command('k71:admin-automation-tick')
+    ->everyMinute()
+    ->timezone('Asia/Kolkata')
+    ->withoutOverlapping();
+
 
 

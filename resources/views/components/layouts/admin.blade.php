@@ -239,6 +239,15 @@
                                 <span>Audit Logs</span>
                             </div>
                         </a>
+
+                        <a href="{{ route('admin.session_activity.index') }}" 
+                           class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-colors {{ request()->routeIs('admin.session_activity*') ? 'bg-zinc-950 text-white shadow-xs' : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950' }}">
+                            <div class="flex items-center gap-3">
+                                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>Session Logs &amp; Bot</span>
+                            </div>
+                            <span class="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded {{ request()->routeIs('admin.session_activity*') ? 'bg-zinc-800 text-zinc-300' : 'bg-emerald-100 text-emerald-800 font-bold' }}">Live</span>
+                        </a>
                     </div>
                 </div>
 

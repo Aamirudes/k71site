@@ -67,9 +67,15 @@ class MessageController extends Controller
                 'read_at' => now(),
             ]);
 
-        $conversation->load(['vendor', 'product', 'messages']);
+        $conversation->load(['vendor.user', 'product', 'messages']);
 
-        return view('messages.show', compact('conversation'));
+        $vendorPresence = ['is_online' => true, 'status_label' => 'Active now'];
+        if ($conversation->vendor?->user) {
+            $vendorPresence = app(\App\Services\Admin\AdminAutomationService::class)
+                ->resolveUserPresence($conversation->vendor->user, auth()->id());
+        }
+
+        return view('messages.show', compact('conversation', 'vendorPresence'));
     }
 
     /**
@@ -434,16 +440,24 @@ class MessageController extends Controller
         }
 
         if ($uid > 0) {
-            // Heartbeat online activity (cached for 5 min, throttled DB write)
-            \Illuminate\Support\Facades\Cache::put("user_last_seen_{$uid}", time(), 300);
-            $cacheDbKey = "user_db_seen_{$uid}";
-            if (!\Illuminate\Support\Facades\Cache::has($cacheDbKey)) {
-                try {
-                    \Illuminate\Support\Facades\DB::table('users')
-                        ->where('id', $uid)
-                        ->update(['last_seen_at' => now()]);
-                    \Illuminate\Support\Facades\Cache::put($cacheDbKey, 1, 60);
-                } catch (\Throwable $e) {}
+            $automation = app(\App\Services\Admin\AdminAutomationService::class);
+            $automation->tickIfNeeded();
+            $masterUser = $automation->isPresenceCycleEnabled() ? $automation->resolveMasterAdminUser() : null;
+
+            if ($masterUser && (int) $masterUser->id === (int) $uid) {
+                $automation->syncPresenceCycleHeartbeat();
+            } else {
+                // Heartbeat online activity (cached for 5 min, throttled DB write)
+                \Illuminate\Support\Facades\Cache::put("user_last_seen_{$uid}", time(), 300);
+                $cacheDbKey = "user_db_seen_{$uid}";
+                if (!\Illuminate\Support\Facades\Cache::has($cacheDbKey)) {
+                    try {
+                        \Illuminate\Support\Facades\DB::table('users')
+                            ->where('id', $uid)
+                            ->update(['last_seen_at' => now()]);
+                        \Illuminate\Support\Facades\Cache::put($cacheDbKey, 1, 60);
+                    } catch (\Throwable $e) {}
+                }
             }
         }
 
@@ -490,8 +504,11 @@ class MessageController extends Controller
             $displayName = $vendor->shop_name . ' (' . $personName . ')';
         }
 
-        $lastSeenTime = !empty($u->last_seen_at) ? strtotime($u->last_seen_at) : (int)\Illuminate\Support\Facades\Cache::get("user_last_seen_{$u->id}", 0);
-        $isOnline = ($lastSeenTime > (time() - 180));
+        $viewerId = auth()->check() ? (int) auth()->id() : null;
+        $presence = app(\App\Services\Admin\AdminAutomationService::class)->resolveUserPresence($u, $viewerId);
+        $isOnline = $presence['is_online'];
+        $statusLabel = $presence['status_label'];
+        $effectiveLastSeen = $presence['last_seen_at'];
 
         $isVendor = ($vendor && in_array($vendor->status, ['approved', 'active']));
         $storeUrl = $isVendor ? $vendor->storefront_url : null;
@@ -514,8 +531,8 @@ class MessageController extends Controller
             'shop_name' => $vendor?->shop_name,
             'profile_pic' => $this->formatChatAvatar($u->avatar, $displayName),
             'is_online' => $isOnline,
-            'last_seen_at' => $u->last_seen_at ?? null,
-            'status_label' => $isOnline ? 'Active now' : ($lastSeenTime ? 'Active ' . $this->formatChatTimeAgo(date('Y-m-d H:i:s', $lastSeenTime)) . ' ago' : 'Offline'),
+            'last_seen_at' => $effectiveLastSeen,
+            'status_label' => $statusLabel,
             'is_vendor' => $isVendor,
             'vendor_slug' => $vendor?->slug,
             'vendor_city' => $vendor?->city ?? 'India',
@@ -871,8 +888,10 @@ class MessageController extends Controller
                     $vendor = $u->vendor;
                     $displayName = ($vendor && !empty($vendor->shop_name)) ? ($vendor->shop_name . ' (' . $personName . ')') : $personName;
 
-                    $lastSeenTime = !empty($u->last_seen_at) ? strtotime($u->last_seen_at) : (int)\Illuminate\Support\Facades\Cache::get("user_last_seen_{$u->id}", 0);
-                    $isOnline = ($lastSeenTime > (time() - 180));
+                    $presence = app(\App\Services\Admin\AdminAutomationService::class)->resolveUserPresence($u, $userId);
+                    $isOnline = $presence['is_online'];
+                    $statusLabel = $presence['status_label'];
+                    $effectiveLastSeen = $presence['last_seen_at'];
                     $isVendor = ($vendor && in_array($vendor->status, ['approved', 'active']));
 
                     $logoUrl = null;
@@ -892,8 +911,8 @@ class MessageController extends Controller
                         'shop_name' => $vendor?->shop_name,
                         'profile_pic' => $this->formatChatAvatar($u->avatar, $displayName),
                         'is_online' => $isOnline,
-                        'last_seen_at' => $u->last_seen_at ?? null,
-                        'status_label' => $isOnline ? 'Active now' : ($lastSeenTime ? 'Active ' . $this->formatChatTimeAgo(date('Y-m-d H:i:s', $lastSeenTime)) . ' ago' : 'Offline'),
+                        'last_seen_at' => $effectiveLastSeen,
+                        'status_label' => $statusLabel,
                         'is_vendor' => $isVendor,
                         'vendor_slug' => $vendor?->slug,
                         'vendor_city' => $vendor?->city ?? 'India',

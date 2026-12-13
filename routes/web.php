@@ -502,6 +502,18 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/diagnostics', [\App\Http\Controllers\AdminController::class, 'diagnostics'])->name('diagnostics');
     Route::post('/diagnostics/reconcile', [\App\Http\Controllers\AdminController::class, 'reconcile'])->name('diagnostics.reconcile');
 
+    // Session Login/Logout Audit & MasterAdmin Chat/Presence Automation
+    Route::prefix('session-activity')->name('session_activity.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\SessionAutomationController::class, 'index'])->name('index');
+        Route::post('/toggle-logging', [\App\Http\Controllers\Admin\SessionAutomationController::class, 'toggleSessionLogging'])->name('toggle_logging');
+        Route::post('/toggle-presence', [\App\Http\Controllers\Admin\SessionAutomationController::class, 'togglePresenceCycle'])->name('toggle_presence');
+        Route::post('/toggle-auto-message', [\App\Http\Controllers\Admin\SessionAutomationController::class, 'toggleAutoMessage'])->name('toggle_auto_message');
+        Route::post('/settings', [\App\Http\Controllers\Admin\SessionAutomationController::class, 'updateSettings'])->name('settings');
+        Route::post('/send-now', [\App\Http\Controllers\Admin\SessionAutomationController::class, 'sendAutoMessageNow'])->name('send_now');
+        Route::post('/close-stale', [\App\Http\Controllers\Admin\SessionAutomationController::class, 'closeStaleSessions'])->name('close_stale');
+        Route::post('/logs/{sessionLog}/close', [\App\Http\Controllers\Admin\SessionAutomationController::class, 'closeSingleSession'])->name('close_one');
+    });
+
     // Navigation & Mobile App Drawer Studio
     Route::get('/navigation', [\App\Http\Controllers\Admin\NavigationController::class, 'index'])->name('navigation.index');
     Route::get('/navigation/{item}', fn() => redirect()->route('admin.navigation.index'));

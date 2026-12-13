@@ -104,5 +104,23 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Support\Facades\RateLimiter::for('checkout', function (\Illuminate\Http\Request $request) {
             return \Illuminate\Cache\RateLimiting\Limit::perMinute(10)->by($request->user()?->id ?: $request->ip());
         });
+
+        // Session Login/Logout Audit Tracking (toggleable in Admin Panel)
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, function (\Illuminate\Auth\Events\Login $event) {
+            if ($event->user instanceof \App\Models\User) {
+                app(\App\Services\Admin\UserSessionLogService::class)->recordLogin(
+                    $event->user,
+                    app()->bound('request') ? request() : null,
+                    (bool) $event->remember
+                );
+            }
+        });
+
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Logout::class, function (\Illuminate\Auth\Events\Logout $event) {
+            app(\App\Services\Admin\UserSessionLogService::class)->recordLogout(
+                $event->user instanceof \App\Models\User ? $event->user : null,
+                app()->bound('request') ? request() : null
+            );
+        });
     }
 }

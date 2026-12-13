@@ -104,7 +104,9 @@
                             {{ substr($conversation->vendor?->shop_name ?? 'S', 0, 1) }}
                         </div>
                     @endif
-                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#161616]"></span>
+                    @if(($vendorPresence['is_online'] ?? true))
+                        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#161616]"></span>
+                    @endif
                 </div>
 
                 <!-- Recipient Name & Online Status -->
@@ -120,8 +122,8 @@
                         @endif
                     </div>
                     <div class="text-[11px] text-[#EFE9F2]/55 flex items-center gap-1 leading-tight">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span>Active now</span>
+                        <span class="w-1.5 h-1.5 rounded-full {{ ($vendorPresence['is_online'] ?? true) ? 'bg-emerald-400 animate-pulse' : 'bg-zinc-500' }}"></span>
+                        <span>{{ $vendorPresence['status_label'] ?? 'Active now' }}</span>
                         @if($conversation->subject)
                             <span class="hidden md:inline text-[#EFE9F2]/40 truncate">• {{ Str::limit($conversation->subject, 30) }}</span>
                         @endif

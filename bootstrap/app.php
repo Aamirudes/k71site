@@ -45,6 +45,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\SecurityHeaders::class,
             \App\Http\Middleware\ResolveVertical::class,
             \App\Http\Middleware\ResolveStorefront::class,
+            \App\Http\Middleware\TrackUserSessionActivity::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
