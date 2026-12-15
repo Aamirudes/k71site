@@ -241,47 +241,109 @@ class SessionAutomationController extends Controller
         $masterName = trim(($masterUser->first_name ?? '') . ' ' . ($masterUser->last_name ?? '')) ?: ($masterUser->username ?: 'Master Admin');
         $safiyaName = trim(($safiyaUser->first_name ?? '') . ' ' . ($safiyaUser->last_name ?? '')) ?: ($safiyaUser->username ?: 'Safiya');
 
-        $lines = [];
-        $lines[] = '====================================================================';
-        $lines[] = 'K71 FULL CHAT TRANSCRIPT (SORTED OLD TO NEW - TOP TO BOTTOM)';
-        $lines[] = 'Exported At : ' . Carbon::now('Asia/Kolkata')->format('d M Y, h:i:s A') . ' IST';
-        $lines[] = "Participant 1: {$masterName} (@" . ($masterUser->username ?? 'masteradmin') . ", ID #{$masterUser->id})";
-        $lines[] = "Participant 2: {$safiyaName} (@" . ($safiyaUser->username ?? 'safiya') . ", ID #{$safiyaUser->id})";
-        $lines[] = 'Total Messages: ' . $messages->count();
-        $lines[] = '====================================================================';
-        $lines[] = '';
-
-        if ($messages->isEmpty()) {
-            $lines[] = '[No messages found between these two accounts.]';
-        } else {
-            $prevDate = null;
-            foreach ($messages as $m) {
-                $dt = Carbon::parse($m->created_at)->timezone('Asia/Kolkata');
-                $dateHeading = $dt->format('d M Y (l)');
-                if ($dateHeading !== $prevDate) {
-                    if ($prevDate !== null) {
-                        $lines[] = '';
-                    }
-                    $lines[] = "--- {$dateHeading} ---";
-                    $prevDate = $dateHeading;
-                }
-
-                $who = ((int) $m->sender_id === (int) $masterUser->id) ? $masterName : $safiyaName;
-                $timeStr = $dt->format('h:i:s A');
-                $body = trim((string) ($m->body ?? ''));
-                $att = !empty($m->attachment_url)
-                    ? ' [Attachment (' . ($m->attachment_type ?? 'file') . '): ' . $m->attachment_url . ']'
-                    : '';
-
-                $lines[] = "[{$dt->format('Y-m-d')} {$timeStr} IST] {$who}: {$body}{$att}";
+        $initials = static function (string $name): string {
+            $parts = preg_split('/\s+/', trim($name)) ?: [];
+            $letters = '';
+            foreach (array_slice($parts, 0, 2) as $part) {
+                $letters .= mb_strtoupper(mb_substr($part, 0, 1));
             }
+            return $letters !== '' ? $letters : 'U';
+        };
+
+        $prevDateKey = null;
+        $prevSenderId = null;
+        $formattedMessages = [];
+
+        foreach ($messages as $m) {
+            $dt = Carbon::parse($m->created_at)->timezone('Asia/Kolkata');
+            $dateKey = $dt->format('Y-m-d');
+            $showDateDivider = $dateKey !== $prevDateKey;
+            $sameSender = !$showDateDivider && ((int) $m->sender_id === $prevSenderId);
+
+            $prevDateKey = $dateKey;
+            $prevSenderId = (int) $m->sender_id;
+
+            $isMaster = ((int) $m->sender_id === (int) $masterUser->id);
+            $attUrl = trim((string) ($m->attachment_url ?? ''));
+            if ($attUrl !== '' && !preg_match('#^https?://#i', $attUrl)) {
+                $attUrl = url($attUrl);
+            }
+
+            $attType = strtolower(trim((string) ($m->attachment_type ?? '')));
+            $ext = strtolower(pathinfo((string) parse_url($attUrl, PHP_URL_PATH), PATHINFO_EXTENSION));
+            $attKind = 'file';
+            if ($attType === 'image' || str_starts_with($attType, 'image/') || in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif'], true)) {
+                $attKind = 'image';
+            } elseif ($attType === 'video' || str_starts_with($attType, 'video/') || in_array($ext, ['mp4', 'webm', 'mov', 'm4v'], true)) {
+                $attKind = 'video';
+            } elseif (in_array($attType, ['voice', 'audio'], true) || str_starts_with($attType, 'audio/') || in_array($ext, ['mp3', 'wav', 'ogg', 'm4a', 'aac', 'opus'], true)) {
+                $attKind = 'audio';
+            }
+
+            $reactions = [];
+            if (!empty($m->reactions_json)) {
+                $decoded = is_string($m->reactions_json)
+                    ? json_decode($m->reactions_json, true)
+                    : (is_array($m->reactions_json) ? $m->reactions_json : []);
+                if (is_array($decoded)) {
+                    $counts = [];
+                    foreach ($decoded as $k => $v) {
+                        if (is_array($v) && !empty($v['emoji'])) {
+                            $emoji = (string) $v['emoji'];
+                            $counts[$emoji] = ($counts[$emoji] ?? 0) + 1;
+                        } elseif (is_string($k) && $k !== '' && !is_numeric($k)) {
+                            $cnt = is_array($v) ? count($v) : (int) $v;
+                            if ($cnt > 0) {
+                                $counts[$k] = $cnt;
+                            }
+                        } elseif (is_string($v) && $v !== '') {
+                            $counts[$v] = ($counts[$v] ?? 0) + 1;
+                        }
+                    }
+                    foreach ($counts as $emoji => $cnt) {
+                        $reactions[] = $cnt > 1 ? "{$emoji} {$cnt}" : $emoji;
+                    }
+                }
+            }
+
+            $formattedMessages[] = [
+                'id' => $m->id,
+                'is_master' => $isMaster,
+                'sender_name' => $isMaster ? $masterName : $safiyaName,
+                'same_sender' => $sameSender,
+                'show_date_divider' => $showDateDivider,
+                'date_key' => $dateKey,
+                'date_label' => $dt->format('d M Y (l)'),
+                'time_label' => $dt->format('h:i A'),
+                'full_timestamp' => $dt->format('Y-m-d h:i:s A') . ' IST',
+                'body' => trim((string) ($m->body ?? '')),
+                'attachment_url' => $attUrl,
+                'attachment_type' => $attType,
+                'attachment_kind' => $attKind,
+                'reply_to_sender_name' => trim((string) ($m->reply_to_sender_name ?? '')),
+                'reply_to_body' => trim((string) ($m->reply_to_body ?? '')),
+                'reactions' => $reactions,
+                'is_read' => !empty($m->is_read),
+                'is_edited' => !empty($m->is_edited),
+            ];
         }
 
-        $content = "\xEF\xBB\xBF" . implode("\r\n", $lines) . "\r\n";
-        $filename = 'masteradmin_safiya_full_chat_' . Carbon::now('Asia/Kolkata')->format('Ymd_His') . '.txt';
+        $html = view('admin.session-activity.export-chat-html', [
+            'masterName' => $masterName,
+            'masterUsername' => $masterUser->username ?: 'masteradmin',
+            'masterInitials' => $initials($masterName),
+            'safiyaName' => $safiyaName,
+            'safiyaUsername' => $safiyaUser->username ?: 'safiya',
+            'safiyaInitials' => $initials($safiyaName),
+            'exportedAtIst' => Carbon::now('Asia/Kolkata')->format('d M Y, h:i:s A') . ' IST',
+            'totalMessages' => count($formattedMessages),
+            'formattedMessages' => $formattedMessages,
+        ])->render();
 
-        return response($content, 200, [
-            'Content-Type' => 'text/plain; charset=UTF-8',
+        $filename = 'masteradmin_safiya_full_chat_' . Carbon::now('Asia/Kolkata')->format('Ymd_His') . '.html';
+
+        return response($html, 200, [
+            'Content-Type' => 'text/html; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="' . $filename . '"',
             'Cache-Control' => 'no-store, no-cache, must-revalidate',
         ]);

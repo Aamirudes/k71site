@@ -142,7 +142,7 @@
                 </form>
                 <a href="{{ route('admin.session_activity.export_chat', ['sender_id' => $masterUser?->id, 'recipient_id' => $safiyaUser?->id]) }}"
                    class="block w-full text-center py-2 px-3 rounded-xl bg-zinc-950 text-white text-xs font-semibold hover:bg-zinc-800 transition">
-                    Download Full Chat (Old → New .txt)
+                    Download Full Chat (HTML · Old → New)
                 </a>
             </div>
 

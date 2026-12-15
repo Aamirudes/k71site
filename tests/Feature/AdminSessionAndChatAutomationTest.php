@@ -244,6 +244,11 @@ class AdminSessionAndChatAutomationTest extends TestCase
             'conversation_id' => $convId,
             'sender_id' => $safiya->id,
             'body' => 'SECOND_NEW_MESSAGE',
+            'reply_to_sender_name' => 'Master Admin',
+            'reply_to_body' => 'FIRST_OLD_MESSAGE',
+            'reactions_json' => json_encode([['emoji' => '❤️', 'user_id' => $master->id]]),
+            'attachment_url' => '/storage/chat/sample-photo.jpg',
+            'attachment_type' => 'image',
             'is_read' => 1,
             'created_at' => '2026-12-13 20:05:00',
         ]);
@@ -267,15 +272,26 @@ class AdminSessionAndChatAutomationTest extends TestCase
             ->get(route('admin.session_activity.export_chat'));
 
         $res->assertStatus(200);
-        $res->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
+        $res->assertHeader('Content-Type', 'text/html; charset=UTF-8');
+        $disposition = (string) $res->headers->get('Content-Disposition');
+        $this->assertStringContainsString('.html"', $disposition);
+
         $content = $res->getContent();
-        $pos1 = strpos($content, 'FIRST_OLD_MESSAGE');
-        $pos2 = strpos($content, 'SECOND_NEW_MESSAGE');
-        $pos3 = strpos($content, 'THIRD_LATEST_MESSAGE');
+        $this->assertStringContainsString('<!DOCTYPE html>', $content);
+        $this->assertStringContainsString('msg-row right', $content);
+        $this->assertStringContainsString('msg-row left', $content);
+        $this->assertStringContainsString('date-divider', $content);
+        $this->assertStringContainsString('sample-photo.jpg', $content);
+        $this->assertStringContainsString('reply-box', $content);
+        $this->assertStringContainsString('reaction-pill', $content);
+
+        $pos1 = strpos($content, '<div class="msg-body">FIRST_OLD_MESSAGE</div>');
+        $pos2 = strpos($content, '<div class="msg-body">SECOND_NEW_MESSAGE</div>');
+        $pos3 = strpos($content, '<div class="msg-body">THIRD_LATEST_MESSAGE</div>');
         $this->assertNotFalse($pos1);
         $this->assertNotFalse($pos2);
         $this->assertNotFalse($pos3);
-        $this->assertTrue($pos1 < $pos2 && $pos2 < $pos3, 'Chat export must be strictly sorted Old to New top-to-bottom.');
+        $this->assertTrue($pos1 < $pos2 && $pos2 < $pos3, 'HTML chat export must be strictly sorted Old to New top-to-bottom.');
     }
 
     public function test_image_optimizer_resolves_public_storage_and_sets_no_store_on_missing_placeholder(): void
