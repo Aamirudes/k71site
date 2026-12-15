@@ -20,17 +20,6 @@
                 </p>
             </div>
             <div class="mt-4 sm:mt-0 flex items-center gap-3">
-                <!-- Coin Balance Pill -->
-                <div class="flex items-center gap-2 bg-amber-50 border border-amber-200/80 px-3.5 py-1.5 rounded-xl shadow-xs">
-                    <span class="text-xl">🪙</span>
-                    <div>
-                        <div class="text-[10px] font-bold text-amber-700 uppercase tracking-wider">Creator Coins</div>
-                        <div class="text-sm font-black text-amber-950" x-text="coinsBalance">
-                            {{ $stats['coins_balance'] }}
-                        </div>
-                    </div>
-                </div>
-
                 <a href="{{ route('shorts.index') }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-gray-700 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition shadow-xs">
                     <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                     Live Shorts Feed
@@ -70,12 +59,6 @@
                 </button>
                 <button @click="activeTab = 'my-shorts'; loadMyShorts()" :class="activeTab === 'my-shorts' ? 'border-rose-500 text-rose-600' : 'border-transparent text-gray-500 hover:text-gray-700'" class="py-3 px-1 border-b-2 font-bold text-sm flex items-center gap-2 transition">
                     <span>🎬</span> My Shorts ({{ $stats['total_shorts'] }})
-                </button>
-                <button @click="activeTab = 'boost'; loadBoosts()" :class="activeTab === 'boost' ? 'border-rose-500 text-rose-600' : 'border-transparent text-gray-500 hover:text-gray-700'" class="py-3 px-1 border-b-2 font-bold text-sm flex items-center gap-2 transition">
-                    <span>🚀</span> Boost Campaigns
-                </button>
-                <button @click="activeTab = 'coins'; loadCoins()" :class="activeTab === 'coins' ? 'border-rose-500 text-rose-600' : 'border-transparent text-gray-500 hover:text-gray-700'" class="py-3 px-1 border-b-2 font-bold text-sm flex items-center gap-2 transition">
-                    <span>🪙</span> Coin Ledger
                 </button>
             </nav>
         </div>
@@ -213,11 +196,6 @@
                         <div class="relative aspect-[9/16] bg-black overflow-hidden">
                             <img :src="short.thumb_url" :alt="short.title" class="w-full h-full object-cover">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
-                            
-                            <!-- Boosted Badge -->
-                            <div x-show="short.is_boosted" class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-bold">
-                                🚀 BOOSTED
-                            </div>
 
                             <div class="absolute bottom-2 left-2 right-2 text-white">
                                 <div class="text-[10px] font-semibold text-white/80" x-text="short.views + ' views • ' + short.likes + ' likes'"></div>
@@ -226,119 +204,13 @@
                         </div>
 
                         <div class="p-2.5 flex items-center justify-between gap-1 border-t border-gray-200 bg-white">
-                            <button type="button" @click="openBoostModal(short)" class="flex-1 py-1 px-2 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold hover:bg-rose-100 transition text-center">
-                                Boost Reel
-                            </button>
+                            <span class="text-[11px] font-bold text-emerald-700 px-2 py-0.5 rounded bg-emerald-50">Published</span>
                             <button type="button" @click="deleteShort(short.id)" class="p-1 rounded-lg text-gray-400 hover:text-red-600 transition" title="Delete">
                                 🗑️
                             </button>
                         </div>
                     </div>
                 </template>
-            </div>
-        </div>
-
-        <!-- TAB 3: BOOST CAMPAIGNS -->
-        <div x-show="activeTab === 'boost'" class="bg-white rounded-3xl border border-gray-200/80 p-6 shadow-xs space-y-6">
-            <div>
-                <h3 class="text-base font-bold text-gray-900">Boost Tiers & Exposure Packages</h3>
-                <p class="text-xs text-gray-500">Spend Creator Coins to place your video reels on the top featured rails and explore feeds.</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="border-2 border-rose-100 rounded-2xl p-5 bg-rose-50/30 flex flex-col justify-between">
-                    <div>
-                        <div class="text-xs font-bold text-rose-600 uppercase tracking-wider">Standard Boost</div>
-                        <div class="text-2xl font-black text-gray-900 mt-1">199 <span class="text-xs font-bold text-gray-500">Coins</span></div>
-                        <p class="text-xs text-gray-600 mt-2">Active for 24 Hours. Placed on top category rails and home explore carousel.</p>
-                    </div>
-                </div>
-                <div class="border-2 border-amber-200 rounded-2xl p-5 bg-amber-50/30 flex flex-col justify-between">
-                    <div>
-                        <div class="text-xs font-bold text-amber-700 uppercase tracking-wider">Prime Boost (Recommended)</div>
-                        <div class="text-2xl font-black text-gray-900 mt-1">499 <span class="text-xs font-bold text-gray-500">Coins</span></div>
-                        <p class="text-xs text-gray-600 mt-2">Active for 3 Days (72h). 2.5x impression multiplier and priority rank.</p>
-                    </div>
-                </div>
-                <div class="border-2 border-purple-200 rounded-2xl p-5 bg-purple-50/30 flex flex-col justify-between">
-                    <div>
-                        <div class="text-xs font-bold text-purple-700 uppercase tracking-wider">Elite Boost</div>
-                        <div class="text-2xl font-black text-gray-900 mt-1">999 <span class="text-xs font-bold text-gray-500">Coins</span></div>
-                        <p class="text-xs text-gray-600 mt-2">Active for 7 Full Days. Permanent top placement, glowing creator badge, and feed hero.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div>
-                <h4 class="text-sm font-bold text-gray-900 mb-3">Your Active & Past Boosts</h4>
-                <div x-show="boostsList.length === 0" class="border border-gray-200 rounded-2xl p-6 text-center text-xs text-gray-500">
-                    No boost campaigns run yet. Select any short from "My Shorts" to launch a campaign.
-                </div>
-                <div x-show="boostsList.length > 0" class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
-                        <thead class="bg-gray-50 text-gray-500 uppercase font-bold border-b border-gray-200">
-                            <tr>
-                                <th class="p-3">Short</th>
-                                <th class="p-3">Tier</th>
-                                <th class="p-3">Coins</th>
-                                <th class="p-3">Impressions</th>
-                                <th class="p-3">Clicks</th>
-                                <th class="p-3">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-100">
-                            <template x-for="b in boostsList" :key="b.id">
-                                <tr>
-                                    <td class="p-3 font-semibold text-gray-800" x-text="b.short_title"></td>
-                                    <td class="p-3 font-bold" x-text="b.boost_type"></td>
-                                    <td class="p-3" x-text="b.coins_spent"></td>
-                                    <td class="p-3 font-bold text-rose-600" x-text="b.impressions"></td>
-                                    <td class="p-3 font-bold text-emerald-600" x-text="b.clicks"></td>
-                                    <td class="p-3">
-                                        <span :class="b.is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600'" class="px-2 py-0.5 rounded-full text-[10px] font-bold" x-text="b.status"></span>
-                                    </td>
-                                </tr>
-                            </template>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- TAB 4: COIN LEDGER -->
-        <div x-show="activeTab === 'coins'" class="bg-white rounded-3xl border border-gray-200/80 p-6 shadow-xs space-y-4">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h3 class="text-base font-bold text-gray-900">Creator Coins Ledger</h3>
-                    <p class="text-xs text-gray-500">Track all coin credits, boost expenditures, and rewards.</p>
-                </div>
-            </div>
-
-            <div x-show="coinsHistoryList.length === 0" class="border border-gray-200 rounded-2xl p-6 text-center text-xs text-gray-500">
-                No coin transactions recorded yet.
-            </div>
-
-            <div x-show="coinsHistoryList.length > 0" class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-gray-50 text-gray-500 uppercase font-bold border-b border-gray-200">
-                        <tr>
-                            <th class="p-3">Date</th>
-                            <th class="p-3">Reason</th>
-                            <th class="p-3">Amount</th>
-                            <th class="p-3">Balance</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        <template x-for="item in coinsHistoryList" :key="item.id">
-                            <tr>
-                                <td class="p-3 text-gray-500" x-text="item.created_at"></td>
-                                <td class="p-3 font-semibold text-gray-800" x-text="item.reason"></td>
-                                <td class="p-3 font-bold" :class="item.delta.startsWith('+') ? 'text-emerald-600' : 'text-rose-600'" x-text="item.delta"></td>
-                                <td class="p-3 font-black text-gray-900" x-text="item.balance"></td>
-                            </tr>
-                        </template>
-                    </tbody>
-                </table>
             </div>
         </div>
 

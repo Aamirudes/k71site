@@ -151,6 +151,25 @@
                             </div>
                         </a>
 
+                        @php
+                            $pendingShippingTopups = 0;
+                            try {
+                                if (\Illuminate\Support\Facades\Schema::hasTable('vendor_shipping_wallet_topups')) {
+                                    $pendingShippingTopups = \App\Models\VendorShippingWalletTopup::where('status', 'pending')->count();
+                                }
+                            } catch (\Throwable $e) {}
+                        @endphp
+                        <a href="{{ route('admin.shipping_wallet.index') }}" 
+                           class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-colors {{ request()->routeIs('admin.shipping_wallet*') ? 'bg-zinc-950 text-white shadow-xs' : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950' }}">
+                            <div class="flex items-center gap-3">
+                                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                                <span>Shipping Wallet UPI</span>
+                            </div>
+                            @if($pendingShippingTopups > 0)
+                                <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-amber-400 text-black">{{ $pendingShippingTopups }}</span>
+                            @endif
+                        </a>
+
                         <a href="{{ route('admin.settlements') }}" 
                            class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-colors {{ request()->routeIs('admin.settlements*') ? 'bg-zinc-950 text-white shadow-xs' : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950' }}">
                             <div class="flex items-center gap-3">

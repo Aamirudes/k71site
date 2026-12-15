@@ -473,6 +473,10 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
 
     // Orders & Treasury
     Route::get('/orders', [\App\Http\Controllers\AdminController::class, 'orders'])->name('orders');
+    Route::get('/shipping-wallet', [\App\Http\Controllers\Admin\ShippingWalletAdminController::class, 'index'])->name('shipping_wallet.index');
+    Route::post('/shipping-wallet/upi', [\App\Http\Controllers\Admin\ShippingWalletAdminController::class, 'updatePlatformUpi'])->name('shipping_wallet.upi');
+    Route::post('/shipping-wallet/{topup}/verify', [\App\Http\Controllers\Admin\ShippingWalletAdminController::class, 'verify'])->name('shipping_wallet.verify');
+    Route::post('/shipping-wallet/{topup}/reject', [\App\Http\Controllers\Admin\ShippingWalletAdminController::class, 'reject'])->name('shipping_wallet.reject');
     Route::post('/orders/batch-settlement', [\App\Http\Controllers\AdminController::class, 'processBatchSettlements'])->name('orders.batch_settlement');
     Route::get('/orders/{order}', [\App\Http\Controllers\AdminController::class, 'showOrder'])->name('orders.show');
     Route::post('/orders/{order}/mark-settled', [\App\Http\Controllers\AdminController::class, 'markSettled'])->name('orders.mark_settled');

@@ -124,25 +124,18 @@ class CheckoutController extends Controller
         $freeDeliveryAbove = null;
 
         $shipping = 0;
-        $cachedShipping = session("checkout_shipping_{$vendor->id}");
         if ($isFoodOrder) {
             $fees = $foodService->calculateFoodFees($vendor, $subtotal, 'food_delivery');
             $shipping = $fees['delivery_fee'];
             $packagingFee = $fees['packaging_fee'];
             $freeDeliveryAbove = $fees['free_delivery_above'];
         } elseif ($isFeeFoodOrExpress) {
-            // Feasto / Quick-commerce local orders use explicit food_delivery_fee
-            $shipping = ($settings && isset($settings->food_delivery_fee)) ? (int) $settings->food_delivery_fee : 0;
-        } elseif ($subtotal <= 100) {
-            $shipping = 0; // ₹1 Test Order: 100% Free Shipping for Gateway Verification
-        } elseif ($settings && $settings->shipping_type === 'free_above' && !empty($settings->shipping_free_above) && $subtotal >= $settings->shipping_free_above) {
-            $shipping = 0; // Free delivery (only if vendor explicitly configured a free shipping threshold)
-        } elseif (is_array($cachedShipping) && isset($cachedShipping['amount_paise'])) {
-            $shipping = (int) $cachedShipping['amount_paise'];
-        } elseif ($settings && $settings->shipping_type === 'flat') {
-            $shipping = (int) ($settings->shipping_flat_rate ?? 0);
+            // Feasto / Quick-commerce local orders use explicit food_delivery_fee when set, otherwise standard configured shipping
+            $shipping = ($settings && (int) ($settings->food_delivery_fee ?? 0) > 0)
+                ? (int) $settings->food_delivery_fee
+                : $this->resolveVendorConfiguredShipping($settings, $subtotal);
         } else {
-            $shipping = 0; // Default to free delivery instead of surprise hidden fee
+            $shipping = $this->resolveVendorConfiguredShipping($settings, $subtotal);
         }
 
         $discount = 0;
@@ -216,11 +209,12 @@ class CheckoutController extends Controller
             $codDisabledReason = "Cash on Delivery is only available for orders up to {$formattedMax}.";
         }
 
-        $defaultPaymentMethod = $upiAllowed ? 'phonepe' : ($isCodEligible ? 'cod' : 'phonepe');
+        $defaultPaymentMethod = $upiAllowed ? 'upi' : ($isCodEligible ? 'cod' : 'upi');
 
         $savedAddresses = (Auth::check() && Schema::hasTable('addresses'))
             ? Address::where('user_id', Auth::id())->orderByDesc('is_default')->latest()->get()
             : collect();
+        $cachedShipping = session("checkout_shipping_{$vendor->id}");
 
         return view('checkout.index', compact(
             'vendor', 'items', 'subtotal', 'totalGst', 'shipping', 'packagingFee', 'freeDeliveryAbove',
@@ -243,7 +237,6 @@ class CheckoutController extends Controller
 
         $allowedMethods = [];
         if ($upiAllowed) {
-            $allowedMethods[] = 'phonepe';
             $allowedMethods[] = 'upi';
         }
         if ($codMarketplaceEnabled && $vendorCodAllowed) {
@@ -666,46 +659,23 @@ class CheckoutController extends Controller
 
             $shipping = 0;
             $packagingAmount = 0;
-            // 1. Food orders use authoritative delivery + free threshold + packaging fee calculation
+            $isFeeFoodOrExpress = $isFoodOrder
+                || $vendor->isRestaurant()
+                || in_array($vendor->vendor_type, ['food', 'feasto', 'groceries', 'kirana'])
+                || $items->contains(fn ($it) => in_array($it->product?->vertical ?? '', ['food', 'groceries']));
+
+            // 1. Food / Express orders use authoritative food fee calculation
             if ($isFoodOrder) {
                 $foodFees = $foodService->calculateFoodFees($vendor, $subtotal, $orderType);
                 $shipping = $foodFees['delivery_fee'];
                 $packagingAmount = $foodFees['packaging_fee'];
-            } elseif ($settings && $settings->shipping_type === 'free_above' && !empty($settings->shipping_free_above) && $subtotal >= $settings->shipping_free_above) {
-                $shipping = 0; // Free delivery (only if vendor explicitly configured a free shipping threshold)
-            } elseif ($subtotal <= 100) {
-                $shipping = 0; // ₹1 Test Order: 100% Free Shipping for Gateway Verification
+            } elseif ($isFeeFoodOrExpress) {
+                $shipping = ($settings && (int) ($settings->food_delivery_fee ?? 0) > 0)
+                    ? (int) $settings->food_delivery_fee
+                    : $this->resolveVendorConfiguredShipping($settings, $subtotal);
             } else {
-                // 2. Check if verified session quote exists for this pincode
-                $cachedShipping = session("checkout_shipping_{$vendor->id}");
-                if (is_array($cachedShipping) && ($cachedShipping['pincode'] ?? '') === $validated['pincode']) {
-                    $shipping = (int) $cachedShipping['amount_paise'];
-                } else {
-                    // 3. Dynamic lookup via Shiprocket based on customer pincode and cart consignment weight
-                    try {
-                        $totalWeightGrams = 0;
-                        foreach ($items as $item) {
-                            $w = $item->variant?->product?->weight_grams ?? $item->product?->weight_grams ?? 450;
-                            $totalWeightGrams += ($w * $item->quantity);
-                        }
-                        $weightKg = round(max(0.25, $totalWeightGrams / 1000), 2);
-                        $rawAddr = $vendor->pickup_address;
-                        $pickupAddr = is_array($rawAddr) ? $rawAddr : (json_decode($rawAddr, true) ?: []);
-                        $pickupPincode = $pickupAddr['pincode'] ?? $pickupAddr['pin_code'] ?? config('shipping.fallback_pickup.pincode', '305801');
-
-                        $shiprocket = app(\App\Services\Shipping\ShiprocketService::class);
-                        $ratesData = $shiprocket->checkRates($pickupPincode, $validated['pincode'], $weightKg, $validated['payment_method'] === 'cod');
-                        $couriers = $ratesData['available_couriers'] ?? [];
-                        if (!empty($couriers)) {
-                            usort($couriers, fn($a, $b) => ($a['customer_rate'] ?? 99999) <=> ($b['customer_rate'] ?? 99999));
-                            $shipping = (int) (ceil($couriers[0]['customer_rate']) * 100);
-                        } else {
-                            $shipping = $settings?->shipping_flat_rate ?? 6000;
-                        }
-                    } catch (\Throwable $e) {
-                        $shipping = $settings?->shipping_flat_rate ?? 6000;
-                    }
-                }
+                // 2. Always enforce the vendor's Logistics & Payout shipping configuration
+                $shipping = $this->resolveVendorConfiguredShipping($settings, $subtotal);
             }
 
             $discount = 0;
@@ -1184,54 +1154,26 @@ class CheckoutController extends Controller
         }
 
         $settings = VendorSetting::where('vendor_id', $vendor->id)->first();
-        if ($subtotal <= 100 || ($settings && $settings->shipping_type === 'free_above' && !empty($settings->shipping_free_above) && $subtotal >= $settings->shipping_free_above)) {
-            session([
-                "checkout_shipping_{$vendor->id}" => [
-                    'pincode' => $validated['pincode'],
-                    'amount_paise' => 0,
-                    'courier_name' => 'Free Delivery',
-                    'est_days' => 3,
-                ]
-            ]);
-            return response()->json([
-                'success' => true,
-                'is_free' => true,
-                'shipping_paise' => 0,
-                'shipping_formatted' => 'Free',
-                'courier_name' => 'Free Delivery on orders above ₹' . number_format(($settings->shipping_free_above ?? 0) / 100, 0),
-                'estimated_days' => 3,
-            ]);
-        }
-
-        $weightKg = round(max(0.25, $totalWeightGrams / 1000), 2);
-        $rawAddr = $vendor->pickup_address;
-        $pickupAddr = is_array($rawAddr) ? $rawAddr : (json_decode($rawAddr, true) ?: []);
-        $pickupPincode = $pickupAddr['pincode'] ?? $pickupAddr['pin_code'] ?? config('shipping.fallback_pickup.pincode', '305801');
-
-        $deliveryPincode = $validated['pincode'];
-        try {
-            $ratesData = $shiprocket->checkRates($pickupPincode, $deliveryPincode, $weightKg, false);
-            $couriers = $ratesData['available_couriers'] ?? [];
-            if (!empty($couriers)) {
-                usort($couriers, fn($a, $b) => ($a['customer_rate'] ?? 99999) <=> ($b['customer_rate'] ?? 99999));
-                $bestCourier = $couriers[0];
-                $shippingPaise = (int) (ceil($bestCourier['customer_rate']) * 100);
-                $courierName = $bestCourier['courier_name'] ?? 'Standard Surface';
-                $estDays = (int) ($bestCourier['estimated_delivery_days'] ?? 4);
-            } else {
-                $shippingPaise = $settings?->shipping_flat_rate ?? 6000;
-                $courierName = 'Standard Delivery';
-                $estDays = 4;
+        if ($settings && !empty($settings->serviceable_pincodes)) {
+            $pins = is_array($settings->serviceable_pincodes)
+                ? $settings->serviceable_pincodes
+                : json_decode((string) $settings->serviceable_pincodes, true);
+            if (is_array($pins) && count($pins) > 0 && !in_array($validated['pincode'], $pins, true)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This seller does not deliver to pincode ' . $validated['pincode'] . '.',
+                ], 422);
             }
-        } catch (\Throwable $e) {
-            $shippingPaise = $settings?->shipping_flat_rate ?? 6000;
-            $courierName = 'Standard Delivery';
-            $estDays = 4;
         }
+
+        $shippingPaise = $this->resolveVendorConfiguredShipping($settings, $subtotal);
+        $isFree = $shippingPaise === 0;
+        $courierName = $isFree ? 'Free Delivery' : 'Standard Store Shipping';
+        $estDays = (int) ($settings?->processing_days ?? 3) + 2;
 
         session([
             "checkout_shipping_{$vendor->id}" => [
-                'pincode' => $deliveryPincode,
+                'pincode' => $validated['pincode'],
                 'amount_paise' => $shippingPaise,
                 'courier_name' => $courierName,
                 'est_days' => $estDays,
@@ -1240,12 +1182,28 @@ class CheckoutController extends Controller
 
         return response()->json([
             'success' => true,
-            'is_free' => false,
+            'is_free' => $isFree,
             'shipping_paise' => $shippingPaise,
-            'shipping_formatted' => '₹' . number_format($shippingPaise / 100, 2),
+            'shipping_formatted' => $isFree ? 'Free' : '₹' . number_format($shippingPaise / 100, 2),
             'courier_name' => $courierName,
             'estimated_days' => $estDays,
         ]);
+    }
+
+    private function resolveVendorConfiguredShipping(?VendorSetting $settings, int $subtotal): int
+    {
+        if (!$settings) {
+            return 0;
+        }
+
+        if ($settings->shipping_type === 'free_above') {
+            if (!empty($settings->shipping_free_above) && $subtotal >= (int) $settings->shipping_free_above) {
+                return 0;
+            }
+            return max(0, (int) ($settings->shipping_flat_rate ?? 0));
+        }
+
+        return max(0, (int) ($settings->shipping_flat_rate ?? 0));
     }
 
     private function couponResponse(Request $request, $success, $message)

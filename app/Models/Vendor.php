@@ -81,6 +81,7 @@ class Vendor extends Model
         'last_admin_action',
         'last_admin_action_at',
         'last_admin_action_by',
+        'shipping_wallet_balance_paise',
     ];
 
     protected $casts = [
@@ -109,6 +110,7 @@ class Vendor extends Model
         'operating_sectors' => 'array',
         'verified_at' => 'datetime',
         'last_admin_action_at' => 'datetime',
+        'shipping_wallet_balance_paise' => 'integer',
     ];
 
     public function user(): BelongsTo
@@ -129,6 +131,16 @@ class Vendor extends Model
     public function storefrontRevisions(): HasMany
     {
         return $this->hasMany(VendorStorefrontRevision::class)->latest();
+    }
+
+    public function shippingWalletTopups(): HasMany
+    {
+        return $this->hasMany(VendorShippingWalletTopup::class)->latest();
+    }
+
+    public function shippingWalletTransactions(): HasMany
+    {
+        return $this->hasMany(VendorShippingWalletTransaction::class)->latest();
     }
 
     public function hasKineticScrollAccess(): bool

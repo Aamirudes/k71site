@@ -341,10 +341,10 @@
 
                         <div>
                             <div class="flex items-center justify-between mb-1">
-                                <label class="block text-sm font-semibold text-gray-700">Description *</label>
-                                <span class="text-xs text-gray-400">Include key selling points</span>
+                                <label class="block text-sm font-semibold text-gray-700">Description <span class="text-xs font-normal text-gray-400">(Optional)</span></label>
+                                <span class="text-xs text-gray-400">Optional product overview</span>
                             </div>
-                            <textarea name="description" rows="6" placeholder="{{ $sec['desc_placeholder'] ?? 'Describe key features, specifications, and details...' }}" required class="block w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-sage focus:ring-brand-sage sm:text-sm p-3">{{ old('description', $product->description) }}</textarea>
+                            <textarea name="description" rows="6" placeholder="{{ $sec['desc_placeholder'] ?? 'Describe key features, specifications, and details...' }}" class="block w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-sage focus:ring-brand-sage sm:text-sm p-3">{{ old('description', $product->description) }}</textarea>
                             @error('description') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
@@ -1952,12 +1952,6 @@
                     }
                     if (!this.categoryId) {
                         this.showClientError('Please select a Category.');
-                        return;
-                    }
-
-                    const descVal = (formEl?.querySelector('[name="description"]')?.value || '').trim();
-                    if (!descVal) {
-                        this.showClientError('Please enter a Product Description.');
                         return;
                     }
 

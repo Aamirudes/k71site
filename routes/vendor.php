@@ -11,7 +11,7 @@ Route::middleware(['auth', 'vendor.own'])->prefix('vendor')->name('vendor.')->gr
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/subscription', [\App\Http\Controllers\Vendor\SubscriptionController::class, 'index'])->name('subscription.index');
     Route::post('/subscription/request-renewal', [\App\Http\Controllers\Vendor\SubscriptionController::class, 'requestRenewal'])->name('subscription.request_renewal');
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
+    Route::get('/profile', fn () => redirect()->route('vendor.design.index'))->name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/preview-ajax', [ProfileController::class, 'previewAjax'])->name('profile.preview_ajax');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
@@ -92,6 +92,7 @@ Route::middleware(['auth', 'vendor.own'])->prefix('vendor')->name('vendor.')->gr
         Route::get('/orders/{order}', [\App\Http\Controllers\Vendor\OrderController::class, 'show'])->name('orders.show');
         Route::get('/orders/{order}/shipping-label', [\App\Http\Controllers\Vendor\OrderController::class, 'shippingLabel'])->name('orders.shipping_label');
         Route::post('/orders/{order}/ship-automated', [\App\Http\Controllers\Vendor\OrderController::class, 'shipAutomated'])->name('orders.ship_automated');
+        Route::post('/shipping-wallet/topup', [\App\Http\Controllers\Vendor\OrderController::class, 'submitShippingWalletTopup'])->name('shipping_wallet.topup');
         Route::post('/orders/{order}/accept', [\App\Http\Controllers\Vendor\OrderController::class, 'acceptOrder'])->name('orders.accept');
         Route::post('/orders/{order}/reject', [\App\Http\Controllers\Vendor\OrderController::class, 'rejectOrder'])->name('orders.reject');
         Route::post('/orders/{order}/approve-payment', [\App\Http\Controllers\Vendor\OrderController::class, 'approvePaymentProof'])->name('orders.approve_payment');

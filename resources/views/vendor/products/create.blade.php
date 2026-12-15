@@ -85,10 +85,15 @@
 
             <!-- Header Action Controls -->
             <div class="flex items-center gap-2.5">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300">
+                    <span>Step</span>
+                    <span x-text="wizardStep"></span>
+                    <span>of 5</span>
+                </span>
                 <a href="{{ route('vendor.products.index') }}" class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
                     Cancel
                 </a>
-                <button type="button" @click="submitForm()" :disabled="submitting || isProcessingImages" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 disabled:opacity-60 text-white font-bold text-xs sm:text-sm tracking-wide shadow-lg shadow-indigo-500/25 active:scale-95 transition-all flex items-center gap-2 cursor-pointer">
+                <button type="button" x-show="wizardStep === 5" x-cloak @click="submitForm()" :disabled="submitting || isProcessingImages" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 disabled:opacity-60 text-white font-bold text-xs sm:text-sm tracking-wide shadow-lg shadow-indigo-500/25 active:scale-95 transition-all flex items-center gap-2 cursor-pointer">
                     <svg x-show="!submitting && !isProcessingImages" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                     <svg x-show="submitting || isProcessingImages" x-cloak class="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                     <span x-text="isProcessingImages ? 'Optimizing Photos...' : (submitting ? 'Publishing...' : 'Publish Product')"></span>
@@ -97,89 +102,26 @@
         </div>
     </div>
 
-    <!-- ⚡ 1-Tap Fast-Track Category Presets Bar (Slider without Price) -->
+    <!-- Step-by-Step Product Setup Wizard Progress Bar -->
     <div class="relative z-10 mb-6">
-        <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-indigo-950/40 via-slate-900/60 to-purple-950/40 backdrop-blur-xl border border-indigo-500/20 shadow-xl">
-            <div class="flex items-center justify-between gap-3 mb-3 pb-2.5 border-b border-white/10">
-                <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-lg bg-amber-400/20 text-amber-300 flex items-center justify-center text-xs font-black">⚡</span>
-                    <span class="text-xs sm:text-sm font-bold text-white tracking-wide">
-                        1-Tap AI Launch Presets
-                    </span>
-                    <span class="text-[10px] bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full font-mono font-semibold">Magic Auto-Fill</span>
-                </div>
-                <template x-if="appliedPreset">
-                    <div class="flex items-center gap-2 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-lg text-xs font-bold">
-                        <span>Applied: <strong x-text="appliedPreset"></strong></span>
-                        <button type="button" @click="resetForm()" class="text-rose-400 hover:text-rose-300 font-bold ml-1 cursor-pointer">✕</button>
-                    </div>
-                </template>
-            </div>
-
-            <!-- Category Filter Slider Bar -->
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 mb-2.5 border-b border-white/5 scroll-smooth">
-                <button type="button" @click="selectedPresetCategory = 'all'"
-                        :class="selectedPresetCategory === 'all' ? 'bg-white text-zinc-950 font-bold' : 'bg-white/10 text-zinc-300 hover:bg-white/15'"
-                        class="px-3 py-1 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
-                    All Categories
-                </button>
-                <button type="button" @click="selectedPresetCategory = 'gift_store'"
-                        :class="selectedPresetCategory === 'gift_store' ? 'bg-white text-zinc-950 font-bold' : 'bg-white/10 text-zinc-300 hover:bg-white/15'"
-                        class="px-3 py-1 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
-                    🎁 Personalized Gifts
-                </button>
-                <button type="button" @click="selectedPresetCategory = 'clothing'"
-                        :class="selectedPresetCategory === 'clothing' ? 'bg-white text-zinc-950 font-bold' : 'bg-white/10 text-zinc-300 hover:bg-white/15'"
-                        class="px-3 py-1 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
-                    👗 Clothing & Couture
-                </button>
-                <button type="button" @click="selectedPresetCategory = 'food'"
-                        :class="selectedPresetCategory === 'food' ? 'bg-white text-zinc-950 font-bold' : 'bg-white/10 text-zinc-300 hover:bg-white/15'"
-                        class="px-3 py-1 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
-                    🍛 Food & Sweets
-                </button>
-                <button type="button" @click="selectedPresetCategory = 'groceries'"
-                        :class="selectedPresetCategory === 'groceries' ? 'bg-white text-zinc-950 font-bold' : 'bg-white/10 text-zinc-300 hover:bg-white/15'"
-                        class="px-3 py-1 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
-                    ⚡ Feasto & Daily Needs
-                </button>
-                <button type="button" @click="selectedPresetCategory = 'marble'"
-                        :class="selectedPresetCategory === 'marble' ? 'bg-white text-zinc-950 font-bold' : 'bg-white/10 text-zinc-300 hover:bg-white/15'"
-                        class="px-3 py-1 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
-                    🧱 Marble & Stone
-                </button>
-                <button type="button" @click="selectedPresetCategory = 'home_living'"
-                        :class="selectedPresetCategory === 'home_living' ? 'bg-white text-zinc-950 font-bold' : 'bg-white/10 text-zinc-300 hover:bg-white/15'"
-                        class="px-3 py-1 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
-                    🛋️ Home & Living
-                </button>
-                <button type="button" @click="selectedPresetCategory = 'real_estate'"
-                        :class="selectedPresetCategory === 'real_estate' ? 'bg-white text-zinc-950 font-bold' : 'bg-white/10 text-zinc-300 hover:bg-white/15'"
-                        class="px-3 py-1 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
-                    🏡 Real Estate
-                </button>
-                <button type="button" @click="selectedPresetCategory = 'automotive'"
-                        :class="selectedPresetCategory === 'automotive' ? 'bg-white text-zinc-950 font-bold' : 'bg-white/10 text-zinc-300 hover:bg-white/15'"
-                        class="px-3 py-1 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
-                    🚗 Automotive
-                </button>
-            </div>
-
-            <!-- Scrollable Presets Slider (Without Price) -->
-            <div class="flex items-stretch gap-3 overflow-x-auto no-scrollbar py-1 scroll-smooth">
-                <template x-for="(preset, key) in currentSectorPresets" :key="key">
-                    <button 
-                        type="button" 
-                        @click="applyPreset(preset)"
-                        :class="appliedPreset === preset.title ? 'border-cyan-400 bg-cyan-500/20 text-white shadow-lg shadow-cyan-500/10' : 'border-white/10 bg-white/5 hover:bg-white/10 text-slate-200'"
-                        class="min-w-[200px] max-w-[240px] p-3 rounded-xl border text-left transition-all group flex flex-col justify-between shrink-0 cursor-pointer"
-                    >
-                        <div class="flex items-center justify-between mb-1.5">
-                            <span class="text-xl" x-text="preset.icon"></span>
-                            <span class="text-[9px] font-bold uppercase tracking-wider text-cyan-300 bg-cyan-950/60 border border-cyan-800/40 px-1.5 py-0.5 rounded">1-Tap Fill</span>
-                        </div>
-                        <div class="text-xs font-bold truncate group-hover:text-cyan-300 transition-colors" x-text="preset.title"></div>
-                        <div class="text-[10px] text-slate-400 truncate mt-1" x-text="preset.brand || 'Category Preset'"></div>
+        <div class="p-3 sm:p-4 rounded-2xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-sm">
+            <div class="grid grid-cols-5 gap-2">
+                <template x-for="(st, sIdx) in [
+                    { num: 1, title: 'Photos & Video', icon: '📸' },
+                    { num: 2, title: 'Title & Specs', icon: '🏷️' },
+                    { num: 3, title: 'Pricing', icon: '💰' },
+                    { num: 4, title: 'Variables', icon: '🎛️' },
+                    { num: 5, title: 'Inventory', icon: '📦' }
+                ]" :key="st.num">
+                    <button type="button"
+                            @click="goToStep(st.num)"
+                            :class="wizardStep === st.num
+                                ? 'bg-slate-950 text-white shadow-md ring-2 ring-indigo-500/30'
+                                : (wizardStep > st.num ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-50 text-slate-500 border border-slate-200/70 hover:bg-slate-100')"
+                            class="px-2 py-2.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-1.5 text-[11px] sm:text-xs font-bold transition-all cursor-pointer">
+                        <span x-text="wizardStep > st.num ? '✓' : st.icon"></span>
+                        <span class="hidden md:inline" x-text="st.num + '. ' + st.title"></span>
+                        <span class="md:hidden text-[10px]" x-text="'Step ' + st.num"></span>
                     </button>
                 </template>
             </div>
@@ -218,19 +160,19 @@
         <input type="hidden" name="status" :value="form.status">
         <input type="hidden" name="active_variant_tab" :value="activeVariantTab">
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-            
-            <!-- LEFT 2 COLUMNS: Core Fields & Specifications -->
-            <div class="lg:col-span-2 space-y-6">
+        <div class="max-w-4xl mx-auto space-y-6">
+
+            <!-- STEP 2: TITLE, CATEGORY, OPTIONAL DESCRIPTION & SPECS DROPDOWN -->
+            <div x-show="wizardStep === 2" x-cloak class="space-y-6">
 
                 <!-- 1. Essential Information Glass Card -->
                 <div class="p-5 sm:p-7 rounded-3xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-2xl border border-white/40 dark:border-white/10 shadow-xl space-y-5">
                     <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center font-bold text-xs">1</span>
-                            <h2 class="text-base font-bold text-slate-900 dark:text-white">Product Identification</h2>
+                            <span class="w-7 h-7 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center font-bold text-xs">2</span>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white">Title, Category &amp; Description</h2>
                         </div>
-                        <span class="text-[11px] text-slate-400">Required fields</span>
+                        <span class="text-[11px] text-slate-400">Step 2 of 5</span>
                     </div>
 
                     <!-- Title -->
@@ -273,7 +215,7 @@
 
                         <div>
                             <label for="p-brand" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
-                                {{ $sec['brand_label'] ?? 'Brand / Manufacturer' }}
+                                {{ $sec['brand_label'] ?? 'Brand / Manufacturer' }} <span class="text-[11px] font-normal text-slate-400">(Optional)</span>
                             </label>
                             <input 
                                 id="p-brand" 
@@ -286,18 +228,17 @@
                         </div>
                     </div>
 
-                    <!-- Full Description -->
+                    <!-- Full Description (Optional) -->
                     <div>
                         <label for="p-description" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
-                            Description &amp; Highlights <span class="text-rose-500">*</span>
+                            Description &amp; Highlights <span class="text-[11px] font-normal text-slate-400">(Optional)</span>
                         </label>
                         <textarea 
                             id="p-description" 
                             name="description" 
                             rows="4" 
-                            required 
                             x-model="form.description" 
-                            placeholder="{{ $sec['desc_placeholder'] ?? 'Detailed product overview, features, warranty terms...' }}" 
+                            placeholder="{{ $sec['desc_placeholder'] ?? 'Optional product overview, fabric care, features...' }}" 
                             class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all shadow-inner leading-relaxed"
                         ></textarea>
                     </div>
@@ -396,63 +337,94 @@
                     </div>
                 </template>
 
-                <!-- 2. Dynamic Specifications (Tailored to Active Sector) -->
-                <div class="p-5 sm:p-7 rounded-3xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-2xl border border-white/40 dark:border-white/10 shadow-xl space-y-4">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+                <!-- 2. Dynamic Specifications (Collapsible Dropdown) -->
+                <details class="group rounded-3xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-2xl border border-white/40 dark:border-white/10 shadow-xl overflow-hidden">
+                    <summary class="p-5 sm:p-6 flex items-center justify-between cursor-pointer select-none list-none hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center font-bold text-xs">2</span>
+                            <span class="w-7 h-7 rounded-xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center font-bold text-xs">⚙</span>
                             <div>
-                                <h2 class="text-base font-bold text-slate-900 dark:text-white">Technical &amp; Product Specifications</h2>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">Structured parameters displayed cleanly on your storefront specification table.</p>
+                                <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                    <span>Technical &amp; Product Specifications</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">Optional Dropdown</span>
+                                </h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Tap to add or edit structured specs (material, size, warranty, model).</p>
                             </div>
                         </div>
-                        <button type="button" @click="addSpecRow()" class="text-xs font-bold text-indigo-500 hover:text-indigo-400 flex items-center gap-1 cursor-pointer">
-                            <span>+ Add Spec</span>
-                        </button>
-                    </div>
+                        <span class="text-xs font-bold text-cyan-600 dark:text-cyan-400 flex items-center gap-1.5">
+                            <span x-text="form.specs.length + ' specs'"></span>
+                            <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </span>
+                    </summary>
 
-                    <!-- Responsive Spec Key-Value Capsules -->
-                    <div class="space-y-2.5">
-                        <template x-for="(spec, index) in form.specs" :key="index">
-                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 sm:p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 transition-all shadow-inner">
-                                <input 
-                                    type="text" 
-                                    x-model="spec.key" 
-                                    :name="'specifications[' + index + '][name]'" 
-                                    placeholder="Spec Key (e.g. RAM, Sizing, Fabric, Motor)" 
-                                    class="w-full sm:w-1/3 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs font-semibold focus:ring-2 focus:ring-cyan-500 shadow-inner"
-                                >
-                                <input 
-                                    type="text" 
-                                    x-model="spec.value" 
-                                    :name="'specifications[' + index + '][value]'" 
-                                    placeholder="Value (e.g. 16GB LPDDR5X, 100% Cotton, 415V Three Phase)" 
-                                    class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-cyan-500 shadow-inner"
-                                >
-                                <button type="button" @click="removeSpecRow(index)" class="p-2 self-end sm:self-center rounded-lg text-slate-400 hover:text-rose-500 transition-colors cursor-pointer" title="Remove specification">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                </button>
-                            </div>
-                        </template>
+                    <div class="p-5 sm:p-6 pt-0 space-y-4 border-t border-slate-100 dark:border-white/10">
+                        <div class="flex justify-end pt-3">
+                            <button type="button" @click="addSpecRow()" class="text-xs font-bold text-indigo-600 hover:text-indigo-500 flex items-center gap-1 cursor-pointer">
+                                <span>+ Add Spec</span>
+                            </button>
+                        </div>
+
+                        <!-- Responsive Spec Key-Value Capsules -->
+                        <div class="space-y-2.5">
+                            <template x-for="(spec, index) in form.specs" :key="index">
+                                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 sm:p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 transition-all shadow-inner">
+                                    <input 
+                                        type="text" 
+                                        x-model="spec.key" 
+                                        :name="'specifications[' + index + '][name]'" 
+                                        placeholder="Spec Key (e.g. RAM, Sizing, Fabric, Motor)" 
+                                        class="w-full sm:w-1/3 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs font-semibold focus:ring-2 focus:ring-cyan-500 shadow-inner"
+                                    >
+                                    <input 
+                                        type="text" 
+                                        x-model="spec.value" 
+                                        :name="'specifications[' + index + '][value]'" 
+                                        placeholder="Value (e.g. 16GB LPDDR5X, 100% Cotton, 415V Three Phase)" 
+                                        class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-cyan-500 shadow-inner"
+                                    >
+                                    <button type="button" @click="removeSpecRow(index)" class="p-2 self-end sm:self-center rounded-lg text-slate-400 hover:text-rose-500 transition-colors cursor-pointer" title="Remove specification">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
                     </div>
+                </details>
+
+                <!-- Step 2 Navigation Bar -->
+                <div class="flex items-center justify-between pt-2">
+                    <button type="button" @click="wizardStep = 1" class="px-5 py-3 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-50 transition cursor-pointer">
+                        ← Back: Photos &amp; Video
+                    </button>
+                    <button type="button" @click="nextWizardStep()" class="px-6 py-3 rounded-xl bg-slate-950 hover:bg-black text-white font-bold text-xs sm:text-sm shadow-lg transition cursor-pointer">
+                        Next: Pricing →
+                    </button>
                 </div>
+            </div>
 
-                <!-- 2.5 Category-Adaptive Product Variations & Options Studio -->
+                <!-- STEP 4: VARIABLES / VARIATIONS (OPTIONAL WITH SKIP) -->
+                <div x-show="wizardStep === 4" x-cloak class="space-y-6">
                 <div class="p-5 sm:p-7 rounded-3xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-2xl border border-white/40 dark:border-white/10 shadow-xl space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-white/10 gap-3">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center font-bold text-xs">2.5</span>
+                            <span class="w-7 h-7 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center font-bold text-xs">4</span>
                             <div>
                                 <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                    <span>Product Variations &amp; Options</span>
+                                    <span>Product Variables &amp; Options</span>
                                     <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-                                        Adaptive Studio
+                                        Optional
                                     </span>
                                 </h2>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">Configure clothing sizes, footwear sizing, grocery pack units, hardware specs, or food portions.</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Only add sizes, colors, or pack variants if needed—or skip cleanly.</p>
                             </div>
                         </div>
 
+                        <button type="button" @click="skipVariablesStep()"
+                                class="shrink-0 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold transition cursor-pointer">
+                            Skip Variables &amp; Continue →
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <!-- Category Selector Pills -->
                         @if($isGiftStore)
                             <div class="flex items-center gap-1.5 p-1 bg-purple-50/60 dark:bg-purple-950/30 rounded-xl border border-purple-200/60 dark:border-purple-800/40 text-[11px] font-bold">
@@ -1139,18 +1111,35 @@
                     </div>
                     </template>
                 </div>
+                <!-- Step 4 Navigation Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                    <button type="button" @click="wizardStep = 3" class="px-5 py-3 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-50 transition cursor-pointer">
+                        ← Back: Pricing
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" @click="skipVariablesStep()" class="px-4 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs transition cursor-pointer">
+                            Skip Variables →
+                        </button>
+                        <button type="button" @click="nextWizardStep()" class="px-6 py-3 rounded-xl bg-slate-950 hover:bg-black text-white font-bold text-xs sm:text-sm shadow-lg transition cursor-pointer">
+                            Next: Inventory →
+                        </button>
+                    </div>
+                </div>
+                </div>
 
+                <!-- STEP 1: PRODUCT PHOTOS & CATALOG VIDEO -->
+                <div x-show="wizardStep === 1" class="space-y-6">
                 <!-- 3. Drag & Drop Visual Media Uploader -->
                 <div class="p-5 sm:p-7 rounded-3xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-2xl border border-white/40 dark:border-white/10 shadow-xl space-y-4">
                     <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center font-bold text-xs">3</span>
+                            <span class="w-7 h-7 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center font-bold text-xs">1</span>
                             <div>
-                                <h2 class="text-base font-bold text-slate-900 dark:text-white">Product Gallery &amp; Photos</h2>
+                                <h2 class="text-base font-bold text-slate-900 dark:text-white">Product Photos</h2>
                                 <p class="text-xs text-slate-400 mt-0.5">The first photo is your <strong>Primary Cover Image</strong>. Click "Set as Cover" on any photo to change.</p>
                             </div>
                         </div>
-                        <span class="text-xs text-slate-500 font-medium">Auto-optimized on upload (supports large mobile photos up to 50MB)</span>
+                        <span class="text-xs text-slate-500 font-medium">Step 1 of 5</span>
                     </div>
 
                     <input type="hidden" name="cover_image_index" value="0">
@@ -1312,16 +1301,27 @@
                     </div>
                 </div>
 
+                <!-- Step 1 Navigation Bar -->
+                <div class="flex items-center justify-between pt-2">
+                    <span class="text-xs text-slate-400">Step 1 of 5 · Media</span>
+                    <button type="button" @click="nextWizardStep()" class="px-6 py-3 rounded-xl bg-slate-950 hover:bg-black text-white font-bold text-xs sm:text-sm shadow-lg transition cursor-pointer">
+                        Next: Title &amp; Details →
+                    </button>
+                </div>
+
             </div>
 
-            <!-- RIGHT 1 COLUMN: Pricing, Tax, Stock & Status -->
-            <div class="space-y-6">
+            <!-- STEP 3: PRICING & TAXATION -->
+            <div x-show="wizardStep === 3" x-cloak class="space-y-6">
 
                 <!-- 4. Pricing & GST -->
                 <div class="p-5 sm:p-7 rounded-3xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-2xl border border-white/40 dark:border-white/10 shadow-xl space-y-4">
-                    <div class="flex items-center gap-2.5 pb-3 border-b border-slate-200 dark:border-white/10">
-                        <span class="w-7 h-7 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold text-xs">4</span>
-                        <h2 class="text-base font-bold text-slate-900 dark:text-white">Pricing &amp; Taxation</h2>
+                    <div class="flex items-center justify-between gap-2.5 pb-3 border-b border-slate-200 dark:border-white/10">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold text-xs">3</span>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white">Pricing &amp; Taxation</h2>
+                        </div>
+                        <span class="text-xs text-slate-400">Step 3 of 5</span>
                     </div>
 
                     <!-- Base Selling Price -->
@@ -1402,11 +1402,28 @@
                     </div>
                 </div>
 
+                <!-- Step 3 Navigation Bar -->
+                <div class="flex items-center justify-between pt-2">
+                    <button type="button" @click="wizardStep = 2" class="px-5 py-3 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-50 transition cursor-pointer">
+                        ← Back: Title &amp; Details
+                    </button>
+                    <button type="button" @click="nextWizardStep()" class="px-6 py-3 rounded-xl bg-slate-950 hover:bg-black text-white font-bold text-xs sm:text-sm shadow-lg transition cursor-pointer">
+                        Next: Variables (Optional) →
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 5: INVENTORY & LAUNCH -->
+            <div x-show="wizardStep === 5" x-cloak class="space-y-6">
+
                 <!-- 5. Inventory & Shipping -->
                 <div class="p-5 sm:p-7 rounded-3xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-2xl border border-white/40 dark:border-white/10 shadow-xl space-y-4">
-                    <div class="flex items-center gap-2.5 pb-3 border-b border-slate-200 dark:border-white/10">
-                        <span class="w-7 h-7 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold text-xs">5</span>
-                        <h2 class="text-base font-bold text-slate-900 dark:text-white">Inventory &amp; Specs</h2>
+                    <div class="flex items-center justify-between gap-2.5 pb-3 border-b border-slate-200 dark:border-white/10">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold text-xs">5</span>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white">Inventory &amp; Shipping Specs</h2>
+                        </div>
+                        <span class="text-xs text-slate-400">Step 5 of 5</span>
                     </div>
 
                     <!-- Total Stock Quantity -->
@@ -1482,17 +1499,22 @@
                     </button>
                 </div>
 
-                <!-- Submit Button Glass Card -->
-                <button 
-                    type="button" 
-                    @click="submitForm()" 
-                    :disabled="submitting || isProcessingImages"
-                    class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-600 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 disabled:opacity-60 text-white font-black text-sm tracking-wide shadow-xl shadow-indigo-500/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                    <svg x-show="!submitting && !isProcessingImages" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                    <svg x-show="submitting || isProcessingImages" x-cloak class="animate-spin w-5 h-5 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                    <span x-text="isProcessingImages ? 'Optimizing Photos...' : (submitting ? 'Publishing Product...' : 'Launch Product to Store')"></span>
-                </button>
+                <!-- Submit & Back Navigation Bar -->
+                <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <button type="button" @click="wizardStep = 4" class="px-5 py-4 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold text-xs sm:text-sm hover:bg-slate-50 transition cursor-pointer">
+                        ← Back: Variables
+                    </button>
+                    <button 
+                        type="button" 
+                        @click="submitForm()" 
+                        :disabled="submitting || isProcessingImages"
+                        class="flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-600 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 disabled:opacity-60 text-white font-black text-sm tracking-wide shadow-xl shadow-indigo-500/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                        <svg x-show="!submitting && !isProcessingImages" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        <svg x-show="submitting || isProcessingImages" x-cloak class="animate-spin w-5 h-5 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                        <span x-text="isProcessingImages ? 'Optimizing Photos...' : (submitting ? 'Publishing Product...' : 'Launch Product to Store')"></span>
+                    </button>
+                </div>
 
             </div>
 
@@ -1503,6 +1525,11 @@
 <script>
 function liquidProductUploader() {
     return {
+        wizardStep: @js(
+            $errors->hasAny(['title', 'category_id', 'description', 'brand']) ? 2 :
+            ($errors->hasAny(['base_price', 'compare_at_price', 'gst_rate', 'hsn_code']) ? 3 :
+            ($errors->hasAny(['total_stock', 'sku', 'weight_grams']) ? 5 : 1))
+        ),
         submitting: false,
         isProcessingImages: false,
         pendingImageTasks: 0,
@@ -3741,6 +3768,81 @@ function liquidProductUploader() {
             }
         },
 
+        goToStep(target) {
+            if (target < this.wizardStep) {
+                this.clientError = '';
+                this.wizardStep = target;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+            if (target === this.wizardStep) return;
+            // Walk forward validating steps up to target
+            while (this.wizardStep < target) {
+                const prev = this.wizardStep;
+                if (!this.validateCurrentStep()) return;
+                this.wizardStep = prev + 1;
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+
+        validateCurrentStep() {
+            this.clientError = '';
+            if (this.wizardStep === 2) {
+                if (!this.form.title || !this.form.title.trim()) {
+                    this.showClientError('Please enter a Product Title.');
+                    return false;
+                }
+                if (!this.form.category_id) {
+                    this.showClientError('Please select a Category.');
+                    return false;
+                }
+            } else if (this.wizardStep === 3) {
+                const priceNum = parseFloat(this.form.base_price);
+                const isEnquiryTab = this.activeVariantTab === 'enquiry';
+                if (this.form.base_price === '' || isNaN(priceNum) || (!isEnquiryTab && priceNum <= 0) || (isEnquiryTab && priceNum < 0)) {
+                    this.showClientError(isEnquiryTab ? 'Please enter a valid price (0 or greater for enquiry listings).' : 'Please enter a valid Selling Price greater than ₹0.');
+                    return false;
+                }
+                if (this.form.hsn_code && String(this.form.hsn_code).trim().length > 8) {
+                    this.showClientError('HSN / SAC code must be at most 8 characters.');
+                    return false;
+                }
+            }
+            return true;
+        },
+
+        async nextWizardStep() {
+            if (this.wizardStep === 1 && this._imagePromises.length > 0) {
+                this.isProcessingImages = true;
+                await Promise.allSettled(this._imagePromises);
+                this._imagePromises = [];
+                this.isProcessingImages = false;
+                if (this.clientError) return;
+            }
+            if (!this.validateCurrentStep()) return;
+            if (this.wizardStep < 5) {
+                this.wizardStep++;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        },
+
+        skipVariablesStep() {
+            this.selectedSizes = [];
+            this.selectedColors = [];
+            this.variants = [];
+            this.selectedShoeSizes = [];
+            this.selectedShoeColors = [];
+            this.footwearVariants = [];
+            this.groceryVariants = [];
+            this.selectedRams = [];
+            this.selectedStorages = [];
+            this.elecVariants = [];
+            this.foodPortions = [];
+            this.clientError = '';
+            this.wizardStep = 5;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+
         async submitForm() {
             if (this.submitting) return;
             this.clientError = '';
@@ -3756,10 +3858,12 @@ function liquidProductUploader() {
             }
 
             if (!this.form.title || !this.form.title.trim()) {
+                this.wizardStep = 2;
                 this.showClientError('Please enter a Product Title.');
                 return;
             }
             if (!this.form.category_id) {
+                this.wizardStep = 2;
                 this.showClientError('Please select a Category.');
                 return;
             }
@@ -3767,22 +3871,20 @@ function liquidProductUploader() {
             const priceNum = parseFloat(this.form.base_price);
             const isEnquiryTab = this.activeVariantTab === 'enquiry';
             if (this.form.base_price === '' || isNaN(priceNum) || (!isEnquiryTab && priceNum <= 0) || (isEnquiryTab && priceNum < 0)) {
+                this.wizardStep = 3;
                 this.showClientError(isEnquiryTab ? 'Please enter a valid price (0 or greater for enquiry listings).' : 'Please enter a valid Selling Price greater than ₹0.');
                 return;
             }
 
-            if (this.form.total_stock === '' || parseInt(this.form.total_stock, 10) < 0 || isNaN(parseInt(this.form.total_stock, 10))) {
-                this.showClientError('Please enter a valid available stock quantity (0 or greater).');
-                return;
-            }
-
             if (this.form.hsn_code && String(this.form.hsn_code).trim().length > 8) {
+                this.wizardStep = 3;
                 this.showClientError('HSN / SAC code must be at most 8 characters.');
                 return;
             }
 
-            if (!this.form.description || !this.form.description.trim()) {
-                this.showClientError('Please enter a Product Description.');
+            if (this.form.total_stock === '' || parseInt(this.form.total_stock, 10) < 0 || isNaN(parseInt(this.form.total_stock, 10))) {
+                this.wizardStep = 5;
+                this.showClientError('Please enter a valid available stock quantity (0 or greater).');
                 return;
             }
 

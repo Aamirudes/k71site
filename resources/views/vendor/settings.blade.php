@@ -306,18 +306,6 @@
                             <p class="text-xs text-gray-500 mt-1">Delivery fee charged only if the customer's order is less than the minimum above.</p>
                         </div>
                     </div>
-                    
-                    <div>
-                        <label for="processing_days" class="block text-sm font-medium text-gray-700">Order Processing Time (Days)</label>
-                        <input type="number" min="1" max="30" name="processing_days" id="processing_days" value="{{ old('processing_days', $settings->processing_days) }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-sage focus:ring-brand-sage sm:text-sm">
-                        <p class="text-xs text-gray-500 mt-1">Days taken to pack and dispatch garments (default: 3 days).</p>
-                    </div>
-                    
-                    <div>
-                        <label for="return_window_days" class="block text-sm font-medium text-gray-700">Return Window (Days)</label>
-                        <input type="number" min="0" max="30" name="return_window_days" id="return_window_days" value="{{ old('return_window_days', $settings->return_window_days) }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-sage focus:ring-brand-sage sm:text-sm">
-                        <p class="text-xs text-gray-500 mt-1">Set to 0 for final sale (no returns allowed).</p>
-                    </div>
 
                     <div class="sm:col-span-2">
                         <label for="serviceable_pincodes" class="block text-sm font-medium text-gray-700">Serviceable Delivery Pincodes</label>
@@ -549,40 +537,11 @@
                     @endif
                 </div>
                 
-                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-6">
                     <div>
                         <label for="upi_id" class="block text-sm font-semibold text-gray-700">UPI ID / VPA (Google Pay / PhonePe / Paytm / BHIM) <span class="text-red-500">*</span></label>
-                        <input type="text" name="upi_id" id="upi_id" value="{{ old('upi_id', $settings->upi_id) }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-sage focus:ring-brand-sage sm:text-sm font-mono font-bold" placeholder="yourname@okhdfcbank or 9876543210@paytm">
-                        <p class="text-xs text-gray-500 mt-1">This is where your 95% cash payout is instantly sent upon accepting each order.</p>
-                    </div>
-                    
-                    <div>
-                        <label for="upi_payee_name" class="block text-sm font-semibold text-gray-700">Account Holder Name (As per Bank/UPI)</label>
-                        <input type="text" name="upi_payee_name" id="upi_payee_name" value="{{ old('upi_payee_name', $settings->upi_payee_name) }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-sage focus:ring-brand-sage sm:text-sm" placeholder="e.g. Rajesh Kumar">
-                        <p class="text-xs text-gray-500 mt-1">Name registered with your UPI bank account.</p>
-                    </div>
-
-                    <div>
-                        <label for="bank_name" class="block text-sm font-medium text-gray-700">Bank Name (Optional)</label>
-                        <input type="text" name="bank_name" id="bank_name" value="{{ old('bank_name', $settings->bank_name) }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-sage focus:ring-brand-sage sm:text-sm" placeholder="e.g. HDFC Bank, ICICI Bank, State Bank of India">
-                    </div>
-
-                    <div>
-                        <label for="bank_ifsc" class="block text-sm font-medium text-gray-700">Bank IFSC Code (Optional)</label>
-                        <input type="text" name="bank_ifsc" id="bank_ifsc" value="{{ old('bank_ifsc', $settings->bank_ifsc) }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-sage focus:ring-brand-sage sm:text-sm uppercase font-mono" placeholder="e.g. HDFC0001234">
-                    </div>
-                    
-                    <div class="sm:col-span-2 bg-emerald-50/70 p-4 rounded-xl border border-emerald-200/80">
-                        <div class="flex items-start gap-3">
-                            <svg class="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                            </svg>
-                            <div class="text-xs text-emerald-900 leading-relaxed">
-                                <strong>How Instant Payouts Work on K71:</strong> 
-                                When a customer orders, funds clear into the platform account. As soon as settlement completes, the <strong>"Accept Order"</strong> button activates on your dashboard. 
-                                Clicking it fires your <strong>95% net payout (₹)</strong> into the UPI ID above in <strong>2 to 3 seconds</strong>, so you receive your money before packing the box!
-                            </div>
-                        </div>
+                        <input type="text" name="upi_id" id="upi_id" value="{{ old('upi_id', $settings->upi_id) }}" class="mt-1 block w-full max-w-lg rounded-xl border-gray-300 shadow-sm focus:border-brand-sage focus:ring-brand-sage sm:text-sm font-mono font-bold py-2.5 px-3.5" placeholder="yourname@okhdfcbank or 9876543210@paytm">
+                        <p class="text-xs text-gray-500 mt-1">Used for direct customer UPI payments and order payouts.</p>
                     </div>
                 </div>
             </div>

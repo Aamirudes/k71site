@@ -644,42 +644,6 @@
                         </div>
                     </div>
 
-                    <!-- Hold & Drag Customizable Header Controls -->
-                    <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-zinc-850 border border-slate-200 dark:border-zinc-700/80 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-zinc-200">
-                                    Header Elements Layout &amp; Reordering
-                                </label>
-                                <p class="text-[11px] text-slate-500 dark:text-zinc-400">
-                                    Hold and drag or use arrows to rearrange header components.
-                                </p>
-                            </div>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300">
-                                Drag &amp; Drop
-                            </span>
-                        </div>
-
-                        <!-- Draggable / Reorderable Elements List -->
-                        <div id="header-elements-container" class="flex flex-wrap items-center gap-2 pt-1">
-                            <!-- Items populated by JS -->
-                        </div>
-                        <input type="hidden" id="ctrl-header-elements-order" name="header_elements_order" value="[&quot;hamburger&quot;,&quot;logo&quot;,&quot;name&quot;,&quot;cart&quot;]">
-
-                        <!-- Transparent on 100vh Hero Carousel Toggle -->
-                        <div class="pt-2 border-t border-slate-200 dark:border-zinc-700 flex items-center justify-between">
-                            <span class="text-xs font-semibold text-slate-700 dark:text-zinc-300">Transparent Header Over 100vh Carousel</span>
-                            <label class="k71-switch k71-switch-dark relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" 
-                                       id="ctrl-transparent-hero-toggle" 
-                                       name="transparent_on_hero"
-                                       class="sr-only peer" 
-                                       {{ !empty($currentConfig['header']['transparent_on_hero'] ?? true) ? 'checked' : '' }}>
-                                <div class="k71-switch-track w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-stone-900"></div>
-                            </label>
-                        </div>
-                    </div>
-
                     <!-- 100vh 3-Slide Hero Carousel Manager -->
                     <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-zinc-850 border border-slate-200 dark:border-zinc-700/80 space-y-4">
                         <div class="flex items-center justify-between">
@@ -820,40 +784,6 @@
                         </div>
                     </div>
 
-                    <!-- Curated Accent-Color Palette -->
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300 mb-2">
-                            Curated Accent Palette
-                        </label>
-                        @php
-                            $currAccent = $currentConfig['theme']['accent_color'] ?? '#c59b27';
-                            $curatedSwatches = [
-                                '#c59b27' => 'Champagne Gold',
-                                '#18181b' => 'Charcoal Noir',
-                                '#0284c7' => 'Azure Cyan',
-                                '#2563eb' => 'Royal Cobalt',
-                                '#059669' => 'Emerald Sage',
-                                '#e11d48' => 'Crimson Coral',
-                            ];
-                        @endphp
-                        <div class="flex flex-wrap items-center gap-2">
-                            @foreach($curatedSwatches as $hex => $label)
-                                <button type="button" 
-                                        onclick="setAccentSwatch('{{ $hex }}')"
-                                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition hover:scale-105"
-                                        style="border-color: {{ $hex }}; background-color: {{ $hex }}15; color: {{ $hex }};">
-                                    <span class="w-3 h-3 rounded-full" style="background-color: {{ $hex }};"></span>
-                                    <span>{{ $label }}</span>
-                                </button>
-                            @endforeach
-                            <input type="color" 
-                                   id="ctrl-accent-color" 
-                                   name="accent_color"
-                                   value="{{ $currAccent }}"
-                                   class="w-9 h-9 rounded-full cursor-pointer border-0 bg-transparent">
-                        </div>
-                    </div>
-
                     <!-- Top Announcement Ribbon -->
                     <div class="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-850 border border-slate-100 dark:border-zinc-800 space-y-3">
                         <div class="flex items-center justify-between">
@@ -878,8 +808,8 @@
                                class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-stone-900">
                     </div>
 
-                    <!-- Chroma Marquee Ribbon Controls (Customizable / Removable) -->
-                    <div class="p-4 rounded-2xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-900/40 space-y-3">
+                    <!-- Chroma Marquee Ribbon Controls (Only Shown When Chroma Theme Is Active) -->
+                    <div id="chroma-marquee-section" class="p-4 rounded-2xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-900/40 space-y-3 {{ ($activeNorm === 'chroma' || $activePresetKey === 'chroma') ? '' : 'hidden' }}">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
@@ -967,101 +897,125 @@
                             </div>
                         </div>
 
-                        <!-- Add a Custom Customer Story Box -->
-                        <div class="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-amber-200/80 dark:border-amber-900/50 space-y-3">
-                            <div class="flex items-center justify-between border-b border-amber-100 dark:border-zinc-800 pb-2">
+                        <!-- Add a Custom Customer Story Step-by-Step Wizard -->
+                        <div x-data="{ hcStep: 1 }" class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-amber-200/80 dark:border-amber-900/50 space-y-3.5 shadow-2xs">
+                            <div class="flex items-center justify-between border-b border-amber-100 dark:border-zinc-800 pb-2.5">
                                 <span class="text-xs font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-1.5">
-                                    <span class="text-amber-500">⭐</span> Add Customer Story (Photo or Video Reel)
+                                    <span class="text-amber-500">⭐</span> Add Customer Story
                                 </span>
-                                <span class="text-[9px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded font-mono">
-                                    Shows in 2.5/view slider
-                                </span>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                <div class="sm:col-span-1">
-                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-1">Customer Name</label>
-                                    <input type="text" 
-                                           id="new-hc-name" 
-                                           name="new_hc_name" 
-                                           placeholder="e.g. Priya Sharma" 
-                                           class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs text-slate-900 dark:text-white">
-                                </div>
-                                <div class="sm:col-span-1">
-                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-1">City / Location</label>
-                                    <input type="text" 
-                                           id="new-hc-location" 
-                                           name="new_hc_location" 
-                                           placeholder="e.g. Mumbai, MH" 
-                                           class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs text-slate-900 dark:text-white">
-                                </div>
-                                <div class="sm:col-span-1">
-                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-1">Rating</label>
-                                    <select id="new-hc-rating" 
-                                            name="new_hc_rating" 
-                                            class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs text-slate-900 dark:text-white">
-                                        <option value="5" selected>★★★★★ (5 Stars)</option>
-                                        <option value="4">★★★★☆ (4 Stars)</option>
-                                        <option value="3">★★★☆☆ (3 Stars)</option>
-                                        <option value="2">★★☆☆☆ (2 Stars)</option>
-                                        <option value="1">★☆☆☆☆ (1 Star)</option>
-                                    </select>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" @click="hcStep = 1" :class="hcStep === 1 ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-800'" class="px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer">1. Customer</button>
+                                    <button type="button" @click="hcStep = 2" :class="hcStep === 2 ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-800'" class="px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer">2. Quote</button>
+                                    <button type="button" @click="hcStep = 3" :class="hcStep === 3 ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-800'" class="px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer">3. Media</button>
                                 </div>
                             </div>
 
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-1">Review Comment / Quote</label>
-                                <textarea id="new-hc-comment" 
-                                          name="new_hc_comment" 
-                                          rows="2" 
-                                          placeholder="e.g. Received my order in pristine condition! Exceeded expectations and super fast delivery." 
-                                          class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs text-slate-900 dark:text-white"></textarea>
+                            <!-- HC STEP 1: Customer Details -->
+                            <div x-show="hcStep === 1" class="space-y-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                    <div class="sm:col-span-1">
+                                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-1">Customer Name</label>
+                                        <input type="text" 
+                                               id="new-hc-name" 
+                                               name="new_hc_name" 
+                                               placeholder="e.g. Priya Sharma" 
+                                               class="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs text-slate-900 dark:text-white">
+                                    </div>
+                                    <div class="sm:col-span-1">
+                                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-1">City / Location</label>
+                                        <input type="text" 
+                                               id="new-hc-location" 
+                                               name="new_hc_location" 
+                                               placeholder="e.g. Mumbai, MH" 
+                                               class="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs text-slate-900 dark:text-white">
+                                    </div>
+                                    <div class="sm:col-span-1">
+                                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-1">Rating</label>
+                                        <select id="new-hc-rating" 
+                                                name="new_hc_rating" 
+                                                class="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs text-slate-900 dark:text-white">
+                                            <option value="5" selected>★★★★★ (5 Stars)</option>
+                                            <option value="4">★★★★☆ (4 Stars)</option>
+                                            <option value="3">★★★☆☆ (3 Stars)</option>
+                                            <option value="2">★★☆☆☆ (2 Stars)</option>
+                                            <option value="1">★☆☆☆☆ (1 Star)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="flex justify-end">
+                                    <button type="button" @click="hcStep = 2" class="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition cursor-pointer">
+                                        Next: Add Quote →
+                                    </button>
+                                </div>
                             </div>
 
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300 mb-1 flex items-center justify-between">
-                                    <span>Upload Customer Photo or Video Reel *</span>
-                                    <span class="text-[9px] font-normal text-slate-400">MP4, WEBM, MOV, JPG, PNG</span>
-                                </label>
-                                <div class="relative border-2 border-dashed border-amber-300 dark:border-amber-700/60 rounded-xl p-3 bg-amber-50/50 dark:bg-amber-950/20 hover:bg-amber-50/80 transition-colors flex flex-col items-center justify-center text-center cursor-pointer">
-                                    <input type="file" 
-                                           id="new-hc-media-file" 
-                                           name="new_hc_media_file" 
-                                           accept="image/*,video/*" 
-                                           onchange="previewHcFile(this)"
-                                           class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
-                                    <div id="hc-file-prompt" class="space-y-1 py-1">
-                                        <div class="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 flex items-center justify-center mx-auto text-base">
-                                            🎬
+                            <!-- HC STEP 2: Review Comment -->
+                            <div x-show="hcStep === 2" x-cloak class="space-y-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-1">Review Comment / Quote</label>
+                                    <textarea id="new-hc-comment" 
+                                              name="new_hc_comment" 
+                                              rows="2" 
+                                              placeholder="e.g. Received my order in pristine condition! Exceeded expectations and super fast delivery." 
+                                              class="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-xs text-slate-900 dark:text-white"></textarea>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <button type="button" @click="hcStep = 1" class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50 cursor-pointer">
+                                        ← Back
+                                    </button>
+                                    <button type="button" @click="hcStep = 3" class="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition cursor-pointer">
+                                        Next: Upload Photo/Video →
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- HC STEP 3: Upload Photo / Video Reel -->
+                            <div x-show="hcStep === 3" x-cloak class="space-y-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300 mb-1 flex items-center justify-between">
+                                        <span>Upload Customer Photo or Video Reel *</span>
+                                        <span class="text-[9px] font-normal text-slate-400">MP4, WEBM, MOV, JPG, PNG</span>
+                                    </label>
+                                    <div class="relative border-2 border-dashed border-amber-300 dark:border-amber-700/60 rounded-xl p-3 bg-amber-50/50 dark:bg-amber-950/20 hover:bg-amber-50/80 transition-colors flex flex-col items-center justify-center text-center cursor-pointer">
+                                        <input type="file" 
+                                               id="new-hc-media-file" 
+                                               name="new_hc_media_file" 
+                                               accept="image/*,video/*" 
+                                               onchange="previewHcFile(this)"
+                                               class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                                        <div id="hc-file-prompt" class="space-y-1 py-1">
+                                            <div class="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 flex items-center justify-center mx-auto text-base">
+                                                🎬
+                                            </div>
+                                            <p class="text-xs font-semibold text-slate-800 dark:text-zinc-200">
+                                                Tap or click to upload photo or video reel
+                                            </p>
+                                            <p class="text-[10px] text-slate-500 dark:text-zinc-400">
+                                                Direct media upload • Displayed instantly on storefront
+                                            </p>
                                         </div>
-                                        <p class="text-xs font-semibold text-slate-800 dark:text-zinc-200">
-                                            Tap or click to upload photo or video reel
-                                        </p>
-                                        <p class="text-[10px] text-slate-500 dark:text-zinc-400">
-                                            Direct media upload • Displayed instantly on storefront
-                                        </p>
-                                    </div>
-                                    <div id="hc-file-selected" class="hidden text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5 py-1">
-                                        <span>✓</span>
-                                        <span id="hc-file-name">File selected</span>
+                                        <div id="hc-file-selected" class="hidden text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5 py-1">
+                                            <span>✓</span>
+                                            <span id="hc-file-name">File selected</span>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                                <span class="text-[10px] text-slate-500 dark:text-zinc-400">
-                                    Uploads &amp; publishes immediately to your storefront slider.
-                                </span>
-                                <button type="button" 
-                                        id="add-hc-story-btn"
-                                        onclick="saveEssentialSettings('hc')" 
-                                        class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl transition shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed">
-                                    <svg id="add-hc-spinner" class="hidden w-3.5 h-3.5 animate-spin text-white" fill="none" viewBox="0 0 24 24">
-                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-                                    </svg>
-                                    <span id="add-hc-label">+ Add Story</span>
-                                </button>
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                    <button type="button" @click="hcStep = 2" class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50 cursor-pointer">
+                                        ← Back
+                                    </button>
+                                    <button type="button" 
+                                            id="add-hc-story-btn"
+                                            onclick="saveEssentialSettings('hc')" 
+                                            class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl transition shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed">
+                                        <svg id="add-hc-spinner" class="hidden w-3.5 h-3.5 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                                        </svg>
+                                        <span id="add-hc-label">+ Publish Customer Story</span>
+                                    </button>
+                                </div>
                             </div>
 
                             <!-- Real-Time Upload Progress Indicator -->
@@ -1155,84 +1109,6 @@
             }
         }
 
-        // Header Elements Drag & Reorder Logic
-        let headerElementsOrder = {!! json_encode($currentConfig['header']['elements_order'] ?? ['hamburger', 'logo', 'name', 'cart']) !!};
-        if (!Array.isArray(headerElementsOrder) || headerElementsOrder.length === 0) {
-            headerElementsOrder = ['hamburger', 'logo', 'name', 'cart'];
-        }
-
-        const elementMeta = {
-            'hamburger': { label: '🍔 Menu Drawer', desc: 'Marketplace Navigation Icon' },
-            'logo': { label: '🏷️ Store Logo', desc: 'Vendor Brand Monogram / Image' },
-            'name': { label: '✍️ Store Name', desc: 'Typographic Brand Name' },
-            'cart': { label: '🛍️ Shopping Bag', desc: 'Bag & Popup Cart Drawer Trigger' }
-        };
-
-        function renderHeaderElements() {
-            const container = document.getElementById('header-elements-container');
-            if (!container) return;
-            container.innerHTML = '';
-
-            headerElementsOrder.forEach((elKey, idx) => {
-                const meta = elementMeta[elKey] || { label: elKey, desc: '' };
-                const pill = document.createElement('div');
-                pill.className = 'flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-bold shadow-2xs select-none';
-                pill.draggable = true;
-                pill.dataset.index = idx;
-
-                pill.innerHTML = `
-                    <span class="cursor-grab text-slate-400">⠿</span>
-                    <span class="text-slate-800 dark:text-zinc-200">${meta.label}</span>
-                    <div class="flex items-center gap-0.5 ml-1">
-                        ${idx > 0 ? `<button type="button" onclick="moveHeaderElement(${idx}, -1)" class="p-0.5 text-slate-400 hover:text-slate-800 dark:hover:text-white text-[10px]">◀</button>` : ''}
-                        ${idx < headerElementsOrder.length - 1 ? `<button type="button" onclick="moveHeaderElement(${idx}, 1)" class="p-0.5 text-slate-400 hover:text-slate-800 dark:hover:text-white text-[10px]">▶</button>` : ''}
-                    </div>
-                `;
-
-                // Drag and drop event listeners
-                pill.addEventListener('dragstart', (e) => {
-                    e.dataTransfer.setData('text/plain', idx);
-                });
-                pill.addEventListener('dragover', (e) => {
-                    e.preventDefault();
-                });
-                pill.addEventListener('drop', (e) => {
-                    e.preventDefault();
-                    const fromIdx = parseInt(e.dataTransfer.getData('text/plain'));
-                    const toIdx = idx;
-                    if (!isNaN(fromIdx) && fromIdx !== toIdx) {
-                        const item = headerElementsOrder.splice(fromIdx, 1)[0];
-                        headerElementsOrder.splice(toIdx, 0, item);
-                        updateHeaderElementsOrder();
-                    }
-                });
-
-                container.appendChild(pill);
-            });
-
-            const hiddenInput = document.getElementById('ctrl-header-elements-order');
-            if (hiddenInput) {
-                hiddenInput.value = JSON.stringify(headerElementsOrder);
-            }
-        }
-
-        function moveHeaderElement(idx, dir) {
-            const target = idx + dir;
-            if (target >= 0 && target < headerElementsOrder.length) {
-                const item = headerElementsOrder.splice(idx, 1)[0];
-                headerElementsOrder.splice(target, 0, item);
-                updateHeaderElementsOrder();
-            }
-        }
-
-        function updateHeaderElementsOrder() {
-            renderHeaderElements();
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            renderHeaderElements();
-        });
-
         function showToast(msg, isSuccess = true) {
             const toast = document.getElementById('design-toast');
             const msgEl = document.getElementById('design-toast-msg');
@@ -1251,10 +1127,6 @@
             }, 3000);
         }
 
-        function setAccentSwatch(hex) {
-            document.getElementById('ctrl-accent-color').value = hex;
-        }
-
         function setSlideTextColor(idx, hex) {
             const el = document.getElementById('slide-text-color-' + idx);
             const lbl = document.getElementById('slide-text-hex-' + idx);
@@ -1265,6 +1137,11 @@
         function highlightActivePresetCard(key) {
             const heroBadge = document.getElementById('hero-active-preset');
             if (heroBadge) heroBadge.textContent = key;
+
+            const chromaSec = document.getElementById('chroma-marquee-section');
+            if (chromaSec) {
+                chromaSec.classList.toggle('hidden', key !== 'chroma');
+            }
 
             const allPresets = @json(array_keys($presets));
             allPresets.forEach(k => {
@@ -1840,8 +1717,6 @@
             if (hcToggle) {
                 formData.append('happy_customers_enabled', hcToggle.checked ? '1' : '0');
             }
-            formData.append('transparent_on_hero', document.getElementById('ctrl-transparent-hero-toggle')?.checked ? '1' : '0');
-            formData.append('header_elements_order', JSON.stringify(headerElementsOrder));
 
             // Sync Kinetic Video-to-JPG Scroll Studio inputs
             document.querySelectorAll('#kinetic-studio [name^="scroll_seq_"]').forEach((el) => {

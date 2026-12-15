@@ -558,7 +558,7 @@ class ProductController extends Controller
             'tags' => ['nullable', 'string'],
             'gender' => ['nullable', 'string', 'max:20'],
             'age_group' => ['nullable', 'string', 'max:20'],
-            'description' => ['required', 'string'],
+            'description' => ['nullable', 'string'],
             'sku' => ['nullable', 'string', 'max:191', Rule::unique('products', 'sku')],
             'total_stock' => ['required', 'integer', 'min:0'],
             'status' => ['required', 'in:draft,active,archived'],
@@ -602,6 +602,7 @@ class ProductController extends Controller
         // Enforce strict vertical isolation from vendor profile with request input
         $targetVertical = $request->input('vertical') ?: ($vendor->getVerticalKey() ?: 'marketplace');
         $validated['vertical'] = $targetVertical;
+        $validated['description'] = trim((string) ($validated['description'] ?? ''));
 
         if ($targetVertical === 'services') {
             $validated['listing_type'] = $validated['listing_type'] ?? 'booking';
@@ -1104,7 +1105,7 @@ class ProductController extends Controller
             'tags' => ['nullable', 'string'],
             'gender' => ['nullable', 'string', 'max:20'],
             'age_group' => ['nullable', 'string', 'max:20'],
-            'description' => ['required', 'string'],
+            'description' => ['nullable', 'string'],
             'sku' => ['nullable', 'string', 'max:191', Rule::unique('products', 'sku')->ignore($product->id)],
             'total_stock' => ['required', 'integer', 'min:0'],
             'status' => ['required', 'in:draft,active,archived'],
@@ -1149,6 +1150,7 @@ class ProductController extends Controller
         // Enforce strict vertical isolation from vendor profile with request input
         $targetVertical = $request->input('vertical') ?: ($vendor->getVerticalKey() ?: 'marketplace');
         $validated['vertical'] = $targetVertical;
+        $validated['description'] = trim((string) ($validated['description'] ?? ''));
 
         if ($targetVertical === 'services') {
             $validated['listing_type'] = $validated['listing_type'] ?? 'booking';

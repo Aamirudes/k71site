@@ -13,6 +13,8 @@ use App\Services\NotificationCenterService;
 use App\Services\PayoutService;
 use App\Services\SettlementService;
 use App\Services\Shipping\ShiprocketService;
+use App\Services\Shipping\ShippingWalletService;
+use App\Models\VendorShippingWalletTopup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -91,8 +93,12 @@ class OrderController extends Controller
             ->latest()
             ->paginate(20)
             ->withQueryString();
+
+        ShippingWalletService::ensureSchema();
+        $walletBalancePaise = (int) ($vendor->fresh()?->shipping_wallet_balance_paise ?? $vendor->shipping_wallet_balance_paise ?? 0);
+        $pendingTopupsCount = VendorShippingWalletTopup::where('vendor_id', $vendor->id)->where('status', 'pending')->count();
             
-        return view('vendor.orders.index', compact('orders', 'counts', 'status', 'search'));
+        return view('vendor.orders.index', compact('orders', 'counts', 'status', 'search', 'walletBalancePaise', 'pendingTopupsCount'));
     }
 
     public function exportCsv(Request $request)
@@ -152,12 +158,14 @@ class OrderController extends Controller
         ]);
     }
 
-    public function show(Order $order, ShiprocketService $shiprocket)
+    public function show(Order $order, ShiprocketService $shiprocket, ShippingWalletService $walletService)
     {
         $vendor = auth()->user()?->vendor;
         if (!$vendor || $order->vendor_id !== $vendor->id) {
             abort(403, 'Unauthorized access to order.');
         }
+
+        ShippingWalletService::ensureSchema();
 
         try {
             app(\App\Services\SettlementService::class)->autoClearDueOrders();
@@ -166,6 +174,7 @@ class OrderController extends Controller
         }
 
         $order->refresh();
+        $vendor->refresh();
         $order->load(['user', 'vendor.settings', 'items.product.images', 'items.variant.product', 'paymentClaim', 'shipment', 'statusLogs', 'deliveryAssignment.deliveryPartner']);
 
         // Calculate package weight safely
@@ -198,8 +207,21 @@ class OrderController extends Controller
         }
 
         $shippingMode = config('shipping.mode', 'live');
+        $walletBalancePaise = (int) ($vendor->shipping_wallet_balance_paise ?? 0);
+        $platformUpiId = $walletService->getPlatformUpiId();
+        $defaultProviderQuote = $walletService->resolveOriginalProviderRatePaise($ratesData, null);
+        $pendingTopups = $vendor->shippingWalletTopups()->latest()->take(5)->get();
 
-        return view('vendor.orders.show', compact('order', 'weightKg', 'ratesData', 'shippingMode'));
+        return view('vendor.orders.show', compact(
+            'order',
+            'weightKg',
+            'ratesData',
+            'shippingMode',
+            'walletBalancePaise',
+            'platformUpiId',
+            'defaultProviderQuote',
+            'pendingTopups'
+        ));
     }
 
     public function updateStatus(Request $request, Order $order)
@@ -454,26 +476,76 @@ class OrderController extends Controller
         return view('vendor.orders.shipping-label', compact('order', 'vendor'));
     }
 
-    public function shipAutomated(Request $request, Order $order, ShiprocketService $shiprocket)
+    public function shipAutomated(Request $request, Order $order, ShiprocketService $shiprocket, ShippingWalletService $walletService)
     {
         $vendor = auth()->user()->vendor;
         if (!$vendor || $order->vendor_id !== $vendor->id) {
             abort(403, 'Unauthorized access to order.');
         }
 
+        ShippingWalletService::ensureSchema();
+
         // Guard: Cannot ship online/UPI orders if payment is not verified as 'paid'
         if ($order->payment_method !== 'cod' && $order->payment_status !== 'paid') {
             return back()->with('error', "Cannot dispatch order: Payment status is '{$order->payment_status}'. Please verify payment as 'Paid' before booking courier. (Only Cash on Delivery orders can be dispatched before payment).");
         }
 
+        $courierId = $request->input('courier_company_id');
+        $customPackage = [
+            'weight' => $request->filled('package_weight') ? (float) $request->input('package_weight') : null,
+            'length' => $request->filled('package_length') ? (int) $request->input('package_length') : 22,
+            'breadth' => $request->filled('package_breadth') ? (int) $request->input('package_breadth') : 18,
+            'height' => $request->filled('package_height') ? (int) $request->input('package_height') : 8,
+        ];
+
+        // Calculate actual original shipping provider tariff to deduct from vendor's wallet
+        $totalWeightGrams = 0;
+        foreach ($order->items as $item) {
+            $w = $item->variant?->product?->weight_grams ?? $item->product?->weight_grams ?? 450;
+            $totalWeightGrams += ($w * ($item->quantity ?? 1));
+        }
+        $weightKg = !empty($customPackage['weight'])
+            ? max(0.1, (float) $customPackage['weight'])
+            : round(max(0.25, $totalWeightGrams / 1000), 2);
+
+        $rawAddr = $vendor->pickup_address;
+        $pickupAddr = is_array($rawAddr) ? $rawAddr : (json_decode($rawAddr ?? '[]', true) ?: []);
+        $pickupPincode = $pickupAddr['pincode'] ?? $pickupAddr['pin_code'] ?? config('shipping.fallback_pickup.pincode', '305801');
+
+        $rawCustAddr = $order->address_snapshot;
+        $custAddr = is_array($rawCustAddr) ? $rawCustAddr : (json_decode($rawCustAddr ?? '[]', true) ?: []);
+        $deliveryPincode = $custAddr['pincode'] ?? $custAddr['pin_code'] ?? '400050';
+
+        $ratesData = $shiprocket->checkRates($pickupPincode, $deliveryPincode, $weightKg, $order->payment_method === 'cod');
+        $quote = $walletService->resolveOriginalProviderRatePaise($ratesData, $courierId ? (int) $courierId : null);
+        $providerRatePaise = (int) $quote['rate_paise'];
+
+        $vendor->refresh();
+        $walletBalance = (int) ($vendor->shipping_wallet_balance_paise ?? 0);
+        if ($walletBalance < $providerRatePaise) {
+            $shortfallRupees = number_format(($providerRatePaise - $walletBalance) / 100, 2);
+            $rateRupees = number_format($providerRatePaise / 100, 2);
+            return back()
+                ->with('needs_shipping_topup', true)
+                ->with('required_rate_paise', $providerRatePaise)
+                ->with('error', "Shipping Wallet needs ₹{$rateRupees} (shortfall ₹{$shortfallRupees}). Complete the 1-Click UPI payment & proof below so Admin can verify your pickup balance.");
+        }
+
+        // Atomically deduct exact shipping provider tariff BEFORE triggering Shiprocket pickup
         try {
-            $courierId = $request->input('courier_company_id');
-            $customPackage = [
-                'weight' => $request->filled('package_weight') ? (float) $request->input('package_weight') : null,
-                'length' => $request->filled('package_length') ? (int) $request->input('package_length') : 22,
-                'breadth' => $request->filled('package_breadth') ? (int) $request->input('package_breadth') : 18,
-                'height' => $request->filled('package_height') ? (int) $request->input('package_height') : 8,
-            ];
+            $walletService->debitForPickup($vendor, $order, $providerRatePaise, [
+                'courier_company_id' => $quote['courier_company_id'],
+                'courier_name' => $quote['courier_name'],
+                'weight_kg' => $weightKg,
+            ]);
+        } catch (\Throwable $e) {
+            return back()
+                ->with('needs_shipping_topup', true)
+                ->with('required_rate_paise', $providerRatePaise)
+                ->with('error', $e->getMessage());
+        }
+
+        try {
             $shipment = $shiprocket->createAndBookShipment($order, $courierId ? (int) $courierId : null, $customPackage);
 
             // Log status transition
@@ -483,7 +555,7 @@ class OrderController extends Controller
                 'to_status' => 'shipped',
                 'actor_type' => 'vendor',
                 'actor_id' => auth()->id(),
-                'note' => "1-Click automated shipping booked via {$shipment->courier_name}. AWB: {$shipment->awb_code}.",
+                'note' => "Confirm Pickup booked via {$shipment->courier_name}. Deducted ₹" . number_format($providerRatePaise / 100, 2) . " from Shipping Wallet. AWB: {$shipment->awb_code}.",
                 'ip_address' => $request->ip(),
             ]);
 
@@ -492,10 +564,64 @@ class OrderController extends Controller
                 $order->user?->notify(new OrderStatusUpdated($order));
             } catch (\Throwable $e) {}
 
-            return back()->with('success', "🚀 1-Click Shipment Booked Successfully! Courier: {$shipment->courier_name} | AWB: {$shipment->awb_code}. Doorstep pickup scheduled.");
-        } catch (\Exception $e) {
-            return back()->with('error', "Shipment booking failed: " . $e->getMessage());
+            return back()->with('success', "🚀 Pickup Confirmed! ₹" . number_format($providerRatePaise / 100, 2) . " deducted automatically from your Shipping Wallet. Courier: {$shipment->courier_name} | AWB: {$shipment->awb_code}.");
+        } catch (\Throwable $e) {
+            $walletService->refundFailedPickup($vendor, $order, $providerRatePaise, $e->getMessage());
+            return back()->with('error', "Shipment booking failed (₹" . number_format($providerRatePaise / 100, 2) . " refunded to your wallet): " . $e->getMessage());
         }
+    }
+
+    /**
+     * Vendor submits manual UPI payment proof (UTR + optional screenshot) to add Shipping Wallet balance.
+     */
+    public function submitShippingWalletTopup(Request $request, ShippingWalletService $walletService)
+    {
+        $vendor = auth()->user()?->vendor;
+        if (!$vendor) {
+            abort(403, 'Unauthorized.');
+        }
+
+        ShippingWalletService::ensureSchema();
+
+        $validated = $request->validate([
+            'amount_rupees' => ['required', 'numeric', 'min:1', 'max:100000'],
+            'utr_number' => ['required', 'string', 'min:6', 'max:60'],
+            'order_id' => ['nullable', 'integer'],
+            'required_rate_paise' => ['nullable', 'integer', 'min:0'],
+            'proof_screenshot' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
+        ]);
+
+        $orderId = null;
+        if (!empty($validated['order_id'])) {
+            $ownedOrder = Order::where('vendor_id', $vendor->id)->find((int) $validated['order_id']);
+            if ($ownedOrder) {
+                $orderId = $ownedOrder->id;
+            }
+        }
+
+        $proofPath = null;
+        if ($request->hasFile('proof_screenshot')) {
+            $proofPath = $request->file('proof_screenshot')->store('shipping-wallet/' . $vendor->id, 'public');
+            k71_sync_public_storage($proofPath);
+        }
+
+        $amountPaise = (int) round(((float) $validated['amount_rupees']) * 100);
+        $utr = strtoupper(trim($validated['utr_number']));
+        $vpa = $walletService->getPlatformUpiId();
+
+        VendorShippingWalletTopup::create([
+            'vendor_id' => $vendor->id,
+            'user_id' => auth()->id(),
+            'order_id' => $orderId,
+            'amount_paise' => $amountPaise,
+            'required_rate_paise' => (int) ($validated['required_rate_paise'] ?? 0),
+            'utr_number' => $utr,
+            'proof_screenshot' => $proofPath,
+            'upi_vpa_used' => $vpa,
+            'status' => 'pending',
+        ]);
+
+        return back()->with('success', "✓ UPI Proof (UTR: {$utr}) submitted for ₹" . number_format($amountPaise / 100, 2) . "! Once verified by Master Admin, your Shipping Wallet balance will update automatically so you can Confirm Pickup.");
     }
 
     public function simulateShipping(Request $request, Order $order, ShiprocketService $shiprocket)

@@ -131,8 +131,7 @@
                      @endif
                  },
                  get checkoutBtnText() {
-                     if (this.paymentMethod === 'phonepe') return 'Pay Securely via PhonePe / UPI →';
-                     if (this.paymentMethod === 'upi') return 'Continue to Store UPI / QR →';
+                     if (this.paymentMethod === 'upi') return 'Pay via Direct Store UPI / QR →';
                      if (this.paymentMethod === 'cod') return 'Place Order (Cash on Delivery) →';
                      return 'Place Order →';
                  }
@@ -447,35 +446,16 @@
                     <div class="bg-white rounded-[24px] border border-black/8 shadow-[0_12px_36px_rgba(26,16,24,0.05)] overflow-hidden divide-y divide-black/6">
                         
                         @if($upiAllowed)
-                            <!-- PhonePe Automated Gateway Option -->
-                            <label class="block p-4 sm:p-5 cursor-pointer hover:bg-[#FAF8F5] transition-colors" :class="paymentMethod === 'phonepe' ? 'bg-[#F8EFFA]/60' : ''">
-                                <div class="flex items-center">
-                                    <input type="radio" name="payment_method" value="phonepe" x-model="paymentMethod" {{ old('payment_method', $defaultPaymentMethod) === 'phonepe' ? 'checked' : '' }} class="h-4 w-4 text-[#623562] focus:ring-[#623562] border-black/25">
-                                    <div class="ml-3">
-                                        <span class="font-semibold text-[#1A1018] flex items-center gap-2">
-                                            <span>PhonePe / UPI / Cards / NetBanking</span>
-                                        </span>
-                                        <p class="text-xs text-[#7A6B78] mt-0.5">Google Pay, PhonePe, Paytm, Cards, NetBanking (Instant Confirmation)</p>
-                                    </div>
-                                    <span class="ml-auto">
-                                        <span class="px-2.5 py-1 rounded-full bg-[#1A1018] text-[#ECD2F3] text-xs font-semibold">
-                                            Instant
-                                        </span>
-                                    </span>
-                                </div>
-                            </label>
-                            <div x-show="paymentMethod === 'phonepe'" class="p-4 bg-[#FAF8F5] text-xs text-[#623562] flex items-center gap-2 font-medium">
-                                <svg class="w-4 h-4 text-[#623562] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                                </svg>
-                                <span>Zero extra fees. Once you pay on PhonePe, your order is verified and confirmed automatically!</span>
-                            </div>
-
-                            <!-- Manual UPI Option -->
-                            <label class="block p-4 sm:p-5 cursor-pointer hover:bg-[#FAF8F5] transition-colors" :class="paymentMethod === 'upi' ? 'bg-[#FAF8F5]' : ''">
+                            <!-- Direct Store UPI Option -->
+                            <label class="block p-4 sm:p-5 cursor-pointer hover:bg-[#FAF8F5] transition-colors" :class="paymentMethod === 'upi' ? 'bg-[#F8EFFA]/60' : ''">
                                 <div class="flex items-center">
                                     <input type="radio" name="payment_method" value="upi" x-model="paymentMethod" {{ old('payment_method', $defaultPaymentMethod) === 'upi' ? 'checked' : '' }} class="h-4 w-4 text-[#1A1018] focus:ring-[#1A1018] border-black/25">
-                                    <span class="ml-3 font-medium text-[#1A1018]">Direct Store UPI / QR Code</span>
+                                    <div class="ml-3">
+                                        <span class="font-semibold text-[#1A1018] flex items-center gap-2">
+                                            <span>Direct Store UPI / QR Code</span>
+                                        </span>
+                                        <p class="text-xs text-[#7A6B78] mt-0.5">Pay directly to this store using Google Pay, PhonePe, Paytm or any UPI app</p>
+                                    </div>
                                     <span class="ml-auto flex gap-1">
                                         <span class="px-2.5 py-0.5 rounded-full bg-[#F4F1EC] text-[#7A6B78] text-xs font-medium">Store Direct</span>
                                     </span>
@@ -484,16 +464,10 @@
                             
                             <!-- UPI Details Section (conditionally shown) -->
                             <div x-show="paymentMethod === 'upi'" class="p-5 bg-[#FAF8F5] border-b border-black/6">
-                                @if($settings && $settings->upi_id)
-                                    <div class="text-sm text-[#7A6B78]">
-                                        <p class="font-medium text-[#1A1018] mb-1">Pay Direct via UPI</p>
-                                        <p>You will be redirected to a secure payment page with a QR code and UTR submission after placing your order.</p>
-                                    </div>
-                                @else
-                                    <div class="text-sm text-rose-700 bg-rose-50 p-4 rounded-xl border border-rose-200">
-                                        This vendor has not configured their direct UPI details. Please choose PhonePe above to complete payment.
-                                    </div>
-                                @endif
+                                <div class="text-sm text-[#7A6B78]">
+                                    <p class="font-medium text-[#1A1018] mb-1">Pay Direct via UPI</p>
+                                    <p>You will be redirected to a secure payment page with a QR code, 1-tap UPI app buttons, and UTR submission after placing your order.</p>
+                                </div>
                             </div>
                         @else
                             <div class="p-4 bg-[#FAF8F5] text-xs text-[#7A6B78] border-b border-black/6">

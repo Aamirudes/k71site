@@ -84,7 +84,8 @@ class AdminSessionAndChatAutomationTest extends TestCase
         MessageController::ensureChatSchema();
         $u1 = min($master->id, $safiya->id);
         $u2 = max($master->id, $safiya->id);
-        $convId = DB::table('chat_conversations')->insertGetId([
+        $existingConv = DB::table('chat_conversations')->where('user_one_id', $u1)->where('user_two_id', $u2)->first();
+        $convId = $existingConv ? $existingConv->id : DB::table('chat_conversations')->insertGetId([
             'user_one_id' => $u1,
             'user_two_id' => $u2,
             'last_message_at' => now()->toDateTimeString(),
