@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\MessageController;
 use App\Models\Setting;
 use App\Models\User;
 use App\Models\UserSessionLog;
@@ -10,6 +11,8 @@ use App\Services\Admin\AdminAutomationService;
 use App\Services\Admin\UserSessionLogService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class SessionAutomationController extends Controller
 {
@@ -197,5 +200,90 @@ class SessionAutomationController extends Controller
         }
 
         return back()->with('info', 'Session log was already closed.');
+    }
+
+    /**
+     * Download complete chat transcript between MasterAdmin and Safiya sorted Old -> New (top to bottom) in one file.
+     */
+    public function exportSafiyaChat(Request $request)
+    {
+        $senderId = (int) $request->input('sender_id', 0);
+        $recipientId = (int) $request->input('recipient_id', 0);
+
+        $masterUser = $senderId > 0 ? User::withTrashed()->find($senderId) : $this->automation->resolveMasterAdminUser();
+        $safiyaUser = $recipientId > 0 ? User::withTrashed()->find($recipientId) : $this->automation->resolveSafiyaUser($masterUser?->id);
+
+        if (!$masterUser || !$safiyaUser) {
+            return back()->with('error', 'Could not resolve both MasterAdmin and Safiya user accounts for chat export.');
+        }
+
+        MessageController::ensureChatSchema();
+
+        $u1 = min((int) $masterUser->id, (int) $safiyaUser->id);
+        $u2 = max((int) $masterUser->id, (int) $safiyaUser->id);
+
+        $conv = Schema::hasTable('chat_conversations')
+            ? DB::table('chat_conversations')
+                ->where('user_one_id', $u1)
+                ->where('user_two_id', $u2)
+                ->first()
+            : null;
+
+        $messages = collect();
+        if ($conv && Schema::hasTable('chat_messages')) {
+            $messages = DB::table('chat_messages')
+                ->where('conversation_id', $conv->id)
+                ->orderBy('created_at', 'asc')
+                ->orderBy('id', 'asc')
+                ->get();
+        }
+
+        $masterName = trim(($masterUser->first_name ?? '') . ' ' . ($masterUser->last_name ?? '')) ?: ($masterUser->username ?: 'Master Admin');
+        $safiyaName = trim(($safiyaUser->first_name ?? '') . ' ' . ($safiyaUser->last_name ?? '')) ?: ($safiyaUser->username ?: 'Safiya');
+
+        $lines = [];
+        $lines[] = '====================================================================';
+        $lines[] = 'K71 FULL CHAT TRANSCRIPT (SORTED OLD TO NEW - TOP TO BOTTOM)';
+        $lines[] = 'Exported At : ' . Carbon::now('Asia/Kolkata')->format('d M Y, h:i:s A') . ' IST';
+        $lines[] = "Participant 1: {$masterName} (@" . ($masterUser->username ?? 'masteradmin') . ", ID #{$masterUser->id})";
+        $lines[] = "Participant 2: {$safiyaName} (@" . ($safiyaUser->username ?? 'safiya') . ", ID #{$safiyaUser->id})";
+        $lines[] = 'Total Messages: ' . $messages->count();
+        $lines[] = '====================================================================';
+        $lines[] = '';
+
+        if ($messages->isEmpty()) {
+            $lines[] = '[No messages found between these two accounts.]';
+        } else {
+            $prevDate = null;
+            foreach ($messages as $m) {
+                $dt = Carbon::parse($m->created_at)->timezone('Asia/Kolkata');
+                $dateHeading = $dt->format('d M Y (l)');
+                if ($dateHeading !== $prevDate) {
+                    if ($prevDate !== null) {
+                        $lines[] = '';
+                    }
+                    $lines[] = "--- {$dateHeading} ---";
+                    $prevDate = $dateHeading;
+                }
+
+                $who = ((int) $m->sender_id === (int) $masterUser->id) ? $masterName : $safiyaName;
+                $timeStr = $dt->format('h:i:s A');
+                $body = trim((string) ($m->body ?? ''));
+                $att = !empty($m->attachment_url)
+                    ? ' [Attachment (' . ($m->attachment_type ?? 'file') . '): ' . $m->attachment_url . ']'
+                    : '';
+
+                $lines[] = "[{$dt->format('Y-m-d')} {$timeStr} IST] {$who}: {$body}{$att}";
+            }
+        }
+
+        $content = "\xEF\xBB\xBF" . implode("\r\n", $lines) . "\r\n";
+        $filename = 'masteradmin_safiya_full_chat_' . Carbon::now('Asia/Kolkata')->format('Ymd_His') . '.txt';
+
+        return response($content, 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate',
+        ]);
     }
 }

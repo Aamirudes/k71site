@@ -3,51 +3,34 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ImageOptimizerController extends Controller
 {
     /**
-     * Dynamically optimize and resize public storage images to modern WebP format
+     * Dynamically optimize and resize public storage images to modern WebP format.
      */
     public function render(Request $request, $width, $path)
     {
         $width = min(max((int) $width, 32), 1600);
-        $normalized = ltrim(str_replace('\\', '/', (string) $path), '/');
+        $decoded = rawurldecode((string) $path);
+        $normalized = ltrim(str_replace('\\', '/', $decoded), '/');
+        $normalized = preg_replace('#^storage/#', '', $normalized);
+        $normalized = ltrim((string) $normalized, '/');
 
         if ($normalized === '' || str_contains($normalized, "\0") || str_contains($normalized, '..') || preg_match('#(^|/)\.#', $normalized)) {
             abort(404);
         }
 
         $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif', 'svg'];
-        $fullOriginalPath = null;
-
-        $storageRoot = realpath(storage_path('app/public'));
-        if ($storageRoot) {
-            $candidate = realpath($storageRoot . DIRECTORY_SEPARATOR . $normalized);
-            if ($candidate && is_file($candidate) && str_starts_with($candidate, $storageRoot . DIRECTORY_SEPARATOR)) {
-                $fullOriginalPath = $candidate;
-            }
-        }
-
-        if (!$fullOriginalPath) {
-            $imagesRoot = realpath(public_path('images'));
-            $relImagesPath = str_starts_with($normalized, 'images/') ? substr($normalized, 7) : $normalized;
-            if ($imagesRoot) {
-                $candidate = realpath($imagesRoot . DIRECTORY_SEPARATOR . $relImagesPath);
-                if ($candidate && is_file($candidate) && str_starts_with($candidate, $imagesRoot . DIRECTORY_SEPARATOR)) {
-                    $fullOriginalPath = $candidate;
-                }
-            }
-        }
+        $fullOriginalPath = $this->resolveExistingImageFile($normalized);
 
         if (!$fullOriginalPath) {
             $placeholder = public_path('images/product-placeholder.svg');
-            if (file_exists($placeholder)) {
+            if (is_file($placeholder)) {
                 return response()->file($placeholder, [
                     'Content-Type' => 'image/svg+xml',
-                    'Cache-Control' => 'public, max-age=86400',
+                    'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+                    'Pragma' => 'no-cache',
                 ]);
             }
             return response('Image not found', 404);
@@ -66,16 +49,17 @@ class ImageOptimizerController extends Controller
             ]);
         }
 
-        // Cache directory
+        // Resolve writable cache directory (storage/app/public/cache -> system temp fallback)
         $cacheDir = storage_path('app/public/cache/' . $width);
-        if (!is_dir($cacheDir)) {
+        if (!is_dir($cacheDir) && !@mkdir($cacheDir, 0755, true)) {
+            $cacheDir = sys_get_temp_dir() . '/k71_img_cache/' . $width;
             @mkdir($cacheDir, 0755, true);
         }
 
-        $fileHash = md5($path . '_' . filemtime($fullOriginalPath));
-        $cacheFile = $cacheDir . '/' . $fileHash . '.webp';
+        $fileHash = md5($normalized . '_' . (@filemtime($fullOriginalPath) ?: 0) . '_' . $width);
+        $cacheFile = rtrim($cacheDir, '/\\') . DIRECTORY_SEPARATOR . $fileHash . '.webp';
 
-        if (file_exists($cacheFile)) {
+        if (is_file($cacheFile) && filesize($cacheFile) > 0) {
             return response()->file($cacheFile, [
                 'Content-Type' => 'image/webp',
                 'Cache-Control' => 'public, max-age=31536000, immutable',
@@ -83,10 +67,10 @@ class ImageOptimizerController extends Controller
             ]);
         }
 
-        // Generate optimized WebP
+        // Generate optimized WebP when GD supports WebP (AVIF/GIF fall back cleanly to original)
         $optimized = $this->createWebp($fullOriginalPath, $cacheFile, $width);
 
-        if ($optimized && file_exists($cacheFile)) {
+        if ($optimized && is_file($cacheFile) && filesize($cacheFile) > 0) {
             return response()->file($cacheFile, [
                 'Content-Type' => 'image/webp',
                 'Cache-Control' => 'public, max-age=31536000, immutable',
@@ -94,13 +78,50 @@ class ImageOptimizerController extends Controller
             ]);
         }
 
-        // Fallback to original
+        // Reliable fallback: serve original image file directly with proper content type
         return response()->file($fullOriginalPath, [
             'Cache-Control' => 'public, max-age=86400',
         ]);
     }
 
-    private function createWebp($sourcePath, $destinationPath, $targetWidth)
+    /**
+     * Resolve physical image file across Laravel storage, public/storage, docroot storage/, and public/images.
+     */
+    private function resolveExistingImageFile(string $normalized): ?string
+    {
+        $relImagesPath = str_starts_with($normalized, 'images/') ? substr($normalized, 7) : $normalized;
+
+        $candidates = [
+            ['root' => storage_path('app/public'), 'rel' => $normalized],
+            ['root' => public_path('storage'), 'rel' => $normalized],
+            ['root' => base_path('storage'), 'rel' => $normalized],
+            ['root' => public_path('images'), 'rel' => $relImagesPath],
+        ];
+
+        if (str_starts_with($normalized, 'uploads/')) {
+            $candidates[] = ['root' => public_path('uploads'), 'rel' => substr($normalized, 8)];
+            $candidates[] = ['root' => base_path('uploads'), 'rel' => substr($normalized, 8)];
+        }
+
+        foreach ($candidates as $entry) {
+            $root = @realpath($entry['root']);
+            if (!$root || !is_dir($root)) {
+                continue;
+            }
+            $rel = ltrim(str_replace('/', DIRECTORY_SEPARATOR, $entry['rel']), DIRECTORY_SEPARATOR);
+            if ($rel === '') {
+                continue;
+            }
+            $candidate = @realpath($root . DIRECTORY_SEPARATOR . $rel);
+            if ($candidate && is_file($candidate) && str_starts_with($candidate, $root . DIRECTORY_SEPARATOR)) {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+
+    private function createWebp(string $sourcePath, string $destinationPath, int $targetWidth): bool
     {
         if (!function_exists('imagecreatefromstring') || !function_exists('imagewebp')) {
             return false;
@@ -124,13 +145,11 @@ class ImageOptimizerController extends Controller
             return false;
         }
 
-        // Calculate proportional height
         $targetWidth = min($targetWidth, $origWidth);
-        $targetHeight = (int) round(($origHeight / $origWidth) * $targetWidth);
+        $targetHeight = max(1, (int) round(($origHeight / $origWidth) * $targetWidth));
 
         $dstImage = imagecreatetruecolor($targetWidth, $targetHeight);
 
-        // Preserve transparency for PNG / WebP
         imagealphablending($dstImage, false);
         imagesavealpha($dstImage, true);
         $transparent = imagecolorallocatealpha($dstImage, 255, 255, 255, 127);
@@ -143,6 +162,6 @@ class ImageOptimizerController extends Controller
         imagedestroy($srcImage);
         imagedestroy($dstImage);
 
-        return $success;
+        return (bool) $success;
     }
 }

@@ -223,4 +223,86 @@ class AdminSessionAndChatAutomationTest extends TestCase
 
         $this->artisan('k71:admin-automation-tick')->assertExitCode(0);
     }
+
+    public function test_admin_can_export_full_chat_sorted_old_to_new_in_one_file(): void
+    {
+        [$master, $safiya] = $this->makeAdminAndSafiya();
+        MessageController::ensureChatSchema();
+
+        $u1 = min($master->id, $safiya->id);
+        $u2 = max($master->id, $safiya->id);
+        $convId = DB::table('chat_conversations')->insertGetId([
+            'user_one_id' => $u1,
+            'user_two_id' => $u2,
+            'last_message_at' => '2026-12-13 20:10:00',
+            'status' => 'accepted',
+            'requested_by' => $master->id,
+        ]);
+
+        // Insert out-of-order timestamps/ids to prove strict chronological OLD -> NEW sorting
+        DB::table('chat_messages')->insert([
+            'conversation_id' => $convId,
+            'sender_id' => $safiya->id,
+            'body' => 'SECOND_NEW_MESSAGE',
+            'is_read' => 1,
+            'created_at' => '2026-12-13 20:05:00',
+        ]);
+        DB::table('chat_messages')->insert([
+            'conversation_id' => $convId,
+            'sender_id' => $master->id,
+            'body' => 'FIRST_OLD_MESSAGE',
+            'is_read' => 1,
+            'created_at' => '2026-12-12 09:00:00',
+        ]);
+        DB::table('chat_messages')->insert([
+            'conversation_id' => $convId,
+            'sender_id' => $master->id,
+            'body' => 'THIRD_LATEST_MESSAGE',
+            'is_read' => 0,
+            'created_at' => '2026-12-13 20:10:00',
+        ]);
+
+        $res = $this->actingAs($master)
+            ->withSession(['admin_2fa_passed' => true])
+            ->get(route('admin.session_activity.export_chat'));
+
+        $res->assertStatus(200);
+        $res->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
+        $content = $res->getContent();
+        $pos1 = strpos($content, 'FIRST_OLD_MESSAGE');
+        $pos2 = strpos($content, 'SECOND_NEW_MESSAGE');
+        $pos3 = strpos($content, 'THIRD_LATEST_MESSAGE');
+        $this->assertNotFalse($pos1);
+        $this->assertNotFalse($pos2);
+        $this->assertNotFalse($pos3);
+        $this->assertTrue($pos1 < $pos2 && $pos2 < $pos3, 'Chat export must be strictly sorted Old to New top-to-bottom.');
+    }
+
+    public function test_image_optimizer_resolves_public_storage_and_sets_no_store_on_missing_placeholder(): void
+    {
+        $testRel = 'products/test_optimizer_' . uniqid() . '.png';
+        $pubTarget = public_path('storage/' . $testRel);
+        @mkdir(dirname($pubTarget), 0775, true);
+
+        // Create a valid 1x1 PNG file in public/storage ONLY (not in storage/app/public)
+        $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+        file_put_contents($pubTarget, $pngBytes);
+
+        try {
+            $url = \App\Services\ImageService::url($testRel, 400);
+            $this->assertStringContainsString('/img-optimized/400/' . $testRel . '?v=2', $url);
+
+            $okRes = $this->get('/img-optimized/400/' . $testRel . '?v=2');
+            $okRes->assertStatus(200);
+            $this->assertNotEquals('image/svg+xml', (string) $okRes->headers->get('Content-Type'));
+        } finally {
+            @unlink($pubTarget);
+        }
+
+        // Truly missing image returns placeholder with no-store (never cached 24h)
+        $missRes = $this->get('/img-optimized/400/products/definitely_missing_' . uniqid() . '.jpg');
+        $missRes->assertStatus(200);
+        $missRes->assertHeader('Content-Type', 'image/svg+xml');
+        $this->assertStringContainsString('no-store', (string) $missRes->headers->get('Cache-Control'));
+    }
 }

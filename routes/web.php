@@ -512,6 +512,7 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
         Route::post('/send-now', [\App\Http\Controllers\Admin\SessionAutomationController::class, 'sendAutoMessageNow'])->name('send_now');
         Route::post('/close-stale', [\App\Http\Controllers\Admin\SessionAutomationController::class, 'closeStaleSessions'])->name('close_stale');
         Route::post('/logs/{sessionLog}/close', [\App\Http\Controllers\Admin\SessionAutomationController::class, 'closeSingleSession'])->name('close_one');
+        Route::get('/export-chat', [\App\Http\Controllers\Admin\SessionAutomationController::class, 'exportSafiyaChat'])->name('export_chat');
     });
 
     // Navigation & Mobile App Drawer Studio
@@ -623,20 +624,21 @@ Route::get('/storage/{path}', function ($path) {
         abort(404);
     }
 
-    $storageRoot = realpath(storage_path('app/public'));
-    $source = $storageRoot ? realpath($storageRoot . DIRECTORY_SEPARATOR . $normalized) : false;
-
-    if ($source && is_file($source) && str_starts_with($source, $storageRoot . DIRECTORY_SEPARATOR)) {
-        k71_sync_public_storage($normalized);
-        return response()->file($source);
+    foreach ([storage_path('app/public'), public_path('storage'), base_path('storage')] as $candidateRoot) {
+        $storageRoot = @realpath($candidateRoot);
+        $source = $storageRoot ? @realpath($storageRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $normalized)) : false;
+        if ($source && is_file($source) && str_starts_with($source, $storageRoot . DIRECTORY_SEPARATOR)) {
+            k71_sync_public_storage($normalized);
+            return response()->file($source);
+        }
     }
 
-    // 2. Return product placeholder SVG if file is missing
+    // 2. Return product placeholder SVG if file is missing (never cache placeholder)
     $placeholder = public_path('images/product-placeholder.svg');
     if (file_exists($placeholder)) {
         return response()->file($placeholder, [
             'Content-Type' => 'image/svg+xml',
-            'Cache-Control' => 'public, max-age=86400',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
         ]);
     }
 

@@ -134,12 +134,16 @@
                     </div>
                 </div>
 
-                <form action="{{ route('admin.session_activity.send_now') }}" method="POST" class="pt-1">
+                <form action="{{ route('admin.session_activity.send_now') }}" method="POST" class="pt-1 space-y-2">
                     @csrf
                     <button type="submit" class="w-full py-2 px-3 rounded-xl border border-zinc-200 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 transition cursor-pointer">
                         Send Message Test Now
                     </button>
                 </form>
+                <a href="{{ route('admin.session_activity.export_chat', ['sender_id' => $masterUser?->id, 'recipient_id' => $safiyaUser?->id]) }}"
+                   class="block w-full text-center py-2 px-3 rounded-xl bg-zinc-950 text-white text-xs font-semibold hover:bg-zinc-800 transition">
+                    Download Full Chat (Old → New .txt)
+                </a>
             </div>
 
             {{-- Toggle 3: Login / Logout Session Duration Tracking --}}
