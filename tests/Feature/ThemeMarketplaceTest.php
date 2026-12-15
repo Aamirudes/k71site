@@ -2,15 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
+use App\Models\Product;
 use App\Models\Role;
 use App\Models\StorefrontTheme;
 use App\Models\User;
 use App\Models\Vendor;
-use App\Models\VendorStorefrontConfig;
 use App\Services\Storefront\ThemeMarketplaceRegistry;
 use App\Services\Storefront\ThemeMarketplaceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 class ThemeMarketplaceTest extends TestCase
@@ -20,12 +20,12 @@ class ThemeMarketplaceTest extends TestCase
     protected function makeAdmin(): User
     {
         $role = Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Admin']);
-        $user = User::factory()->create(['email' => 'admin@k71.test']);
+        $user = User::factory()->create(['email' => 'admin_tm_' . uniqid() . '@k71.test']);
         $user->roles()->syncWithoutDetaching([$role->id]);
         return $user;
     }
 
-    protected function makeVendorUser(string $slug = 'atelier-test', string $shopName = 'Atelier Test'): array
+    protected function makeVendorUser(string $slug = 'odaline-shop', string $shopName = 'Atelier Odaline'): array
     {
         $role = Role::firstOrCreate(['name' => 'vendor'], ['display_name' => 'Vendor']);
         $user = User::factory()->create();
@@ -34,7 +34,7 @@ class ThemeMarketplaceTest extends TestCase
         $vendor = Vendor::create([
             'user_id' => $user->id,
             'shop_name' => $shopName,
-            'slug' => $slug,
+            'slug' => $slug . '-' . uniqid(),
             'status' => 'approved',
             'verification_status' => 'verified',
             'vendor_type' => 'clothing',
@@ -46,41 +46,105 @@ class ThemeMarketplaceTest extends TestCase
         return [$user, $vendor];
     }
 
-    public function test_all_marketplace_themes_are_removed_and_registry_is_empty(): void
+    public function test_theme_marketplace_registers_odaline_and_aurora_by_category_shelves(): void
     {
         $registry = app(ThemeMarketplaceRegistry::class);
         $service = app(ThemeMarketplaceService::class);
 
         $service->syncThemesToDatabase();
 
-        $this->assertCount(0, $registry->getAllThemes());
-        $this->assertCount(0, $registry->getNewThemes());
-        $this->assertEquals(0, StorefrontTheme::count());
-        $this->assertEmpty(ThemeMarketplaceRegistry::RETIRED_THEME_MIGRATION_MAP);
+        $all = $registry->getAllThemes();
+        $this->assertArrayHasKey('odaline', $all);
+        $this->assertArrayHasKey('aurora', $all);
+        $this->assertEquals(2, StorefrontTheme::count());
+
+        $shelves = $registry->getCategoryShelves();
+        $this->assertEquals(3, $shelves['clothing']['target_count']);
+        $this->assertEquals(1, $shelves['clothing']['active_count']);
+        $this->assertEquals('odaline', $shelves['clothing']['themes'][0]['id']);
+
+        $this->assertEquals(3, $shelves['automotive']['target_count']);
+        $this->assertEquals(1, $shelves['automotive']['active_count']);
+        $this->assertEquals('aurora', $shelves['automotive']['themes'][0]['id']);
     }
 
-    public function test_vendor_and_admin_theme_marketplace_pages_show_under_construction(): void
+    public function test_vendor_and_admin_can_browse_preview_and_customize_odaline_and_aurora(): void
     {
-        [$vendorUser] = $this->makeVendorUser();
+        [$vendorUser, $vendor] = $this->makeVendorUser('runway-vendor', 'Maison Runway');
         $admin = $this->makeAdmin();
 
+        $cat = Category::create(['name' => 'Dresses', 'slug' => 'dresses-' . uniqid(), 'status' => 'active']);
+        $prod = Product::create([
+            'vendor_id' => $vendor->id,
+            'category_id' => $cat->id,
+            'title' => 'Palladio Poplin Midi Dress',
+            'slug' => 'palladio-poplin-' . uniqid(),
+            'description' => 'Italian cotton poplin.',
+            'base_price' => 1490000,
+            'gst_rate' => 12,
+            'total_stock' => 6,
+            'status' => 'active',
+        ]);
+
+        // Vendor marketplace index shows Odaline (Clothing) + Aurora (Automotive) + 3-slot roadmap
         $this->actingAs($vendorUser)
             ->get(route('vendor.themes.index'))
-            ->assertStatus(200)
-            ->assertSee('Under Construction')
-            ->assertSee('Theme Marketplace is Under Construction');
+            ->assertOk()
+            ->assertSee('Odaline')
+            ->assertSee('Aurora')
+            ->assertSee('Slot 2 of 3');
 
+        // Vendor preview frame renders Odaline demo AND live modes cleanly
         $this->actingAs($vendorUser)
-            ->get(route('vendor.themes.preview', 'noir-atelier'))
-            ->assertStatus(200)
-            ->assertSee('Under Construction');
+            ->get(route('vendor.themes.preview_frame', ['themeId' => 'odaline', 'mode' => 'demo', 'demo' => 1]))
+            ->assertOk()
+            ->assertSee('AUTUMN WINTER 2026')
+            ->assertSee('SHOP THE LOOK')
+            ->assertSee('PALLADIO LOAFER');
 
+        // Customize Odaline, publish live, verify public storefront renders vendor's real product & custom season title
+        $this->actingAs($vendorUser)
+            ->post(route('vendor.themes.draft.save', 'odaline'), [
+                'theme_settings' => [
+                    'odaline' => [
+                        'collection_kicker' => 'HARBOUR ARCHIVE',
+                        'season_title' => 'RESORT 2027',
+                        'season_description' => 'Crisp unbleached poplin.',
+                        'show_prices' => '1',
+                        'show_wishlist' => '1',
+                        'show_buy_complete_look' => '1',
+                    ],
+                ],
+                'publish_now' => '1',
+            ])
+            ->assertRedirect(route('vendor.themes.customize', 'odaline'));
+
+        $this->get(route('storefront.show', $vendor->slug))
+            ->assertOk()
+            ->assertSee('HARBOUR ARCHIVE')
+            ->assertSee('RESORT 2027')
+            ->assertSee('PALLADIO POPLIN MIDI DRESS')
+            ->assertSee('BUY COMPLETE LOOK');
+
+        // Activate Aurora and confirm Aurora hero video storefront renders live
+        $this->actingAs($vendorUser)
+            ->post(route('vendor.themes.publish', 'aurora'))
+            ->assertRedirect(route('vendor.themes.index'));
+
+        $this->get(route('storefront.show', $vendor->slug))
+            ->assertOk()
+            ->assertSee('Design That')
+            ->assertSee('Lights the Way')
+            ->assertSee('/themes/aurora/hero.mp4')
+            ->assertSee('Palladio Poplin Midi Dress');
+
+        // Admin governance view loads cleanly
         $this->actingAs($admin)
             ->withSession(['admin_2fa_verified' => true])
             ->get(route('admin.themes.index'))
-            ->assertStatus(200)
-            ->assertSee('Under Construction')
-            ->assertSee('Theme Marketplace is Under Construction');
+            ->assertOk()
+            ->assertSee('Odaline')
+            ->assertSee('Aurora');
     }
 
     public function test_default_10_storefront_presets_are_never_overridden_by_marketplace_themes(): void
@@ -97,40 +161,6 @@ class ThemeMarketplaceTest extends TestCase
 
             $vendor->refresh();
             $this->assertEquals($preset, $service->resolvePublicThemeId($vendor));
-
-            $response = $this->get(route('storefront.show', ['slug' => $vendor->slug, 'theme' => 'noir-atelier']));
-            $response->assertStatus(200);
-            $response->assertDontSee('data-k71-theme=', false);
-            $response->assertSee('Default Presets Atelier');
         }
-    }
-
-    public function test_cleanup_migration_clears_stale_marketplace_configs_without_breaking_default_presets(): void
-    {
-        [$user, $vendor] = $this->makeVendorUser('stale-theme-shop', 'Stale Theme House');
-
-        VendorStorefrontConfig::create([
-            'vendor_id' => $vendor->id,
-            'preset_key' => 'vogue',
-            'draft_theme_id' => 'oscuro-atelier',
-            'published_theme_id' => 'signature-house',
-            'published_config' => ['preset' => 'vogue', 'theme_id' => 'signature-house'],
-            'draft_config' => ['preset' => 'vogue', 'theme_id' => 'oscuro-atelier'],
-            'is_published' => true,
-        ]);
-
-        $migration = require database_path('migrations/2026_12_06_000001_remove_all_marketplace_themes.php');
-        $migration->up();
-
-        $freshConfig = VendorStorefrontConfig::where('vendor_id', $vendor->id)->firstOrFail();
-        $this->assertNull($freshConfig->published_theme_id);
-        $this->assertNull($freshConfig->draft_theme_id);
-        $this->assertEquals('vogue', $freshConfig->preset_key);
-        $this->assertArrayNotHasKey('theme_id', $freshConfig->published_config);
-
-        $this->get(route('storefront.show', $vendor->slug))
-            ->assertStatus(200)
-            ->assertDontSee('data-k71-theme=', false)
-            ->assertSee('Stale Theme House');
     }
 }

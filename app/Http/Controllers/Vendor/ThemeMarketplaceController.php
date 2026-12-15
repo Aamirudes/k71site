@@ -3,11 +3,23 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
+use App\Models\StorefrontTheme;
+use App\Models\VendorThemeDraft;
+use App\Models\VendorThemeEntitlement;
 use App\Models\VendorThemeRequest;
+use App\Services\Storefront\ThemeMarketplaceRegistry;
+use App\Services\Storefront\ThemeMarketplaceService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ThemeMarketplaceController extends Controller
 {
+    public function __construct(
+        protected ThemeMarketplaceRegistry $registry,
+        protected ThemeMarketplaceService $service
+    ) {}
+
     public function index(Request $request)
     {
         $vendor = auth()->user()?->vendor;
@@ -15,48 +27,290 @@ class ThemeMarketplaceController extends Controller
             return redirect()->route('vendor.register');
         }
 
-        return view('vendor.themes.under-construction', [
+        $this->service->ensureSynced();
+
+        $activeCategory = strtolower(trim((string) $request->input('category', 'all')));
+        $search = trim((string) $request->input('q', ''));
+
+        $dbThemes = StorefrontTheme::where('is_visible_in_catalogue', true)
+            ->orderBy('sort_order')
+            ->get()
+            ->keyBy('theme_id');
+
+        $entitlements = VendorThemeEntitlement::where('vendor_id', $vendor->id)
+            ->get()
+            ->keyBy('theme_id');
+
+        $requests = VendorThemeRequest::where('vendor_id', $vendor->id)
+            ->whereNotIn('status', [VendorThemeRequest::STATUS_CANCELLED, VendorThemeRequest::STATUS_DECLINED])
+            ->latest()
+            ->get()
+            ->keyBy('theme_id');
+
+        $shelves = $this->registry->getCategoryShelves();
+        $activeThemeId = $this->service->resolvePublicThemeId($vendor);
+
+        $filteredShelves = [];
+        foreach ($shelves as $slug => $shelf) {
+            if ($activeCategory !== 'all' && $activeCategory !== $slug) {
+                continue;
+            }
+
+            if ($search !== '') {
+                $needle = mb_strtolower($search);
+                $shelf['themes'] = array_values(array_filter($shelf['themes'], function ($t) use ($needle, $shelf) {
+                    return str_contains(mb_strtolower($t['name'] ?? ''), $needle)
+                        || str_contains(mb_strtolower($t['tagline'] ?? ''), $needle)
+                        || str_contains(mb_strtolower($shelf['label']), $needle);
+                }));
+                if (empty($shelf['themes']) && !str_contains(mb_strtolower($shelf['label']), $needle)) {
+                    continue;
+                }
+            }
+
+            foreach ($shelf['themes'] as &$themeItem) {
+                $tid = $themeItem['id'];
+                $dbModel = $dbThemes->get($tid);
+                $themeItem['db'] = $dbModel;
+                $themeItem['is_free'] = $dbModel ? (bool) $dbModel->is_free : (bool) ($themeItem['is_free'] ?? true);
+                $themeItem['formatted_price'] = $dbModel ? $dbModel->formatted_price : 'Included';
+                $themeItem['is_entitled'] = $this->service->isVendorEntitled($vendor, $tid);
+                $themeItem['is_active'] = ($activeThemeId === $tid);
+                $themeItem['entitlement'] = $entitlements->get($tid);
+                $themeItem['open_request'] = $requests->get($tid);
+            }
+            unset($themeItem);
+
+            $filteredShelves[$slug] = $shelf;
+        }
+
+        return view('vendor.themes.index', [
             'vendor' => $vendor,
+            'shelves' => $filteredShelves,
+            'allCategories' => ThemeMarketplaceRegistry::CATEGORY_LABELS,
+            'activeCategory' => $activeCategory,
+            'search' => $search,
+            'activeThemeId' => $activeThemeId,
+            'totalLiveThemes' => $dbThemes->count(),
+            'targetPerCategory' => ThemeMarketplaceRegistry::CATEGORY_TARGET_THEMES,
         ]);
     }
 
     public function preview(Request $request, string $themeId)
     {
-        return $this->index($request);
+        $vendor = auth()->user()?->vendor;
+        if (!$vendor) {
+            return redirect()->route('vendor.register');
+        }
+
+        $cleanId = strtolower(trim($themeId));
+        $manifest = $this->registry->getManifest($cleanId);
+        if (!$manifest) {
+            return redirect()->route('vendor.themes.index')->with('error', 'Theme not found.');
+        }
+
+        $this->service->ensureSynced();
+        $dbTheme = StorefrontTheme::where('theme_id', $cleanId)->first();
+        $mode = $request->input('mode', 'demo'); // 'demo' shows built-in sample looks/products; 'live' uses vendor's real catalog
+        $isEntitled = $this->service->isVendorEntitled($vendor, $cleanId);
+        $activeThemeId = $this->service->resolvePublicThemeId($vendor);
+
+        return view('vendor.themes.preview', [
+            'vendor' => $vendor,
+            'manifest' => $manifest,
+            'dbTheme' => $dbTheme,
+            'themeId' => $cleanId,
+            'mode' => in_array($mode, ['demo', 'live'], true) ? $mode : 'demo',
+            'isEntitled' => $isEntitled,
+            'isActive' => ($activeThemeId === $cleanId),
+        ]);
     }
 
     public function previewFrame(Request $request, string $themeId)
     {
-        return $this->index($request);
+        $vendor = auth()->user()?->vendor;
+        if (!$vendor) {
+            abort(403);
+        }
+
+        $cleanId = strtolower(trim($themeId));
+        $viewName = 'storefront.themes.' . $cleanId . '.home';
+        if (!$this->registry->isNewTheme($cleanId) || !view()->exists($viewName)) {
+            abort(404);
+        }
+
+        $draft = VendorThemeDraft::where('vendor_id', $vendor->id)->where('theme_id', $cleanId)->first();
+        $config = $draft?->config_data ?: $this->registry->getDefaultConfig($cleanId, $vendor);
+
+        $forceDemo = $request->boolean('demo', true);
+        $products = Product::with(['images', 'category', 'variants'])
+            ->where('vendor_id', $vendor->id)
+            ->where('status', 'active')
+            ->latest()
+            ->take(24)
+            ->get();
+
+        if ($products->isNotEmpty() && $request->input('mode') === 'live') {
+            $forceDemo = false;
+        }
+
+        return view('storefront.themes.preview_shell', [
+            'vendor' => $vendor,
+            'themeView' => $viewName,
+            'config' => $config,
+            'products' => $products,
+            'forceDemo' => $forceDemo,
+        ]);
     }
 
     public function customize(Request $request, string $themeId)
     {
-        return $this->index($request);
-    }
+        $vendor = auth()->user()?->vendor;
+        if (!$vendor) {
+            return redirect()->route('vendor.register');
+        }
 
-    public function requestAccess(Request $request, string $themeId)
-    {
-        return redirect()->route('vendor.themes.index')->with('info', 'Theme Marketplace is currently under construction.');
-    }
+        $cleanId = strtolower(trim($themeId));
+        $manifest = $this->registry->getManifest($cleanId);
+        if (!$manifest) {
+            return redirect()->route('vendor.themes.index')->with('error', 'Theme not found.');
+        }
 
-    public function cancelRequest(VendorThemeRequest $themeRequest)
-    {
-        return redirect()->route('vendor.themes.index')->with('info', 'Theme Marketplace is currently under construction.');
+        $this->service->ensureSynced();
+        if (!$this->service->isVendorEntitled($vendor, $cleanId)) {
+            return redirect()->route('vendor.themes.index')->with('error', 'Request access first before customizing this paid theme.');
+        }
+
+        $draft = VendorThemeDraft::where('vendor_id', $vendor->id)->where('theme_id', $cleanId)->first();
+        $config = $this->registry->resolveEffectiveConfig($cleanId, $draft?->config_data, $vendor);
+
+        $vendorProducts = Product::with(['images'])
+            ->where('vendor_id', $vendor->id)
+            ->where('status', 'active')
+            ->latest()
+            ->take(60)
+            ->get();
+
+        $activeThemeId = $this->service->resolvePublicThemeId($vendor);
+
+        return view('vendor.themes.customize', [
+            'vendor' => $vendor,
+            'themeId' => $cleanId,
+            'manifest' => $manifest,
+            'config' => $config,
+            'vendorProducts' => $vendorProducts,
+            'isActive' => ($activeThemeId === $cleanId),
+        ]);
     }
 
     public function saveDraft(Request $request, string $themeId)
     {
-        return redirect()->route('vendor.themes.index')->with('info', 'Theme Marketplace is currently under construction.');
+        $vendor = auth()->user()?->vendor;
+        if (!$vendor) {
+            abort(403);
+        }
+
+        $cleanId = strtolower(trim($themeId));
+        $payload = $request->except(['_token', 'publish_now', 'look_files']);
+
+        // Handle optional transparent PNG/WebP model cutout uploads per Odaline look slot (0..7)
+        if ($cleanId === 'odaline' && $request->hasFile('look_files')) {
+            $files = $request->file('look_files');
+            if (is_array($files)) {
+                foreach ($files as $idx => $file) {
+                    if (!$file || !$file->isValid()) continue;
+                    $ext = strtolower($file->getClientOriginalExtension() ?: 'webp');
+                    if (!in_array($ext, ['png', 'webp', 'jpg', 'jpeg'], true)) continue;
+                    $storedPath = $file->store("vendors/{$vendor->id}/themes/odaline", 'public');
+                    if ($storedPath) {
+                        $payload['theme_settings']['odaline']['looks'][(int) $idx]['model_image'] = '/storage/' . ltrim($storedPath, '/');
+                    }
+                }
+            }
+        }
+
+        // Normalize checkbox toggles for unchecked HTML inputs
+        if ($cleanId === 'odaline') {
+            foreach (['show_prices', 'show_wishlist', 'show_buy_complete_look', 'show_film_grain'] as $toggleKey) {
+                $payload['theme_settings']['odaline'][$toggleKey] = $request->boolean("theme_settings.odaline.{$toggleKey}");
+            }
+        } elseif ($cleanId === 'aurora') {
+            $payload['theme_settings']['aurora']['use_car_emblem'] = $request->boolean('theme_settings.aurora.use_car_emblem');
+        }
+
+        $this->service->saveDraft($vendor, $cleanId, $payload);
+
+        if ($request->boolean('publish_now')) {
+            $this->service->publishTheme($vendor, $cleanId);
+            return redirect()->route('vendor.themes.customize', $cleanId)
+                ->with('success', 'Theme settings saved and published live to your storefront!');
+        }
+
+        return redirect()->route('vendor.themes.customize', $cleanId)
+            ->with('success', 'Theme draft saved cleanly. Click Preview or Publish Live whenever ready.');
     }
 
     public function resetDraft(string $themeId)
     {
-        return redirect()->route('vendor.themes.index')->with('info', 'Theme Marketplace is currently under construction.');
+        $vendor = auth()->user()?->vendor;
+        if (!$vendor) {
+            abort(403);
+        }
+
+        $cleanId = strtolower(trim($themeId));
+        $this->service->resetDraft($vendor, $cleanId);
+
+        return redirect()->route('vendor.themes.customize', $cleanId)
+            ->with('success', 'Reset theme settings cleanly back to Studio defaults.');
     }
 
     public function publish(string $themeId)
     {
-        return redirect()->route('vendor.themes.index')->with('info', 'Theme Marketplace is currently under construction.');
+        $vendor = auth()->user()?->vendor;
+        if (!$vendor) {
+            abort(403);
+        }
+
+        $cleanId = strtolower(trim($themeId));
+        try {
+            $this->service->publishTheme($vendor, $cleanId);
+            return redirect()->route('vendor.themes.index')
+                ->with('success', ucfirst($cleanId) . ' is now LIVE on your storefront!');
+        } catch (\Throwable $e) {
+            return redirect()->route('vendor.themes.index')
+                ->with('error', $e->getMessage());
+        }
+    }
+
+    public function requestAccess(Request $request, string $themeId)
+    {
+        $vendor = auth()->user()?->vendor;
+        if (!$vendor) {
+            return redirect()->route('vendor.register');
+        }
+
+        $cleanId = strtolower(trim($themeId));
+        try {
+            $req = $this->service->createRequest($vendor, $cleanId, $request->input('note'));
+            return redirect()->route('vendor.themes.index')
+                ->with('success', "Theme access request ({$req->reference_code}) submitted. Admin will review and activate shortly.");
+        } catch (\Throwable $e) {
+            return redirect()->route('vendor.themes.index')->with('error', $e->getMessage());
+        }
+    }
+
+    public function cancelRequest(VendorThemeRequest $themeRequest)
+    {
+        $vendor = auth()->user()?->vendor;
+        if (!$vendor || (int) $themeRequest->vendor_id !== (int) $vendor->id) {
+            abort(403);
+        }
+
+        try {
+            $this->service->cancelRequest($themeRequest, $vendor);
+            return redirect()->route('vendor.themes.index')->with('success', 'Theme request cancelled.');
+        } catch (\Throwable $e) {
+            return redirect()->route('vendor.themes.index')->with('error', $e->getMessage());
+        }
     }
 }

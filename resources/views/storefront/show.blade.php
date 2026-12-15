@@ -63,11 +63,22 @@
         ],
     ];
 
-    $rawKey = strtolower(trim((string)($config['preset'] ?? 'velora')));
-    $presetKey = app(\App\Services\Storefront\StorefrontPresetService::class)->normalizePresetKeyForVendor($rawKey, $vendor);
-    $presetView = 'storefront.presets.' . $presetKey;
-    if (!view()->exists($presetView)) {
-        $presetView = 'storefront.presets.velora';
+    $rawKey = strtolower(trim((string) ($config['theme_id'] ?? $config['preset'] ?? 'velora')));
+    $marketplaceService = app(\App\Services\Storefront\ThemeMarketplaceService::class);
+    $marketplaceRegistry = app(\App\Services\Storefront\ThemeMarketplaceRegistry::class);
+    $resolvedMarketplaceId = $marketplaceService->resolvePublicThemeId($vendor);
+    $isMarketplaceTheme = $marketplaceRegistry->isNewTheme($resolvedMarketplaceId)
+        && view()->exists('storefront.themes.' . $resolvedMarketplaceId . '.home');
+
+    if ($isMarketplaceTheme) {
+        $presetKey = $resolvedMarketplaceId;
+        $presetView = 'storefront.themes.' . $resolvedMarketplaceId . '.home';
+    } else {
+        $presetKey = app(\App\Services\Storefront\StorefrontPresetService::class)->normalizePresetKeyForVendor($rawKey, $vendor);
+        $presetView = 'storefront.presets.' . $presetKey;
+        if (!view()->exists($presetView)) {
+            $presetView = 'storefront.presets.velora';
+        }
     }
 
     // Google Fonts selection

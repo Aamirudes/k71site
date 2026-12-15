@@ -1,0 +1,106 @@
+{
+  "collection_kicker": "SALT LINE",
+  "season_title": "AUTUMN WINTER 2026",
+  "season_description": "Salt Line: wool and linen softened by sea air, cut long and loose for the walk home along the harbour wall.",
+  "journal_label": "JOURNAL",
+  "brand_name": "ODALINE",
+  "looks": [
+    {
+      "index": 1,
+      "code": "LOOK 01",
+      "title": "Harbour Overcoat & Wool Flannel",
+      "caption": "Double-faced camel wool draped over ribbed bone knitwear and slate suiting.",
+      "model_image": "/themes/odaline/demo/looks/look-01.webp",
+      "product_ids": ["od-01", "od-02", "od-03"]
+    },
+    {
+      "index": 2,
+      "code": "LOOK 02",
+      "title": "Raw Linen & Pleated Column",
+      "caption": "Undyed Belgian flax blazer tailored softly over floor-grazing sand silk.",
+      "model_image": "/themes/odaline/demo/looks/look-02.webp",
+      "product_ids": ["od-04", "od-05", "od-06"]
+    },
+    {
+      "index": 3,
+      "code": "LOOK 03",
+      "title": "Salt Line Poplin Silhouette",
+      "caption": "Voluminous balloon-sleeve optical white poplin anchored with olive saddlery.",
+      "model_image": "/themes/odaline/demo/looks/look-03.webp",
+      "product_ids": ["od-07", "od-08", "od-09", "od-10"]
+    },
+    {
+      "index": 4,
+      "code": "LOOK 04",
+      "title": "Storm Duster & Tailored Charcoal",
+      "caption": "Architectural full-length wool duster paired with relaxed wide-pleat trousers.",
+      "model_image": "/themes/odaline/demo/looks/look-04.webp",
+      "product_ids": ["od-11", "od-12", "od-13"]
+    },
+    {
+      "index": 5,
+      "code": "LOOK 05",
+      "title": "Butter Cashmere & Ivory Skirt",
+      "caption": "Fine-gauge warm saffron knit layered above fluid bias-cut cream linen.",
+      "model_image": "/themes/odaline/demo/looks/look-05.webp",
+      "product_ids": ["od-14", "od-15", "od-16"]
+    },
+    {
+      "index": 6,
+      "code": "LOOK 06",
+      "title": "Stonehouse Relaxed Suiting",
+      "caption": "Unstructured warm taupe tailoring built for coastal light and easy movement.",
+      "model_image": "/themes/odaline/demo/looks/look-06.webp",
+      "product_ids": ["od-17", "od-18", "od-19"]
+    },
+    {
+      "index": 7,
+      "code": "LOOK 07",
+      "title": "Oxblood Silk Pleated Column",
+      "caption": "Sun-washed mineral silk falling cleanly to low sculpted calfskin boots.",
+      "model_image": "/themes/odaline/demo/looks/look-07.webp",
+      "product_ids": ["od-20", "od-21"]
+    },
+    {
+      "index": 8,
+      "code": "LOOK 08",
+      "title": "Espresso Trench & Atelier Carryall",
+      "caption": "Water-resistant storm gabardine worn long with hand-stitched saddle luggage.",
+      "model_image": "/themes/odaline/demo/looks/look-08.webp",
+      "product_ids": ["od-22", "od-23", "od-24"]
+    }
+  ],
+  "products": [
+    { "id": "od-01", "title": "HARBOUR DOUBLE-FACED OVERCOAT", "category": "Outerwear", "price_paise": 2850000, "image": "/themes/odaline/demo/products/coat.webp" },
+    { "id": "od-02", "title": "SLATE VIRGIN WOOL TROUSER", "category": "Trousers", "price_paise": 1180000, "image": "/themes/odaline/demo/products/trousers.webp" },
+    { "id": "od-03", "title": "CALFSKIN SQUARE LOAFER", "category": "Footwear", "price_paise": 1420000, "image": "/themes/odaline/demo/products/loafer.webp" },
+
+    { "id": "od-04", "title": "BELGIAN FLAX SCULPTED BLAZER", "category": "Tailoring", "price_paise": 1950000, "image": "/themes/odaline/demo/products/blazer.webp" },
+    { "id": "od-05", "title": "PLEATED SAND COLUMN SKIRT", "category": "Skirts", "price_paise": 1240000, "image": "/themes/odaline/demo/products/skirt.webp" },
+    { "id": "od-06", "title": "ATELIER SUEDE POUCH TOTE", "category": "Bags", "price_paise": 1680000, "image": "/themes/odaline/demo/products/tote.webp" },
+
+    { "id": "od-07", "title": "PALLADIO LOAFER", "category": "Footwear", "price_paise": 1390000, "image": "/themes/odaline/demo/products/loafer.webp" },
+    { "id": "od-08", "title": "BALLOON-SLEEVE MIDI DRESS", "category": "Dresses", "price_paise": 1840000, "image": "/themes/odaline/demo/products/dress.webp" },
+    { "id": "od-09", "title": "SADDLERY PIN BELT", "category": "Leather Goods", "price_paise": 540000, "image": "/themes/odaline/demo/products/belt.webp" },
+    { "id": "od-10", "title": "EAST-WEST ATELIER TOTE", "category": "Bags", "price_paise": 1760000, "image": "/themes/odaline/demo/products/tote.webp" },
+
+    { "id": "od-11", "title": "CHARCOAL STORM DUSTER COAT", "category": "Outerwear", "price_paise": 3120000, "image": "/themes/odaline/demo/products/trench.webp" },
+    { "id": "od-12", "title": "PLEATED FLANNEL WIDE PANT", "category": "Trousers", "price_paise": 1220000, "image": "/themes/odaline/demo/products/trousers.webp" },
+    { "id": "od-13", "title": "OVAL SHELL FRAME SUNGLASSES", "category": "Optics", "price_paise": 680000, "image": "/themes/odaline/demo/products/sunglasses.webp" },
+
+    { "id": "od-14", "title": "BUTTER CASHMERE KNIT", "category": "Knitwear", "price_paise": 1490000, "image": "/themes/odaline/demo/products/knit.webp" },
+    { "id": "od-15", "title": "BIAS LINEN COLUMN SKIRT", "category": "Skirts", "price_paise": 1160000, "image": "/themes/odaline/demo/products/skirt.webp" },
+    { "id": "od-16", "title": "SOFT CALF FLAT SLIPPER", "category": "Footwear", "price_paise": 1250000, "image": "/themes/odaline/demo/products/loafer.webp" },
+
+    { "id": "od-17", "title": "STONEHOUSE RELAXED JACKET", "category": "Tailoring", "price_paise": 2140000, "image": "/themes/odaline/demo/products/blazer.webp" },
+    { "id": "od-18", "title": "RAW WOOL DRAWSTRING PANT", "category": "Trousers", "price_paise": 1090000, "image": "/themes/odaline/demo/products/trousers.webp" },
+    { "id": "od-19", "title": "GRAINED OLIVE WAIST BELT", "category": "Leather Goods", "price_paise": 520000, "image": "/themes/odaline/demo/products/belt.webp" },
+
+    { "id": "od-20", "title": "OXBLOOD CALF ANKLE BOOT", "category": "Footwear", "price_paise": 1980000, "image": "/themes/odaline/demo/products/boots.webp" },
+    { "id": "od-21", "title": "DRAPED POPLIN SHIFT DRESS", "category": "Dresses", "price_paise": 1690000, "image": "/themes/odaline/demo/products/dress.webp" },
+
+    { "id": "od-22", "title": "ESPRESSO GABARDINE TRENCH", "category": "Outerwear", "price_paise": 2940000, "image": "/themes/odaline/demo/products/trench.webp" },
+    { "id": "od-23", "title": "ARCHITECTURAL CABAS TOTE", "category": "Bags", "price_paise": 1890000, "image": "/themes/odaline/demo/products/tote.webp" },
+    { "id": "od-24", "title": "CHAMPAGNE WIRE SUNGLASSES", "category": "Optics", "price_paise": 640000, "image": "/themes/odaline/demo/products/sunglasses.webp" }
+  ]
+}

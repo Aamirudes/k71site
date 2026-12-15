@@ -60,23 +60,68 @@ class ThemeMarketplaceService
     ) {}
 
     /**
-     * All marketplace themes are removed while Theme Marketplace is under construction.
-     * Clears any residual catalogue rows safely without altering default 10 vendor presets.
+     * Synchronize registered Theme Marketplace themes (e.g., Odaline, Aurora) idempotently into storefront_themes
+     * while preserving Admin pricing/availability overrides and keeping default 10 vendor presets intact.
      */
     public function syncThemesToDatabase(): void
     {
         $this->registry->clearRemovedCache();
-        if (StorefrontTheme::count() > 0) {
-            StorefrontTheme::query()->delete();
+        $all = $this->registry->getAllThemes();
+        $activeIds = array_keys($all);
+
+        if (empty($activeIds)) {
+            if (StorefrontTheme::count() > 0) {
+                StorefrontTheme::query()->delete();
+            }
+            return;
+        }
+
+        // Clean up any retired old marketplace entries that are no longer registered
+        StorefrontTheme::whereNotIn('theme_id', $activeIds)->delete();
+
+        foreach ($all as $themeId => $def) {
+            $existing = StorefrontTheme::where('theme_id', $themeId)->first();
+            $attrs = [
+                'slug' => $def['slug'] ?? $themeId,
+                'name' => $def['name'] ?? ucfirst($themeId),
+                'category' => $def['category'] ?? 'clothing',
+                'compatible_categories' => $def['compatible_categories'] ?? ['clothing'],
+                'design_attributes' => $def['design_attributes'] ?? [],
+                'tagline' => $def['tagline'] ?? '',
+                'description' => $def['description'] ?? '',
+                'version' => $def['version'] ?? '1.0.0',
+                'is_legacy' => false,
+                'implementation_status' => $def['implementation_status'] ?? 'ready',
+                'qa_verified' => (bool) ($def['qa_verified'] ?? true),
+                'preview_thumbnail' => $def['preview_thumbnail'] ?? null,
+                'sort_order' => (int) ($def['sort_order'] ?? 1),
+            ];
+
+            if (!$existing) {
+                $attrs['theme_id'] = $themeId;
+                $attrs['is_free'] = (bool) ($def['is_free'] ?? true);
+                $attrs['is_visible_in_catalogue'] = true;
+                $attrs['is_available_for_request'] = true;
+                $attrs['is_featured'] = (bool) ($def['is_featured'] ?? false);
+                $attrs['is_preview_enabled'] = true;
+                $attrs['price_paise'] = (int) ($def['price_paise'] ?? 199900);
+                $attrs['currency'] = 'INR';
+                StorefrontTheme::create($attrs);
+            } else {
+                $existing->update($attrs);
+            }
         }
     }
 
     /**
-     * Ensure catalogue matches active registry state (empty while under construction).
+     * Ensure catalogue is synced at least once per lifecycle without unnecessary writes.
      */
     public function ensureSynced(): void
     {
-        $this->syncThemesToDatabase();
+        $expectedCount = count($this->registry->getAllThemes());
+        if (StorefrontTheme::count() !== $expectedCount) {
+            $this->syncThemesToDatabase();
+        }
     }
 
     /**
@@ -241,7 +286,9 @@ class ThemeMarketplaceService
     }
 
     /**
-     * Resolve the active published preset ID for a public storefront strictly from the default 10 presets.
+     * Resolve the active published theme ID for a public storefront.
+     * Supports registered Marketplace themes (Odaline, Aurora) if active & entitled,
+     * otherwise cleanly resolves to one of the 10 default storefront presets.
      */
     public function resolvePublicThemeId(Vendor $vendor): string
     {
@@ -249,12 +296,22 @@ class ThemeMarketplaceService
             ? $vendor->storefrontConfig
             : $vendor->storefrontConfig()->first();
 
-        $candidate = $configRecord?->published_config['preset']
+        $candidate = $configRecord?->published_theme_id
+            ?? $configRecord?->published_config['theme_id']
+            ?? $configRecord?->published_config['preset']
             ?? $configRecord?->preset_key
             ?? $vendor->layout_preset
             ?? 'velora';
 
         $clean = strtolower(trim((string) $candidate));
+
+        if ($this->registry->isNewTheme($clean)) {
+            $this->ensureSynced();
+            if ($this->isVendorEntitled($vendor, $clean)) {
+                return $clean;
+            }
+            return app(StorefrontPresetService::class)->normalizePresetKeyForVendor((string) ($vendor->layout_preset ?? 'velora'), $vendor);
+        }
 
         return app(StorefrontPresetService::class)->normalizePresetKeyForVendor($clean, $vendor);
     }

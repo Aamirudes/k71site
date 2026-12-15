@@ -1,0 +1,74 @@
+{
+  "id": "odaline",
+  "name": "Odaline — 3D Runway Lookbook",
+  "version": "1.0.0",
+  "author": "K71 Atelier Studio",
+  "category": "clothing",
+  "category_slot": 1,
+  "category_target_count": 3,
+  "compatible_categories": ["clothing", "fashion", "footwear", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 299900,
+  "tagline": "A shoppable 3D runway queue where eight looks emerge through studio fog alongside a lockstep looping piece rail.",
+  "description": "Mobile-first quiet-luxury runway storefront inspired by editorial European houses. Features a receding perspective model queue driven by a unified progress engine (drag, touch swipe, wheel, arrow keys, inertia), synced vertical desktop / horizontal mobile product piece rail, bottom-sheet Buy Complete Look drawer, film grain, atmospheric mist, and full K71 catalog & cart integration below the fold.",
+  "preview_images": {
+    "desktop": "/themes/odaline/demo/preview-desktop.webp",
+    "mobile": "/themes/odaline/demo/preview-mobile.webp"
+  },
+  "design_tokens": {
+    "ivory": "#F4EFE8",
+    "sand": "#E6DCCD",
+    "nav_surface": "#FAF8F4",
+    "ink": "#14110F",
+    "muted": "#6F6860",
+    "hairline": "rgba(20, 17, 15, 0.12)",
+    "accent": "#9A845C",
+    "font_display": "Jost",
+    "font_editorial": "Cormorant Garamond"
+  },
+  "sections": [
+    { "id": "nav", "label": "Slim Hairline Header & Bag Drawer", "enabled": true },
+    { "id": "runway_hero", "label": "3D Receding Runway Lookbook & Synced Rail", "enabled": true },
+    { "id": "look_sheet", "label": "Shop the Look Bottom Sheet & Full Look Checkout", "enabled": true },
+    { "id": "catalog_archive", "label": "Below-the-Fold Storefront Catalog & Filters", "enabled": true },
+    { "id": "journal_story", "label": "Editorial Collection Essay", "enabled": true },
+    { "id": "footer", "label": "Quiet-Luxury Minimal Footer", "enabled": true }
+  ],
+  "settings_schema": [
+    {
+      "group": "identity",
+      "label": "Collection & Season Identity",
+      "fields": [
+        { "key": "wordmark_override", "type": "text", "label": "Top Bar Wordmark (optional override)", "default": "", "placeholder": "Uses your Store Name by default" },
+        { "key": "collection_kicker", "type": "text", "label": "Collection Micro Label", "default": "SALT LINE", "maxlength": 40 },
+        { "key": "season_title", "type": "text", "label": "Season Title", "default": "AUTUMN WINTER 2026", "maxlength": 60 },
+        { "key": "season_description", "type": "textarea", "label": "Editorial Description", "default": "Salt Line: wool and linen softened by sea air, cut long and loose for the walk home along the harbour wall.", "maxlength": 240 },
+        { "key": "journal_label", "label": "Left Nav Link Label", "default": "JOURNAL", "maxlength": 24 },
+        { "key": "accent_color", "type": "color", "label": "Muted Gold Accent Color", "default": "#9A845C" }
+      ]
+    },
+    {
+      "group": "features",
+      "label": "Runway Commerce Toggles",
+      "fields": [
+        { "key": "show_prices", "type": "toggle", "label": "Show Item Prices on Product Rail", "default": true },
+        { "key": "show_wishlist", "type": "toggle", "label": "Enable Heart Wishlist Buttons", "default": true },
+        { "key": "show_buy_complete_look", "type": "toggle", "label": "Enable \"Buy Complete Look\" Bundle Action", "default": true },
+        { "key": "show_film_grain", "type": "toggle", "label": "Enable Subtle Analog Film Grain & Fog Drift", "default": true },
+        { "key": "initial_look_index", "type": "number", "label": "Initial Active Look (1–8)", "min": 1, "max": 8, "default": 3 }
+      ]
+    },
+    {
+      "group": "looks",
+      "label": "Runway Queue (Up to 8 Looks)",
+      "max_items": 8,
+      "item_fields": [
+        { "key": "title", "type": "text", "label": "Look Title" },
+        { "key": "caption", "type": "text", "label": "Short Styling Note" },
+        { "key": "model_image", "type": "image", "label": "Cutout Model Image (Transparent PNG/WebP recommended)" },
+        { "key": "product_ids", "type": "product_multi", "label": "Ordered Products in This Look" }
+      ]
+    }
+  ]
+}

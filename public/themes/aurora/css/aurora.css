@@ -1,0 +1,315 @@
+/* ============================================================================
+   AURORA — Pixel-Faithful Dark Ambient Video Hero & Studio Catalog
+   Mobile-First, Scoped under .aurora-root
+   ============================================================================ */
+
+.aurora-root {
+  --au-bg: #000000;
+  --au-surface: #0a0d0c;
+  --au-text: #ffffff;
+  --au-muted: rgba(255, 255, 255, 0.6);
+  --au-accent: #10b981;
+  --au-accent-deep: #047857;
+  --au-font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --au-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  background-color: var(--au-bg);
+  color: var(--au-text);
+  font-family: var(--au-font-body);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.aurora-root *,
+.aurora-root *::before,
+.aurora-root *::after {
+  box-sizing: border-box;
+}
+
+@keyframes auFadeDown {
+  from { opacity: 0; transform: translate3d(0, -16px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes auFadeUp {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.au-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  animation: auFadeDown 0.6s ease-out both;
+}
+
+.au-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.au-nav-links {
+  display: none;
+  align-items: center;
+  gap: 30px;
+}
+
+.au-nav-link {
+  font-size: 14px;
+  font-weight: 500;
+  font-family: var(--au-font-body);
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.au-nav-link:hover {
+  color: #ffffff;
+}
+
+.au-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.au-contact-pill {
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--au-font-body);
+  color: #111111;
+  text-decoration: none;
+  background: #ffffff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.au-contact-pill:hover {
+  transform: scale(1.04);
+}
+
+.au-contact-pill:active {
+  transform: scale(0.97);
+}
+
+.au-hero {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: #040706;
+}
+
+.au-hero-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: flex-start;
+  padding-top: 20vh;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.au-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 999px;
+  padding: 6px 16px 6px 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  width: fit-content;
+  animation: auFadeUp 0.7s 0.1s ease-out both;
+}
+
+.au-h1 {
+  font-family: var(--au-font-display);
+  font-weight: 500;
+  font-size: clamp(2.4rem, 4.6vw, 4.1rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin-top: 22px;
+  max-width: 560px;
+  animation: auFadeUp 0.8s 0.25s ease-out both;
+}
+
+.au-sub {
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: var(--au-font-body);
+  max-width: 340px;
+  animation: auFadeUp 0.8s 0.42s ease-out both;
+}
+
+.au-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 30px;
+  animation: auFadeUp 0.8s 0.58s ease-out both;
+}
+
+.au-btn-dark {
+  min-height: 46px;
+  padding: 13px 26px;
+  border-radius: 999px;
+  background: #0a0a0a;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--au-font-body);
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  display: inline-flex;
+  align-items: center;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.au-btn-dark:hover {
+  transform: scale(1.03);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.au-btn-play {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.au-btn-play:hover {
+  transform: scale(1.08);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.au-socials {
+  position: absolute;
+  bottom: 28px;
+  left: 24px;
+  z-index: 10;
+  display: flex;
+  gap: 10px;
+}
+
+.au-social-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.au-social-icon:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+/* Catalog Section Below Hero */
+.au-catalog {
+  background: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(16, 185, 129, 0.10), transparent 70%), #050707;
+  padding: 72px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.au-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.au-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.au-card:hover {
+  border-color: rgba(16, 185, 129, 0.42);
+  transform: translateY(-2px);
+}
+
+@media (min-width: 768px) {
+  .au-nav {
+    padding: 26px 44px;
+  }
+
+  .au-nav-left {
+    gap: 44px;
+  }
+
+  .au-nav-links {
+    display: flex;
+  }
+
+  .au-contact-pill {
+    padding: 11px 24px;
+    font-size: 14px;
+  }
+
+  .au-hero-content {
+    padding-top: 24vh;
+    padding-left: 64px;
+    padding-right: 24px;
+  }
+
+  .au-socials {
+    bottom: 34px;
+    left: 64px;
+  }
+
+  .au-catalog {
+    padding: 88px 64px;
+  }
+
+  .au-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .au-nav,
+  .au-badge,
+  .au-h1,
+  .au-sub,
+  .au-cta-row {
+    animation: none !important;
+  }
+}

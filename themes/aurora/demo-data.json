@@ -1,0 +1,56 @@
+{
+  "brand_name": "AURORA",
+  "badge_prefix": "We're trusted by",
+  "badge_strong": "teams worldwide",
+  "hero_title_line_1": "Design That",
+  "hero_title_line_2": "Lights the Way",
+  "hero_subtitle": "Aurora helps modern brands craft interfaces that feel effortless and alive.",
+  "primary_cta_label": "Get Started",
+  "nav_cta_label": "Contact Us",
+  "hero_video_url": "/themes/aurora/hero.mp4",
+  "nav_links": ["Product", "Pricing", "Docs", "Contact"],
+  "products": [
+    {
+      "id": "demo-au-01",
+      "title": "AERO-01 MONOLITH DASH CLUSTER",
+      "category": "Cockpit Hardware",
+      "price_paise": 4850000,
+      "badge": "FLAGSHIP"
+    },
+    {
+      "id": "demo-au-02",
+      "title": "SOLARIS MATTE CARBON STEERING RIM",
+      "category": "Interior Trim",
+      "price_paise": 3290000,
+      "badge": "EDITION 26"
+    },
+    {
+      "id": "demo-au-03",
+      "title": "DESERT TOURER FORGED ALLOY SET",
+      "category": "Performance",
+      "price_paise": 8900000,
+      "badge": "FORGED"
+    },
+    {
+      "id": "demo-au-04",
+      "title": "AMBER PORTAL AMBIENT LIGHT BAR",
+      "category": "Lighting",
+      "price_paise": 1450000,
+      "badge": "NEW"
+    },
+    {
+      "id": "demo-au-05",
+      "title": "NOIR ALCANTARA TRAVEL KIT",
+      "category": "Accessories",
+      "price_paise": 1120000,
+      "badge": "STUDIO"
+    },
+    {
+      "id": "demo-au-06",
+      "title": "PRECISION DRIVE KEY FOB CASE",
+      "category": "Accessories",
+      "price_paise": 690000,
+      "badge": "ANODIZED"
+    }
+  ]
+}
