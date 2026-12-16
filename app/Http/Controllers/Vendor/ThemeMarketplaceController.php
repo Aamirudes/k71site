@@ -109,21 +109,15 @@ class ThemeMarketplaceController extends Controller
             return redirect()->route('vendor.themes.index')->with('error', 'Theme not found.');
         }
 
-        $this->service->ensureSynced();
-        $dbTheme = StorefrontTheme::where('theme_id', $cleanId)->first();
-        $mode = $request->input('mode', 'demo'); // 'demo' shows built-in sample looks/products; 'live' uses vendor's real catalog
-        $isEntitled = $this->service->isVendorEntitled($vendor, $cleanId);
-        $activeThemeId = $this->service->resolvePublicThemeId($vendor);
+        // Open real storefront preview in new tab using vendor's own brand & catalog by default
+        if ($request->input('mode') !== 'demo') {
+            return redirect()->away($vendor->storefrontUrl([
+                'preview' => 1,
+                'preview_theme' => $cleanId,
+            ]));
+        }
 
-        return view('vendor.themes.preview', [
-            'vendor' => $vendor,
-            'manifest' => $manifest,
-            'dbTheme' => $dbTheme,
-            'themeId' => $cleanId,
-            'mode' => in_array($mode, ['demo', 'live'], true) ? $mode : 'demo',
-            'isEntitled' => $isEntitled,
-            'isActive' => ($activeThemeId === $cleanId),
-        ]);
+        return redirect()->route('vendor.themes.preview_frame', ['themeId' => $cleanId, 'mode' => 'demo', 'demo' => 1]);
     }
 
     public function previewFrame(Request $request, string $themeId)
@@ -211,7 +205,7 @@ class ThemeMarketplaceController extends Controller
         }
 
         $cleanId = strtolower(trim($themeId));
-        $payload = $request->except(['_token', 'publish_now', 'look_files']);
+        $payload = $request->except(['_token', 'publish_now', 'look_files', 'aurora_hero_file', 'scarf_hero_file']);
 
         // Handle optional transparent PNG/WebP model cutout uploads per Odaline look slot (0..7)
         if ($cleanId === 'odaline' && $request->hasFile('look_files')) {
@@ -229,13 +223,39 @@ class ThemeMarketplaceController extends Controller
             }
         }
 
+        // Handle Aurora Image / Animated GIF hero upload (NO mp4/video allowed)
+        if ($cleanId === 'aurora' && $request->hasFile('aurora_hero_file')) {
+            $file = $request->file('aurora_hero_file');
+            if ($file && $file->isValid()) {
+                $ext = strtolower($file->getClientOriginalExtension() ?: 'webp');
+                if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
+                    $storedPath = $file->store("vendors/{$vendor->id}/themes/aurora", 'public');
+                    if ($storedPath) {
+                        $payload['theme_settings']['aurora']['hero_bg_image'] = '/storage/' . ltrim($storedPath, '/');
+                    }
+                }
+            }
+        }
+
+        // Handle Scarf footwear hero cutout upload
+        if ($cleanId === 'scarf' && $request->hasFile('scarf_hero_file')) {
+            $file = $request->file('scarf_hero_file');
+            if ($file && $file->isValid()) {
+                $ext = strtolower($file->getClientOriginalExtension() ?: 'webp');
+                if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                    $storedPath = $file->store("vendors/{$vendor->id}/themes/scarf", 'public');
+                    if ($storedPath) {
+                        $payload['theme_settings']['scarf']['hero_shoe_image'] = '/storage/' . ltrim($storedPath, '/');
+                    }
+                }
+            }
+        }
+
         // Normalize checkbox toggles for unchecked HTML inputs
         if ($cleanId === 'odaline') {
             foreach (['show_prices', 'show_wishlist', 'show_buy_complete_look', 'show_film_grain'] as $toggleKey) {
                 $payload['theme_settings']['odaline'][$toggleKey] = $request->boolean("theme_settings.odaline.{$toggleKey}");
             }
-        } elseif ($cleanId === 'aurora') {
-            $payload['theme_settings']['aurora']['use_car_emblem'] = $request->boolean('theme_settings.aurora.use_car_emblem');
         }
 
         $this->service->saveDraft($vendor, $cleanId, $payload);

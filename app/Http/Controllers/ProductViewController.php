@@ -12,10 +12,16 @@ class ProductViewController extends Controller
 {
     public function show($slug)
     {
-        $product = Product::with(['vendor.settings', 'images', 'variants', 'category', 'reviews.user', 'modifiers', 'gigPackages'])
+        $product = Product::with(['vendor.settings', 'vendor.storefrontConfig', 'images', 'variants', 'category', 'reviews.user', 'modifiers', 'gigPackages'])
             ->where('slug', $slug)
             ->where('status', 'active')
             ->firstOrFail();
+
+        return $this->renderProductResponse(request(), $product);
+    }
+
+    public function renderProductResponse(Request $request, Product $product)
+    {
 
         $visibility = app(VisibilityService::class);
         $isOwnerOrAdmin = auth()->check() && (auth()->user()->vendor?->id === $product->vendor_id || auth()->user()->hasRole('admin'));
@@ -172,6 +178,45 @@ class ProductViewController extends Controller
         $relatedProducts = $recommendations->getRelatedProducts($product, 4);
         $boughtTogetherProducts = $recommendations->getFrequentlyBoughtTogether($product, 4);
         $recentlyViewedProducts = $recommendations->getRecentlyViewed((int) $product->id, 4);
+
+        $vendor = $product->vendor;
+        if ($vendor && !$vendor->relationLoaded('storefrontConfig')) {
+            $vendor->load('storefrontConfig');
+        }
+
+        // Dispatch per-theme dedicated Product Detail Page for Marketplace themes (including owner preview sessions)
+        if ($vendor) {
+            $registry = app(\App\Services\Storefront\ThemeMarketplaceRegistry::class);
+            $marketplaceService = app(\App\Services\Storefront\ThemeMarketplaceService::class);
+            $activeThemeId = $marketplaceService->resolvePublicThemeId($vendor);
+            $config = $vendor->getStorefrontConfig(false);
+
+            $canPreview = auth()->check() && (auth()->user()->vendor?->id === $vendor->id || auth()->user()->hasRole('admin'));
+            $requestedPreview = strtolower(trim((string) ($request->input('preview_theme') ?: session('k71_preview_theme_' . $vendor->id, ''))));
+            if ($canPreview && $requestedPreview !== '' && $registry->isNewTheme($requestedPreview)) {
+                $activeThemeId = $requestedPreview;
+                $draft = \App\Models\VendorThemeDraft::where('vendor_id', $vendor->id)->where('theme_id', $activeThemeId)->first();
+                $config = $registry->resolveEffectiveConfig($activeThemeId, $draft?->config_data, $vendor);
+            }
+
+            if ($registry->isNewTheme($activeThemeId) && view()->exists("storefront.themes.{$activeThemeId}.product")) {
+                return view('storefront.themes.product_shell', [
+                    'themeId' => $activeThemeId,
+                    'themeProductView' => "storefront.themes.{$activeThemeId}.product",
+                    'vendor' => $vendor,
+                    'config' => $config,
+                    'product' => $product,
+                    'seoTitle' => $seoTitle,
+                    'seoDescription' => $seoDescription,
+                    'ogImage' => $ogImage,
+                    'canonicalUrl' => $canonicalUrl,
+                    'schemaJson' => $schemaJson,
+                    'vendorProducts' => $vendorProducts,
+                    'relatedProducts' => $relatedProducts,
+                    'recentlyViewedProducts' => $recentlyViewedProducts,
+                ]);
+            }
+        }
 
         return view('catalog.show', compact(
             'product', 

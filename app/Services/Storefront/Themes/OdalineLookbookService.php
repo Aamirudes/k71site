@@ -135,7 +135,9 @@ class OdalineLookbookService
                     'price_paise' => $effectivePaise,
                     'price_formatted' => '₹' . number_format($effectivePaise / 100, $effectivePaise % 100 === 0 ? 0 : 2),
                     'image' => $imgUrl,
-                    'url' => route('product.show', $product->slug),
+                    'url' => $vendor?->slug
+                        ? route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $product->slug])
+                        : route('product.show', $product->slug),
                     'in_stock' => ($product->total_stock > 0) || $variants->where('stock', '>', 0)->isNotEmpty(),
                     'variants' => $variantOptions,
                 ];

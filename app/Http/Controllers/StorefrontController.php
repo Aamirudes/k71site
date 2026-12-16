@@ -292,6 +292,24 @@ class StorefrontController extends Controller
             ->get();
 
         $config = $vendor->getStorefrontConfig($isPreview);
+        $previewThemeOverride = null;
+        if ($isPreview && $request->filled('preview_theme')) {
+            $candidateTheme = strtolower(trim((string) $request->input('preview_theme')));
+            $registry = app(\App\Services\Storefront\ThemeMarketplaceRegistry::class);
+            if ($registry->isNewTheme($candidateTheme)) {
+                $previewThemeOverride = $candidateTheme;
+                $draft = \App\Models\VendorThemeDraft::where('vendor_id', $vendor->id)
+                    ->where('theme_id', $candidateTheme)
+                    ->first();
+                $config = $registry->resolveEffectiveConfig($candidateTheme, $draft?->config_data, $vendor);
+                session(['k71_preview_theme_' . $vendor->id => $candidateTheme]);
+            }
+        } elseif ($isPreview && $request->boolean('clear_preview_theme')) {
+            session()->forget('k71_preview_theme_' . $vendor->id);
+        } elseif (!$isPreview) {
+            // Public customer never inherits vendor preview overrides
+        }
+
         $vendorScrollSequence = $vendor->hasKineticScrollAccess()
             ? \App\Services\ScrollSequenceService::resolveVendorSequence($vendor, $config)
             : ['frames' => [], 'count' => 0, 'video_url' => null];
@@ -316,6 +334,7 @@ class StorefrontController extends Controller
                 'config',
                 'vendorScrollSequence',
                 'isPreview',
+                'previewThemeOverride',
                 'isServiceWebsite',
                 'providerSite'
             ))
@@ -383,13 +402,13 @@ class StorefrontController extends Controller
             return response()->view('errors.store-suspended', ['vendor' => $vendor], 403);
         }
 
-        $product = Product::with(['images', 'variants', 'category', 'vendor.settings'])
+        $product = Product::with(['images', 'variants', 'category', 'vendor.settings', 'reviews.user'])
             ->where('vendor_id', $vendor->id)
             ->where('slug', $productSlug)
             ->where('status', 'active')
             ->firstOrFail();
 
-        return redirect()->route('product.show', $product->slug);
+        return app(\App\Http\Controllers\ProductViewController::class)->renderProductResponse($request, $product);
     }
 
     public function subdomainProductDetail(Request $request, string $productSlug)

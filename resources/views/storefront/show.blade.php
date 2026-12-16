@@ -66,7 +66,9 @@
     $rawKey = strtolower(trim((string) ($config['theme_id'] ?? $config['preset'] ?? 'velora')));
     $marketplaceService = app(\App\Services\Storefront\ThemeMarketplaceService::class);
     $marketplaceRegistry = app(\App\Services\Storefront\ThemeMarketplaceRegistry::class);
-    $resolvedMarketplaceId = $marketplaceService->resolvePublicThemeId($vendor);
+    $resolvedMarketplaceId = (!empty($previewThemeOverride) && $marketplaceRegistry->isNewTheme($previewThemeOverride))
+        ? strtolower($previewThemeOverride)
+        : $marketplaceService->resolvePublicThemeId($vendor);
     $isMarketplaceTheme = $marketplaceRegistry->isNewTheme($resolvedMarketplaceId)
         && view()->exists('storefront.themes.' . $resolvedMarketplaceId . '.home');
 

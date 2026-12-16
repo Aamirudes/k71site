@@ -64,12 +64,9 @@
                         <div class="od-model-figure">
                             <div class="od-model-skeleton" aria-hidden="true"></div>
                             <img class="od-model-img"
-                                 @if($shouldEager)
-                                     src="{{ $look['model_image'] }}"
-                                     fetchpriority="{{ $idx === $initialIdx ? 'high' : 'auto' }}"
-                                 @else
-                                     data-src="{{ $look['model_image'] }}"
-                                 @endif
+                                 src="{{ $look['model_image'] }}"
+                                 loading="{{ $shouldEager ? 'eager' : 'lazy' }}"
+                                 fetchpriority="{{ $idx === $initialIdx ? 'high' : 'auto' }}"
                                  alt="{{ $look['code'] }} — {{ $look['title'] }}"
                                  draggable="false"
                                  onload="this.closest('[data-od-model]')?.classList.add('is-loaded')"
@@ -154,24 +151,42 @@
                              data-od-archive-card
                              data-title="{{ $prod['title'] }}"
                              data-cat="{{ $prod['category'] }}">
-                        <a href="{{ $prod['url'] ?? '#' }}" class="od-archive-thumb">
-                            <img src="{{ $prod['image'] }}" alt="{{ $prod['title'] }}" loading="lazy" />
-                        </a>
+                        <div class="od-archive-thumb">
+                            <a href="{{ $prod['url'] ?? '#' }}" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+                                <img src="{{ $prod['image'] }}" alt="{{ $prod['title'] }}" loading="lazy" />
+                            </a>
+                            @if(!empty($prod['variants']))
+                                <div class="od-archive-quickbar">
+                                    @foreach(array_slice($prod['variants'], 0, 5) as $v)
+                                        <button type="button"
+                                                class="od-size-chip"
+                                                onclick="if (typeof window.k71QuickAdd === 'function' && {{ !empty($prod['numeric_id']) ? 'true' : 'false' }}) { window.k71QuickAdd({{ $prod['numeric_id'] ?? 0 }}, {{ $v['id'] ?? 'null' }}, this); }">
+                                            {{ $v['label'] }}
+                                        </button>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
                         <div>
-                            <div style="font-size:8.5px;letter-spacing:0.18em;color:var(--od-muted);text-transform:uppercase;">{{ $prod['category'] }}</div>
-                            <a href="{{ $prod['url'] ?? '#' }}" style="display:block;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--od-ink);text-decoration:none;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                                <span style="font-size:8.5px;letter-spacing:0.18em;color:var(--od-muted);text-transform:uppercase;">{{ $prod['category'] }}</span>
+                                @if(!empty($prod['variants']))
+                                    <span style="font-size:8px;letter-spacing:0.12em;color:var(--od-accent);">{{ count($prod['variants']) }} SIZES</span>
+                                @endif
+                            </div>
+                            <a href="{{ $prod['url'] ?? '#' }}" style="display:block;font-size:11.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--od-ink);text-decoration:none;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                                 {{ $prod['title'] }}
                             </a>
-                            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--od-hairline);">
                                 @if(!empty($odSettings['show_prices']))
-                                    <span style="font-size:11px;color:var(--od-muted);">{{ $prod['price_formatted'] }}</span>
+                                    <span style="font-size:11.5px;color:var(--od-ink);font-weight:500;">{{ $prod['price_formatted'] }}</span>
                                 @else
                                     <span></span>
                                 @endif
                                 <div style="display:flex;align-items:center;gap:4px;">
-                                    <button type="button" class="od-icon-btn" data-od-add="{{ $prod['id'] }}" aria-label="Add {{ $prod['title'] }}" style="min-width:36px;min-height:36px;">+</button>
+                                    <button type="button" class="od-icon-btn" data-od-add="{{ $prod['id'] }}" aria-label="Add {{ $prod['title'] }}" style="min-width:34px;min-height:34px;border:1px solid var(--od-hairline);">+</button>
                                     @if(!empty($odSettings['show_wishlist']))
-                                        <button type="button" class="od-icon-btn" data-od-wish="{{ $prod['id'] }}" aria-label="Wishlist {{ $prod['title'] }}" style="min-width:36px;min-height:36px;">
+                                        <button type="button" class="od-icon-btn" data-od-wish="{{ $prod['id'] }}" aria-label="Wishlist {{ $prod['title'] }}" style="min-width:34px;min-height:34px;">
                                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                                                 <path d="M12 21s-6.8-4.35-9.2-8.2C.9 9.7 2.5 5.5 6.4 5.1c2-.2 3.8.8 5.6 2.8 1.8-2 3.6-3 5.6-2.8 3.9.4 5.5 4.6 3.6 7.7C18.8 16.65 12 21 12 21z" />
                                             </svg>

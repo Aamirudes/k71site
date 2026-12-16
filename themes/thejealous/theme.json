@@ -1,0 +1,27 @@
+{
+  "id": "thejealous",
+  "name": "The Jealous — 3D Bespoke Outfit Atelier",
+  "version": "1.0.0",
+  "author": "K71 Noir Atelier",
+  "category": "clothing",
+  "category_slot": 3,
+  "category_target_count": 3,
+  "compatible_categories": ["clothing", "fashion", "menswear", "footwear", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 349900,
+  "tagline": "Interactive Three.js 3D bespoke valet stand with Cinzel typography, dark obsidian / light gallery switcher, live outfit hanging, and monumental brand footer.",
+  "description": "High-fashion dark obsidian outfit studio modeled on thejealous.buyz.in: interactive 3D rotating valet rack with 01 Collar / 02 Trousers / 03 Shoes camera focus pills, live hang-on-rack assembly from Available Pieces, 4-pillar craftsmanship manifesto, Atelier Reviews, and custom dark/light Product Detail Page.",
+  "preview_images": {
+    "desktop": "/themes/thejealous/demo/preview-desktop.webp",
+    "mobile": "/themes/thejealous/demo/preview-mobile.webp"
+  },
+  "design_tokens": {
+    "bg_dark": "#09090B",
+    "bg_light": "#F8F8FA",
+    "font_display": "Cinzel",
+    "font_serif": "Playfair Display",
+    "font_sans": "Plus Jakarta Sans",
+    "font_mono": "Space Grotesk"
+  }
+}

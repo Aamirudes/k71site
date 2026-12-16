@@ -19,6 +19,9 @@ class ThemeMarketplaceRegistry
 
     public const ALLOWED_HEADING_FONTS = [
         'Jost',
+        'Instrument Serif',
+        'Instrument Sans',
+        'Cinzel',
         'Cormorant Garamond',
         'Playfair Display',
         'Space Grotesk',
@@ -90,6 +93,8 @@ class ThemeMarketplaceRegistry
 
         $odalineManifest = $this->loadThemeJson('odaline');
         $auroraManifest = $this->loadThemeJson('aurora');
+        $scarfManifest = $this->loadThemeJson('scarf');
+        $jealousManifest = $this->loadThemeJson('thejealous');
 
         $themes = [
             'odaline' => [
@@ -156,20 +161,20 @@ class ThemeMarketplaceRegistry
             'aurora' => [
                 'id' => 'aurora',
                 'slug' => 'aurora',
-                'name' => $auroraManifest['name'] ?? 'Aurora — Cinematic Video Studio',
-                'category' => 'automotive',
-                'category_slot' => 1,
-                'compatible_categories' => $auroraManifest['compatible_categories'] ?? ['automotive', 'electronics', 'services', 'clothing', 'general'],
+                'name' => $auroraManifest['name'] ?? 'Aurora — Contemporary Clothing Boutique',
+                'category' => 'clothing',
+                'category_slot' => 2,
+                'compatible_categories' => ['clothing', 'fashion', 'general'],
                 'design_attributes' => [
-                    'Fullscreen Video Hero',
-                    'Emerald Glow',
-                    'Plus Jakarta Sans',
-                    'Line-Art Emblem',
-                    'Dark Flagship',
+                    'Image / GIF Hero',
+                    'Instrument Serif',
+                    'Alabaster Palette',
+                    'Quick Size Hover',
+                    'Dedicated PDP',
                 ],
-                'tagline' => $auroraManifest['tagline'] ?? 'Luminous full-bleed dark video hero with Plus Jakarta Sans typography and emerald avatar pill.',
-                'description' => $auroraManifest['description'] ?? 'High-impact dark editorial storefront hero paired with emerald-accented catalog.',
-                'version' => $auroraManifest['version'] ?? '1.0.0',
+                'tagline' => $auroraManifest['tagline'] ?? 'Clean Scandinavian clothing storefront with customizable Image or Animated GIF hero and 2x2 studio PDP.',
+                'description' => $auroraManifest['description'] ?? 'Crisp contemporary clothing storefront supporting custom static image or animated GIF banners.',
+                'version' => $auroraManifest['version'] ?? '2.0.0',
                 'is_free' => (bool) ($auroraManifest['is_free_by_default'] ?? true),
                 'price_paise' => (int) ($auroraManifest['default_price_paise'] ?? 249900),
                 'implementation_status' => 'ready',
@@ -179,38 +184,156 @@ class ThemeMarketplaceRegistry
                 'preview_thumbnail' => '/themes/aurora/preview-desktop.webp',
                 'preview_mobile' => '/themes/aurora/preview-mobile.webp',
                 'palette' => [
-                    'accent' => '#10b981',
-                    'bg' => '#000000',
-                    'surface' => '#0b0f0e',
+                    'accent' => '#5e4b3c',
+                    'bg' => '#faf9f7',
+                    'surface' => '#ffffff',
+                    'text' => '#141414',
+                ],
+                'typography' => [
+                    'heading_font' => 'Instrument Serif',
+                    'body_font' => 'DM Sans',
+                ],
+                'layout' => [
+                    'page_architecture' => 'aurora-clothing-boutique',
+                    'structural_variant' => 'aurora-linen-editorial',
+                    'header_template' => 'aurora-centered-serif',
+                    'hero_template' => 'aurora-image-gif-hero',
+                    'card_template' => 'aurora-apparel-hover-size',
+                    'pdp_template' => 'aurora-studio-2x2',
+                    'pdp_architecture' => 'aurora-studio-2x2',
+                    'footer_template' => 'aurora-boutique-clean',
+                    'default_columns' => 4,
+                    'card_aspect' => '3/4',
+                ],
+                'motion' => [
+                    'profile' => 'editorial-fade-lift',
+                    'choreography' => 'stagger-garment-reveal',
+                    'depth_3d' => 'none',
+                ],
+                'default_sections' => [
+                    ['type' => 'hero', 'enabled' => true, 'title' => 'Image / GIF Fashion Hero', 'style' => 'image-gif-stage'],
+                    ['type' => 'product_grid', 'enabled' => true, 'title' => 'New Arrivals', 'style' => 'apparel-4col'],
+                    ['type' => 'editorial_feature', 'enabled' => true, 'title' => 'Material Craft', 'style' => 'split-duo'],
+                ],
+                'manifest_data' => $auroraManifest,
+            ],
+            'thejealous' => [
+                'id' => 'thejealous',
+                'slug' => 'thejealous',
+                'name' => $jealousManifest['name'] ?? 'The Jealous — 3D Bespoke Outfit Atelier',
+                'category' => 'clothing',
+                'category_slot' => 3,
+                'compatible_categories' => ['clothing', 'fashion', 'menswear', 'general'],
+                'design_attributes' => [
+                    '3D Valet Rack',
+                    'Cinzel Serif',
+                    'Dark / Light Switch',
+                    'Outfit Hanging',
+                    'Bespoke Studio PDP',
+                ],
+                'tagline' => $jealousManifest['tagline'] ?? 'Interactive Three.js 3D bespoke valet stand with dark obsidian / light gallery switcher and outfit assembly.',
+                'description' => $jealousManifest['description'] ?? 'Exact 3D valet rack outfit atelier studio.',
+                'version' => $jealousManifest['version'] ?? '1.0.0',
+                'is_free' => (bool) ($jealousManifest['is_free_by_default'] ?? true),
+                'price_paise' => (int) ($jealousManifest['default_price_paise'] ?? 349900),
+                'implementation_status' => 'ready',
+                'qa_verified' => true,
+                'is_featured' => true,
+                'sort_order' => 3,
+                'preview_thumbnail' => '/themes/thejealous/demo/preview-desktop.webp',
+                'preview_mobile' => '/themes/thejealous/demo/preview-mobile.webp',
+                'palette' => [
+                    'accent' => '#ffffff',
+                    'bg' => '#09090b',
+                    'surface' => '#121216',
                     'text' => '#ffffff',
                 ],
                 'typography' => [
-                    'heading_font' => 'Plus Jakarta Sans',
-                    'body_font' => 'Inter',
+                    'heading_font' => 'Cinzel',
+                    'body_font' => 'Plus Jakarta Sans',
                 ],
                 'layout' => [
-                    'page_architecture' => 'aurora-video-hero',
-                    'structural_variant' => 'aurora-asymmetric-dark',
-                    'header_template' => 'aurora-transparent-car',
-                    'hero_template' => 'aurora-fullscreen-video',
-                    'card_template' => 'aurora-dark-glass',
-                    'pdp_template' => 'aurora-flagship-drawer',
-                    'pdp_architecture' => 'aurora-flagship-drawer',
-                    'footer_template' => 'aurora-horizon',
-                    'default_columns' => 3,
-                    'card_aspect' => '4/3',
+                    'page_architecture' => 'thejealous-3d-atelier',
+                    'structural_variant' => 'valet-rack-3d',
+                    'header_template' => 'thejealous-glass-bar',
+                    'hero_template' => 'threejs-valet-stand',
+                    'card_template' => 'atelier-hang-card',
+                    'pdp_template' => 'thejealous-obsidian-pdp',
+                    'pdp_architecture' => 'thejealous-obsidian-pdp',
+                    'footer_template' => 'monumental-cinzel-wordmark',
+                    'default_columns' => 4,
+                    'card_aspect' => '4/5',
                 ],
                 'motion' => [
-                    'profile' => 'framer-entrance-spring',
-                    'choreography' => 'staggered-hero-fade',
-                    'depth_3d' => 'radial-glow-glass',
+                    'profile' => 'threejs-orbit-valet',
+                    'choreography' => 'hotspot-focus-camera',
+                    'depth_3d' => 'threejs-valet',
                 ],
                 'default_sections' => [
-                    ['type' => 'hero', 'enabled' => true, 'title' => 'Ambient Video Stage', 'style' => 'fullscreen-video'],
-                    ['type' => 'product_grid', 'enabled' => true, 'title' => 'Flagship Drops', 'style' => 'emerald-glass'],
-                    ['type' => 'trust_policies', 'enabled' => true, 'title' => 'Global Dispatch', 'style' => 'dark-minimal'],
+                    ['type' => 'hero', 'enabled' => true, 'title' => '3D Valet Studio', 'style' => 'three-valet'],
+                    ['type' => 'product_grid', 'enabled' => true, 'title' => 'Available Pieces', 'style' => 'atelier-cards'],
+                    ['type' => 'editorial_feature', 'enabled' => true, 'title' => 'Architecture of Silhouette', 'style' => '4-pillars'],
                 ],
-                'manifest_data' => $auroraManifest,
+                'manifest_data' => $jealousManifest,
+            ],
+            'scarf' => [
+                'id' => 'scarf',
+                'slug' => 'scarf',
+                'name' => $scarfManifest['name'] ?? 'Scarf — Footwear & Sneaker Flagship',
+                'category' => 'footwear',
+                'category_slot' => 1,
+                'compatible_categories' => ['footwear', 'sneakers', 'shoes', 'clothing', 'general'],
+                'design_attributes' => [
+                    'Orange #F95B0F Brand',
+                    'Scrolling Ticker',
+                    'Popular Picks Config',
+                    'Community Stories',
+                    'UK Size Footwear PDP',
+                ],
+                'tagline' => $scarfManifest['tagline'] ?? 'Direct-to-consumer footwear storefront with vivid orange promo marquee, UK-size configurator, and conversion shoe PDP.',
+                'description' => $scarfManifest['description'] ?? 'High-energy footwear storefront tuned for sneakers, boots, and streetwear drops.',
+                'version' => $scarfManifest['version'] ?? '1.0.0',
+                'is_free' => (bool) ($scarfManifest['is_free_by_default'] ?? true),
+                'price_paise' => (int) ($scarfManifest['default_price_paise'] ?? 299900),
+                'implementation_status' => 'ready',
+                'qa_verified' => true,
+                'is_featured' => true,
+                'sort_order' => 4,
+                'preview_thumbnail' => '/themes/scarf/demo/preview-desktop.webp',
+                'preview_mobile' => '/themes/scarf/demo/preview-mobile.webp',
+                'palette' => [
+                    'accent' => '#f95b0f',
+                    'bg' => '#ffffff',
+                    'surface' => '#f8f8f8',
+                    'text' => '#111111',
+                ],
+                'typography' => [
+                    'heading_font' => 'Instrument Sans',
+                    'body_font' => 'DM Sans',
+                ],
+                'layout' => [
+                    'page_architecture' => 'scarf-d2c-footwear',
+                    'structural_variant' => 'scarf-orange-ticker',
+                    'header_template' => 'scarf-stripe-wordmark',
+                    'hero_template' => 'scarf-floating-sneaker',
+                    'card_template' => 'scarf-sale-pill-card',
+                    'pdp_template' => 'scarf-popular-picks-pdp',
+                    'pdp_architecture' => 'scarf-popular-picks-pdp',
+                    'footer_template' => 'scarf-help-newsletter',
+                    'default_columns' => 3,
+                    'card_aspect' => '1/1',
+                ],
+                'motion' => [
+                    'profile' => 'marquee-ticker-crisp',
+                    'choreography' => 'quick-config-snap',
+                    'depth_3d' => 'none',
+                ],
+                'default_sections' => [
+                    ['type' => 'hero', 'enabled' => true, 'title' => 'Footwear Drop Hero', 'style' => 'orange-ribbon'],
+                    ['type' => 'product_grid', 'enabled' => true, 'title' => 'Explore All Collection', 'style' => 'scarf-3col'],
+                    ['type' => 'featured_showcase', 'enabled' => true, 'title' => 'Todays Popular Picks', 'style' => 'split-configurator'],
+                ],
+                'manifest_data' => $scarfManifest,
             ],
         ];
 
@@ -597,22 +720,58 @@ class ThemeMarketplaceRegistry
 
         if ($themeId === 'aurora') {
             $raw = is_array($rawSettings['aurora'] ?? null) ? $rawSettings['aurora'] : [];
+            $bgMedia = $this->sanitizeSafeMediaUrl((string) ($raw['hero_bg_image'] ?? '/themes/odaline/demo/looks/look-01.webp'));
+            if ($bgMedia === '' || str_ends_with(strtolower($bgMedia), '.mp4')) {
+                $bgMedia = '/themes/odaline/demo/looks/look-01.webp';
+            }
             return [
                 'aurora' => [
-                    'badge_prefix' => mb_substr(trim(strip_tags((string) ($raw['badge_prefix'] ?? "We're trusted by"))), 0, 40) ?: "We're trusted by",
-                    'badge_strong' => mb_substr(trim(strip_tags((string) ($raw['badge_strong'] ?? 'teams worldwide'))), 0, 40) ?: 'teams worldwide',
-                    'hero_title_line_1' => mb_substr(trim(strip_tags((string) ($raw['hero_title_line_1'] ?? 'Design That'))), 0, 40) ?: 'Design That',
-                    'hero_title_line_2' => mb_substr(trim(strip_tags((string) ($raw['hero_title_line_2'] ?? 'Lights the Way'))), 0, 40) ?: 'Lights the Way',
-                    'hero_subtitle' => mb_substr(trim(strip_tags((string) ($raw['hero_subtitle'] ?? 'Aurora helps modern brands craft interfaces that feel effortless and alive.'))), 0, 180),
-                    'primary_cta_label' => mb_substr(trim(strip_tags((string) ($raw['primary_cta_label'] ?? 'Get Started'))), 0, 28) ?: 'Get Started',
-                    'nav_cta_label' => mb_substr(trim(strip_tags((string) ($raw['nav_cta_label'] ?? 'Contact Us'))), 0, 24) ?: 'Contact Us',
-                    'hero_video_url' => $this->sanitizeSafeMediaUrl((string) ($raw['hero_video_url'] ?? '/themes/aurora/hero.mp4')) ?: '/themes/aurora/hero.mp4',
-                    'use_car_emblem' => array_key_exists('use_car_emblem', $raw) ? (bool) filter_var($raw['use_car_emblem'], FILTER_VALIDATE_BOOLEAN) : true,
-                    'accent_color' => preg_match('/^#[0-9a-fA-F]{6}$/', trim((string) ($raw['accent_color'] ?? '#10b981'))) ? trim((string) ($raw['accent_color'] ?? '#10b981')) : '#10b981',
-                    'nav_links_csv' => mb_substr(trim(strip_tags((string) ($raw['nav_links_csv'] ?? 'Product, Pricing, Docs, Contact'))), 0, 120) ?: 'Product, Pricing, Docs, Contact',
-                    'social_x_url' => $this->sanitizeSafeUrl((string) ($raw['social_x_url'] ?? '#')) ?: '#',
-                    'social_linkedin_url' => $this->sanitizeSafeUrl((string) ($raw['social_linkedin_url'] ?? '#')) ?: '#',
-                    'social_instagram_url' => $this->sanitizeSafeUrl((string) ($raw['social_instagram_url'] ?? '#')) ?: '#',
+                    'announcement_bar' => mb_substr(trim(strip_tags((string) ($raw['announcement_bar'] ?? 'COMPLIMENTARY EXPRESS SHIPPING ON ORDERS OVER ₹2,999'))), 0, 110),
+                    'hero_kicker' => mb_substr(trim(strip_tags((string) ($raw['hero_kicker'] ?? 'AUTUMN / WINTER CAPSULE'))), 0, 50) ?: 'AUTUMN / WINTER CAPSULE',
+                    'hero_title_line_1' => mb_substr(trim(strip_tags((string) ($raw['hero_title_line_1'] ?? 'Tailored silhouettes'))), 0, 50) ?: 'Tailored silhouettes',
+                    'hero_title_line_2' => mb_substr(trim(strip_tags((string) ($raw['hero_title_line_2'] ?? 'for everyday ease.'))), 0, 50) ?: 'for everyday ease.',
+                    'hero_subtitle' => mb_substr(trim(strip_tags((string) ($raw['hero_subtitle'] ?? 'Breathable natural linens, double-faced wool outerwear, and clean wardrobe staples crafted to live in.'))), 0, 220),
+                    'primary_cta_label' => mb_substr(trim(strip_tags((string) ($raw['primary_cta_label'] ?? 'Shop New Arrivals'))), 0, 32) ?: 'Shop New Arrivals',
+                    'hero_bg_image' => $bgMedia,
+                    'hero_overlay_opacity' => max(10, min(75, (int) ($raw['hero_overlay_opacity'] ?? 28))),
+                    'accent_color' => preg_match('/^#[0-9a-fA-F]{6}$/', trim((string) ($raw['accent_color'] ?? '#5E4B3C'))) ? trim((string) ($raw['accent_color'] ?? '#5E4B3C')) : '#5E4B3C',
+                    'editorial_heading' => mb_substr(trim(strip_tags((string) ($raw['editorial_heading'] ?? 'Cut from unbleached mill fabrics for movement and permanence.'))), 0, 120),
+                    'editorial_body' => mb_substr(trim(strip_tags((string) ($raw['editorial_body'] ?? 'Every garment begins with natural fibre weight, clean seam finishing, and a silhouette designed to pair effortlessly across the wardrobe.'))), 0, 300),
+                ],
+            ];
+        }
+
+        if ($themeId === 'scarf') {
+            $raw = is_array($rawSettings['scarf'] ?? null) ? $rawSettings['scarf'] : [];
+            $shoeImg = $this->sanitizeSafeMediaUrl((string) ($raw['hero_shoe_image'] ?? '/themes/odaline/demo/products/loafer.webp'));
+            return [
+                'scarf' => [
+                    'trust_text' => mb_substr(trim(strip_tags((string) ($raw['trust_text'] ?? 'Trusted by 750,000+ customers'))), 0, 60) ?: 'Trusted by 750,000+ customers',
+                    'hero_title_line_1' => mb_substr(trim(strip_tags((string) ($raw['hero_title_line_1'] ?? 'Elegance In Every'))), 0, 40) ?: 'Elegance In Every',
+                    'hero_title_line_2' => mb_substr(trim(strip_tags((string) ($raw['hero_title_line_2'] ?? 'Step. Aesthetics'))), 0, 40) ?: 'Step. Aesthetics',
+                    'hero_cta_label' => mb_substr(trim(strip_tags((string) ($raw['hero_cta_label'] ?? 'Shop Now'))), 0, 28) ?: 'Shop Now',
+                    'hero_shoe_image' => $shoeImg ?: '/themes/odaline/demo/products/loafer.webp',
+                    'promo_heading' => mb_substr(trim(strip_tags((string) ($raw['promo_heading'] ?? 'Big Promotion Grab Your Vouchers!'))), 0, 80) ?: 'Big Promotion Grab Your Vouchers!',
+                    'promo_subtext' => mb_substr(trim(strip_tags((string) ($raw['promo_subtext'] ?? 'Up to 10% Off everything code. Limited time only.'))), 0, 140),
+                    'promo_code' => mb_substr(trim(strip_tags((string) ($raw['promo_code'] ?? 'STEP10'))), 0, 24) ?: 'STEP10',
+                    'accent_color' => preg_match('/^#[0-9a-fA-F]{6}$/', trim((string) ($raw['accent_color'] ?? '#F95B0F'))) ? trim((string) ($raw['accent_color'] ?? '#F95B0F')) : '#F95B0F',
+                ],
+            ];
+        }
+
+        if ($themeId === 'thejealous') {
+            $raw = is_array($rawSettings['thejealous'] ?? null) ? $rawSettings['thejealous'] : [];
+            $mode = trim((string) ($raw['default_mode'] ?? 'dark'));
+            return [
+                'thejealous' => [
+                    'subtitle_tag' => mb_substr(trim(strip_tags((string) ($raw['subtitle_tag'] ?? '3D ATELIER'))), 0, 32) ?: '3D ATELIER',
+                    'archive_kicker' => mb_substr(trim(strip_tags((string) ($raw['archive_kicker'] ?? 'CUSTOMIZED OUTFIT PACKS • ATELIER ARCHIVE'))), 0, 80) ?: 'CUSTOMIZED OUTFIT PACKS • ATELIER ARCHIVE',
+                    'archive_heading' => mb_substr(trim(strip_tags((string) ($raw['archive_heading'] ?? 'Available Pieces'))), 0, 60) ?: 'Available Pieces',
+                    'manifesto_kicker' => mb_substr(trim(strip_tags((string) ($raw['manifesto_kicker'] ?? 'THE ARCHITECTURE OF SILHOUETTE'))), 0, 80),
+                    'manifesto_heading_1' => mb_substr(trim(strip_tags((string) ($raw['manifesto_heading_1'] ?? 'Built for Presence.'))), 0, 60) ?: 'Built for Presence.',
+                    'manifesto_heading_2' => mb_substr(trim(strip_tags((string) ($raw['manifesto_heading_2'] ?? 'Zero Distraction.'))), 0, 60) ?: 'Zero Distraction.',
+                    'manifesto_body' => mb_substr(trim(strip_tags((string) ($raw['manifesto_body'] ?? 'Engineered structured monochrome capsules in obsidian, chalk, and cold titanium. Every piece is cut with architectural intention.'))), 0, 240),
+                    'default_mode' => in_array($mode, ['dark', 'light'], true) ? $mode : 'dark',
                 ],
             ];
         }

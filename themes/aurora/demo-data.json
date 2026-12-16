@@ -1,56 +1,16 @@
 {
-  "brand_name": "AURORA",
-  "badge_prefix": "We're trusted by",
-  "badge_strong": "teams worldwide",
-  "hero_title_line_1": "Design That",
-  "hero_title_line_2": "Lights the Way",
-  "hero_subtitle": "Aurora helps modern brands craft interfaces that feel effortless and alive.",
-  "primary_cta_label": "Get Started",
-  "nav_cta_label": "Contact Us",
-  "hero_video_url": "/themes/aurora/hero.mp4",
-  "nav_links": ["Product", "Pricing", "Docs", "Contact"],
+  "brand_name": "AURORA ATELIER",
+  "hero_kicker": "AUTUMN / WINTER CAPSULE",
+  "hero_title_line_1": "Tailored silhouettes",
+  "hero_title_line_2": "for everyday ease.",
+  "hero_subtitle": "Breathable natural linens, structured cotton poplins, and relaxed suiting crafted to wear every season.",
+  "primary_cta_label": "Shop New Arrivals",
   "products": [
-    {
-      "id": "demo-au-01",
-      "title": "AERO-01 MONOLITH DASH CLUSTER",
-      "category": "Cockpit Hardware",
-      "price_paise": 4850000,
-      "badge": "FLAGSHIP"
-    },
-    {
-      "id": "demo-au-02",
-      "title": "SOLARIS MATTE CARBON STEERING RIM",
-      "category": "Interior Trim",
-      "price_paise": 3290000,
-      "badge": "EDITION 26"
-    },
-    {
-      "id": "demo-au-03",
-      "title": "DESERT TOURER FORGED ALLOY SET",
-      "category": "Performance",
-      "price_paise": 8900000,
-      "badge": "FORGED"
-    },
-    {
-      "id": "demo-au-04",
-      "title": "AMBER PORTAL AMBIENT LIGHT BAR",
-      "category": "Lighting",
-      "price_paise": 1450000,
-      "badge": "NEW"
-    },
-    {
-      "id": "demo-au-05",
-      "title": "NOIR ALCANTARA TRAVEL KIT",
-      "category": "Accessories",
-      "price_paise": 1120000,
-      "badge": "STUDIO"
-    },
-    {
-      "id": "demo-au-06",
-      "title": "PRECISION DRIVE KEY FOB CASE",
-      "category": "Accessories",
-      "price_paise": 690000,
-      "badge": "ANODIZED"
-    }
+    { "id": "au-01", "title": "Camel Double-Faced Wool Coat", "category": "Outerwear", "price_paise": 2850000, "compare_paise": 3400000, "image": "/themes/odaline/demo/products/coat.webp", "sizes": ["XS","S","M","L"] },
+    { "id": "au-02", "title": "Balloon-Sleeve Poplin Shirt Dress", "category": "Dresses", "price_paise": 1840000, "compare_paise": 2150000, "image": "/themes/odaline/demo/products/dress.webp", "sizes": ["XS","S","M","L"] },
+    { "id": "au-03", "title": "Belgian Flax Tailored Blazer", "category": "Tailoring", "price_paise": 1950000, "compare_paise": 0, "image": "/themes/odaline/demo/products/blazer.webp", "sizes": ["S","M","L","XL"] },
+    { "id": "au-04", "title": "Pleated Virgin Wool Trousers", "category": "Trousers", "price_paise": 1180000, "compare_paise": 1450000, "image": "/themes/odaline/demo/products/trousers.webp", "sizes": ["28","30","32","34"] },
+    { "id": "au-05", "title": "Butter Cashmere Ribbed Knit", "category": "Knitwear", "price_paise": 1490000, "compare_paise": 0, "image": "/themes/odaline/demo/products/knit.webp", "sizes": ["XS","S","M","L"] },
+    { "id": "au-06", "title": "Bias Silk Column Maxi Skirt", "category": "Skirts", "price_paise": 1240000, "compare_paise": 1500000, "image": "/themes/odaline/demo/products/skirt.webp", "sizes": ["XS","S","M","L"] }
   ]
 }

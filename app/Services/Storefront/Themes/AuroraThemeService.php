@@ -4,45 +4,35 @@ namespace App\Services\Storefront\Themes;
 
 use App\Models\Product;
 use App\Models\Vendor;
-use Illuminate\Support\Collection;
 
 class AuroraThemeService
 {
     public function getManifest(): array
     {
         $path = base_path('themes/aurora/theme.json');
-        if (!is_file($path)) {
-            return [];
-        }
-        return json_decode((string) file_get_contents($path), true) ?: [];
+        return is_file($path) ? (json_decode((string) file_get_contents($path), true) ?: []) : [];
     }
 
     public function getDemoData(): array
     {
         $path = base_path('themes/aurora/demo-data.json');
-        if (!is_file($path)) {
-            return ['products' => []];
-        }
-        return json_decode((string) file_get_contents($path), true) ?: ['products' => []];
+        return is_file($path) ? (json_decode((string) file_get_contents($path), true) ?: ['products' => []]) : ['products' => []];
     }
 
     public function getDefaultSettings(): array
     {
         return [
-            'badge_prefix' => "We're trusted by",
-            'badge_strong' => 'teams worldwide',
-            'hero_title_line_1' => 'Design That',
-            'hero_title_line_2' => 'Lights the Way',
-            'hero_subtitle' => 'Aurora helps modern brands craft interfaces that feel effortless and alive.',
-            'primary_cta_label' => 'Get Started',
-            'nav_cta_label' => 'Contact Us',
-            'hero_video_url' => '/themes/aurora/hero.mp4',
-            'use_car_emblem' => true,
-            'accent_color' => '#10b981',
-            'nav_links_csv' => 'Product, Pricing, Docs, Contact',
-            'social_x_url' => '#',
-            'social_linkedin_url' => '#',
-            'social_instagram_url' => '#',
+            'announcement_bar' => 'COMPLIMENTARY EXPRESS SHIPPING ON ORDERS OVER ₹2,999',
+            'hero_kicker' => 'AUTUMN / WINTER CAPSULE',
+            'hero_title_line_1' => 'Tailored silhouettes',
+            'hero_title_line_2' => 'for everyday ease.',
+            'hero_subtitle' => 'Breathable natural linens, double-faced wool outerwear, and clean wardrobe staples crafted to live in.',
+            'primary_cta_label' => 'Shop New Arrivals',
+            'hero_bg_image' => '/themes/odaline/demo/looks/look-01.webp',
+            'hero_overlay_opacity' => 28,
+            'accent_color' => '#5E4B3C',
+            'editorial_heading' => 'Cut from unbleached mill fabrics for movement and permanence.',
+            'editorial_body' => 'Every garment begins with natural fibre weight, clean seam finishing, and a silhouette designed to pair effortlessly across the wardrobe.',
         ];
     }
 
@@ -59,11 +49,11 @@ class AuroraThemeService
             $rawCustom = [];
         }
         $settings = array_merge($defaults, array_filter($rawCustom, fn ($v) => $v !== null && $v !== ''));
-        $settings['use_car_emblem'] = filter_var($settings['use_car_emblem'] ?? true, FILTER_VALIDATE_BOOLEAN);
+        $settings['hero_overlay_opacity'] = max(10, min(75, (int) ($settings['hero_overlay_opacity'] ?? 28)));
 
-        $navLinks = array_values(array_filter(array_map('trim', explode(',', (string) ($settings['nav_links_csv'] ?? 'Product, Pricing, Docs, Contact')))));
-        if (empty($navLinks)) {
-            $navLinks = ['Product', 'Pricing', 'Docs', 'Contact'];
+        // Never allow leftover mp4 hero URLs into Aurora v2
+        if (str_ends_with(strtolower((string) $settings['hero_bg_image']), '.mp4')) {
+            $settings['hero_bg_image'] = $defaults['hero_bg_image'];
         }
 
         $realList = ($realProducts instanceof \Illuminate\Pagination\AbstractPaginator
@@ -75,18 +65,20 @@ class AuroraThemeService
         if ($useDemo) {
             foreach ($demo['products'] ?? [] as $p) {
                 $paise = (int) ($p['price_paise'] ?? 150000);
+                $cmp = (int) ($p['compare_paise'] ?? 0);
                 $catalog[] = [
                     'id' => (string) $p['id'],
                     'numeric_id' => null,
                     'variant_id' => null,
                     'is_demo' => true,
                     'title' => (string) $p['title'],
-                    'category' => (string) ($p['category'] ?? 'Collection'),
-                    'badge' => (string) ($p['badge'] ?? 'STUDIO'),
+                    'category' => (string) ($p['category'] ?? 'Clothing'),
                     'price_formatted' => '₹' . number_format($paise / 100, 0),
-                    'image' => '/themes/aurora/preview-desktop.webp',
-                    'url' => '#product',
-                    'in_stock' => true,
+                    'compare_formatted' => $cmp > $paise ? '₹' . number_format($cmp / 100, 0) : null,
+                    'image' => (string) ($p['image'] ?? '/themes/odaline/demo/products/coat.webp'),
+                    'sizes' => $p['sizes'] ?? ['XS', 'S', 'M', 'L'],
+                    'variants' => [],
+                    'url' => '#aurora-catalog',
                 ];
             }
         } else {
@@ -95,10 +87,23 @@ class AuroraThemeService
                 $variants = $product->variants ?? collect();
                 $firstAvail = $variants->firstWhere('stock', '>', 0) ?: $variants->first();
                 $paise = (int) (($firstAvail && $firstAvail->price_override > 0) ? $firstAvail->price_override : $product->base_price);
+                $cmpPaise = (int) ($product->compare_at_price ?? 0);
+
                 $imgPath = $product->images?->first()?->path ?? null;
                 $imgUrl = $imgPath
                     ? (str_starts_with($imgPath, 'http') || str_starts_with($imgPath, '/') ? $imgPath : asset('storage/' . $imgPath))
-                    : '/themes/aurora/preview-desktop.webp';
+                    : '/themes/odaline/demo/products/dress.webp';
+
+                $sizes = $variants->map(fn ($v) => trim((string) ($v->size ?: $v->title ?: '')))->filter()->unique()->values()->all();
+                if (empty($sizes)) {
+                    $sizes = ['S', 'M', 'L', 'XL'];
+                }
+
+                $variantOptions = $variants->map(fn ($v) => [
+                    'id' => $v->id,
+                    'label' => trim((string) ($v->size ?: $v->title ?: 'Standard')),
+                    'stock' => (int) ($v->stock ?? 0),
+                ])->values()->all();
 
                 $catalog[] = [
                     'id' => (string) $product->id,
@@ -106,21 +111,21 @@ class AuroraThemeService
                     'variant_id' => $firstAvail?->id,
                     'is_demo' => false,
                     'title' => (string) $product->title,
-                    'category' => (string) ($product->category?->name ?? 'Collection'),
-                    'badge' => $product->is_featured ? 'FEATURED' : 'IN STOCK',
+                    'category' => (string) ($product->category?->name ?? 'Apparel'),
                     'price_formatted' => '₹' . number_format($paise / 100, $paise % 100 === 0 ? 0 : 2),
+                    'compare_formatted' => $cmpPaise > $paise ? '₹' . number_format($cmpPaise / 100, 0) : null,
                     'image' => $imgUrl,
-                    'url' => route('product.show', $product->slug),
-                    'in_stock' => ($product->total_stock > 0) || $variants->where('stock', '>', 0)->isNotEmpty(),
+                    'sizes' => array_slice($sizes, 0, 5),
+                    'variants' => $variantOptions,
+                    'url' => route('storefront.product', ['slug' => $vendor?->slug ?? '', 'productSlug' => $product->slug]),
                 ];
             }
         }
 
         return [
             'is_demo' => $useDemo,
-            'brand_name' => $vendor?->shop_name ?: ($demo['brand_name'] ?? 'AURORA'),
+            'brand_name' => $vendor?->shop_name ?: ($demo['brand_name'] ?? 'AURORA ATELIER'),
             'settings' => $settings,
-            'nav_links' => array_slice($navLinks, 0, 5),
             'products' => $catalog,
         ];
     }

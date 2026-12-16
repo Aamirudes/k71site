@@ -89,11 +89,10 @@
                                     <div class="relative aspect-[16/10] bg-stone-900 overflow-hidden group">
                                         @if(!empty($theme['preview_thumbnail']) && file_exists(public_path(ltrim($theme['preview_thumbnail'], '/'))))
                                             <img src="{{ $theme['preview_thumbnail'] }}" alt="{{ $theme['name'] }}" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
-                                        @elseif($tid === 'aurora')
-                                            <video src="/themes/aurora/hero.mp4" autoplay muted loop playsinline class="w-full h-full object-cover"></video>
-                                            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25 flex flex-col justify-end p-4">
-                                                <span class="text-white font-extrabold text-sm tracking-tight">Design That Lights the Way</span>
-                                                <span class="text-emerald-300 text-[10px] font-semibold">Aurora · Ambient Video Flagship</span>
+                                        @else
+                                            <div class="w-full h-full flex flex-col items-center justify-center p-4 text-center {{ $tid === 'thejealous' ? 'bg-zinc-950 text-white' : ($tid === 'scarf' ? 'bg-orange-500 text-white' : 'bg-[#FAF9F7] text-stone-900') }}">
+                                                <span class="text-xs font-extrabold uppercase tracking-widest">{{ $theme['name'] }}</span>
+                                                <span class="text-[10px] opacity-75 mt-1">{{ $theme['tagline'] }}</span>
                                             </div>
                                         @endif
 
@@ -133,9 +132,11 @@
                                 {{-- Actions Footer --}}
                                 <div class="px-5 pb-5 pt-3 border-t border-slate-100 space-y-2.5">
                                     <div class="grid grid-cols-2 gap-2">
-                                        <a href="{{ route('vendor.themes.preview', $tid) }}"
+                                        <a href="{{ $vendor->storefrontUrl(['preview' => 1, 'preview_theme' => $tid]) }}"
+                                           target="_blank"
+                                           rel="noopener"
                                            class="inline-flex items-center justify-center px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition">
-                                            👁 Live Preview
+                                            👁 Live Preview ↗
                                         </a>
                                         @if($isEntitled)
                                             <a href="{{ route('vendor.themes.customize', $tid) }}"

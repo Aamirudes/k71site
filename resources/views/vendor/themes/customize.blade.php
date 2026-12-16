@@ -1,8 +1,11 @@
 @php
     $odSettings = $config['theme_settings']['odaline'] ?? app(\App\Services\Storefront\Themes\OdalineLookbookService::class)->getDefaultSettings();
     $auSettings = $config['theme_settings']['aurora'] ?? app(\App\Services\Storefront\Themes\AuroraThemeService::class)->getDefaultSettings();
+    $scSettings = $config['theme_settings']['scarf'] ?? app(\App\Services\Storefront\Themes\ScarfThemeService::class)->getDefaultSettings();
+    $tjSettings = $config['theme_settings']['thejealous'] ?? app(\App\Services\Storefront\Themes\TheJealousThemeService::class)->getDefaultSettings();
     $odDemo = app(\App\Services\Storefront\Themes\OdalineLookbookService::class)->getDemoData();
     $odConfiguredLooks = is_array($odSettings['looks'] ?? null) ? $odSettings['looks'] : [];
+    $nextTabPreviewUrl = $vendor->storefrontUrl(['preview' => 1, 'preview_theme' => $themeId]);
 @endphp
 
 <x-layouts.vendor :title="'Customize · ' . ($manifest['name'] ?? $themeId)">
@@ -16,16 +19,16 @@
                     <span class="uppercase text-slate-900">{{ $themeId }}</span>
                 </div>
                 <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">{{ $manifest['name'] ?? ucfirst($themeId) }} Settings</h1>
-                <p class="text-xs text-slate-500 mt-0.5">Configure your storefront typography, copy, and featured looks cleanly. Save Draft to preview before publishing live.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Configure your storefront composition, media, and copy. Preview opens in a new tab using your real shop name and products.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('vendor.themes.preview', ['themeId' => $themeId, 'mode' => 'live']) }}"
-                   class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800">
-                    👁 Live Preview
+                <a href="{{ $nextTabPreviewUrl }}" target="_blank" rel="noopener"
+                   class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white transition">
+                    👁 Live Preview ↗
                 </a>
                 <form method="POST" action="{{ route('vendor.themes.draft.reset', $themeId) }}">
                     @csrf
-                    <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
+                    <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">
                         Reset Defaults
                     </button>
                 </form>
@@ -105,13 +108,13 @@
                 {{-- 2. Image Preparation Guide --}}
                 <div class="rounded-3xl border border-amber-200 bg-amber-50/70 p-5 text-xs text-amber-950 space-y-1.5">
                     <div class="font-extrabold uppercase tracking-wider text-amber-900">📸 Model Cutout Preparation Guide</div>
-                    <p>Upload transparent <strong>.webp</strong> or <strong>.png</strong> full-body photos (consistent 2:3 ratio, e.g., 1200×1800 px) with the model’s feet near the bottom edge so all 8 figures align seamlessly in the fog queue. Empty slots automatically showcase studio demo looks paired with your active products.</p>
+                    <p>Upload transparent <strong>.webp</strong> or <strong>.png</strong> full-body photos (consistent 2:3 ratio) with the model’s feet near the bottom edge so all 8 figures align seamlessly in the fog queue. Tag your real products on any look below so shoppers add the worn pieces straight from that runway frame.</p>
                 </div>
 
-                {{-- 3. Up to 8 Runway Looks Builder --}}
+                {{-- 3. Looks 01–08 with Visual Click-to-Tag Product Tagger --}}
                 <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-5">
-                    <h2 class="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3">2. Configure Runway Queue (Looks 01–08)</h2>
-                    <div class="space-y-4">
+                    <h2 class="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3">2. Configure Runway Queue & Tag Products (Looks 01–08)</h2>
+                    <div class="space-y-5">
                         @for($i = 0; $i < 8; $i++)
                             @php
                                 $demoL = $odDemo['looks'][$i] ?? [];
@@ -121,13 +124,17 @@
                                 $curCaption = $savedL['caption'] ?? ($demoL['caption'] ?? '');
                                 $curPids = array_map('strval', $savedL['product_ids'] ?? []);
                             @endphp
-                            <div class="rounded-2xl border border-slate-200 p-4 grid grid-cols-1 md:grid-cols-[96px_1fr] gap-4 items-start bg-slate-50/50">
-                                <div class="w-24 aspect-[2/3] rounded-xl bg-[#F4EFE8] border border-slate-200 overflow-hidden flex items-end justify-center p-1">
+                            <div x-data="{ prodFilter: '', taggedCount: {{ count($curPids) }} }"
+                                 class="rounded-2xl border border-slate-200 p-4 grid grid-cols-1 md:grid-cols-[104px_1fr] gap-4 items-start bg-slate-50/50">
+                                <div class="w-26 aspect-[2/3] rounded-xl bg-[#F4EFE8] border border-slate-200 overflow-hidden flex items-end justify-center p-1">
                                     <img src="{{ $curImg }}" alt="Look {{ $i + 1 }}" class="max-h-full object-contain">
                                 </div>
-                                <div class="space-y-3">
-                                    <div class="flex items-center justify-between">
-                                        <span class="px-2.5 py-0.5 rounded-full bg-stone-900 text-white text-[10px] font-black uppercase tracking-widest">LOOK {{ str_pad((string)($i + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                                <div class="space-y-3 min-w-0">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-stone-900 text-white text-[10px] font-black uppercase tracking-widest">
+                                            LOOK {{ str_pad((string)($i + 1), 2, '0', STR_PAD_LEFT) }}
+                                        </span>
+                                        <span class="text-[11px] font-bold text-stone-700" x-text="taggedCount > 0 ? taggedCount + ' product(s) tagged' : 'Auto-rotating shop showcase'"></span>
                                     </div>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div>
@@ -147,19 +154,46 @@
                                         <input type="text" name="theme_settings[odaline][looks][{{ $i }}][caption]" value="{{ $curCaption }}"
                                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
                                     </div>
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Ordered Products in This Look (Optional — auto-fills from your shop if unchecked)</label>
+
+                                    {{-- Interactive Visual Tagging Selector --}}
+                                    <div class="pt-1 space-y-2">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <label class="text-[11px] font-bold text-slate-700">Click Products Worn in Look {{ str_pad((string)($i + 1), 2, '0', STR_PAD_LEFT) }}</label>
+                                            @if($vendorProducts->count() > 6)
+                                                <input type="search" x-model="prodFilter" placeholder="Filter products..."
+                                                       class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] bg-white w-44">
+                                            @endif
+                                        </div>
+
                                         @if($vendorProducts->isEmpty())
-                                            <p class="text-[11px] text-slate-500">Add products in My Products to assign real pieces to this look.</p>
+                                            <p class="text-[11px] text-slate-500">Add active products in <strong>My Products</strong> first to attach real garments to each look.</p>
                                         @else
-                                            <select name="theme_settings[odaline][looks][{{ $i }}][product_ids][]" multiple size="3"
-                                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-52 overflow-y-auto p-1">
                                                 @foreach($vendorProducts as $vp)
-                                                    <option value="{{ $vp->id }}" {{ in_array((string) $vp->id, $curPids, true) ? 'selected' : '' }}>
-                                                        {{ $vp->title }} (₹{{ number_format($vp->base_price / 100, 0) }})
-                                                    </option>
+                                                    @php
+                                                        $vImgPath = $vp->images?->first()?->path ?? null;
+                                                        $vImg = $vImgPath ? (str_starts_with($vImgPath, 'http') || str_starts_with($vImgPath, '/') ? $vImgPath : asset('storage/' . $vImgPath)) : '/themes/odaline/demo/products/coat.webp';
+                                                        $isChecked = in_array((string) $vp->id, $curPids, true);
+                                                    @endphp
+                                                    <label x-show="!prodFilter || @js(strtolower($vp->title)).includes(prodFilter.toLowerCase())"
+                                                           x-data="{ checked: {{ $isChecked ? 'true' : 'false' }} }"
+                                                           class="flex items-center gap-2.5 p-2 rounded-xl border cursor-pointer transition select-none"
+                                                           :class="checked ? 'border-stone-900 bg-stone-900 text-white' : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300'">
+                                                        <input type="checkbox"
+                                                               name="theme_settings[odaline][looks][{{ $i }}][product_ids][]"
+                                                               value="{{ $vp->id }}"
+                                                               x-model="checked"
+                                                               @change="taggedCount += checked ? 1 : -1"
+                                                               class="hidden">
+                                                        <img src="{{ $vImg }}" alt="" class="w-9 h-10 rounded-lg object-cover shrink-0 bg-stone-100">
+                                                        <div class="min-w-0 flex-1">
+                                                            <div class="text-[11px] font-bold truncate">{{ $vp->title }}</div>
+                                                            <div class="text-[10px] opacity-75">₹{{ number_format($vp->base_price / 100, 0) }}</div>
+                                                        </div>
+                                                        <span class="text-xs font-bold shrink-0" x-text="checked ? '✓' : '+'"></span>
+                                                    </label>
                                                 @endforeach
-                                            </select>
+                                            </div>
                                         @endif
                                     </div>
                                 </div>
@@ -167,50 +201,73 @@
                         @endfor
                     </div>
                 </div>
+
             @elseif($themeId === 'aurora')
-                {{-- Aurora Settings Form --}}
-                <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
-                    <h2 class="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3">Aurora Hero Video & Typography Settings</h2>
+                {{-- Aurora Clothing Boutique Settings Form (Image or Animated GIF — No Video) --}}
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-base font-extrabold text-slate-900">Aurora Clothing Boutique · Hero Image / Animated GIF & Copy</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Upload a high-resolution fashion photograph or looping animated GIF (JPG, PNG, WebP, GIF). Video MP4 backgrounds are intentionally disabled for crisp fashion framing.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-[150px_1fr] gap-5 items-center bg-stone-50 rounded-2xl p-4 border border-stone-200">
+                        <div class="aspect-[3/4] rounded-xl overflow-hidden bg-stone-200 border border-stone-300">
+                            <img src="{{ $auSettings['hero_bg_image'] ?? '/themes/odaline/demo/looks/look-01.webp' }}" alt="Hero Preview" class="w-full h-full object-cover">
+                        </div>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Upload Hero Fashion Image or Animated GIF</label>
+                                <input type="file" name="aurora_hero_file" accept=".jpg,.jpeg,.png,.webp,.gif"
+                                       class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-stone-900 file:text-white file:text-xs file:font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Or Hero Image / GIF URL</label>
+                                <input type="text" name="theme_settings[aurora][hero_bg_image]" value="{{ $auSettings['hero_bg_image'] ?? '/themes/odaline/demo/looks/look-01.webp' }}"
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Dark Veil Overlay Opacity ({{ (int) ($auSettings['hero_overlay_opacity'] ?? 28) }}%)</label>
+                                <input type="range" min="10" max="75" name="theme_settings[aurora][hero_overlay_opacity]" value="{{ (int) ($auSettings['hero_overlay_opacity'] ?? 28) }}"
+                                       class="w-full accent-stone-900">
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Badge Prefix</label>
-                            <input type="text" name="theme_settings[aurora][badge_prefix]" value="{{ $auSettings['badge_prefix'] ?? "We're trusted by" }}"
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Top Announcement Ribbon</label>
+                            <input type="text" name="theme_settings[aurora][announcement_bar]" value="{{ $auSettings['announcement_bar'] ?? '' }}"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Badge Highlight</label>
-                            <input type="text" name="theme_settings[aurora][badge_strong]" value="{{ $auSettings['badge_strong'] ?? 'teams worldwide' }}"
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Collection Kicker</label>
+                            <input type="text" name="theme_settings[aurora][hero_kicker]" value="{{ $auSettings['hero_kicker'] ?? 'AUTUMN / WINTER CAPSULE' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero CTA Label</label>
+                            <input type="text" name="theme_settings[aurora][primary_cta_label]" value="{{ $auSettings['primary_cta_label'] ?? 'Shop New Arrivals' }}"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Headline Line 1</label>
-                            <input type="text" name="theme_settings[aurora][hero_title_line_1]" value="{{ $auSettings['hero_title_line_1'] ?? 'Design That' }}"
+                            <input type="text" name="theme_settings[aurora][hero_title_line_1]" value="{{ $auSettings['hero_title_line_1'] ?? 'Tailored silhouettes' }}"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Headline Line 2</label>
-                            <input type="text" name="theme_settings[aurora][hero_title_line_2]" value="{{ $auSettings['hero_title_line_2'] ?? 'Lights the Way' }}"
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Headline Line 2 (Italic Serif)</label>
+                            <input type="text" name="theme_settings[aurora][hero_title_line_2]" value="{{ $auSettings['hero_title_line_2'] ?? 'for everyday ease.' }}"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Primary CTA Button</label>
-                            <input type="text" name="theme_settings[aurora][primary_cta_label]" value="{{ $auSettings['primary_cta_label'] ?? 'Get Started' }}"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Navbar Contact Pill Label</label>
-                            <input type="text" name="theme_settings[aurora][nav_cta_label]" value="{{ $auSettings['nav_cta_label'] ?? 'Contact Us' }}"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Background Video URL (MP4)</label>
-                            <input type="text" name="theme_settings[aurora][hero_video_url]" value="{{ $auSettings['hero_video_url'] ?? '/themes/aurora/hero.mp4' }}"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Emerald Accent Color</label>
-                            <input type="color" name="theme_settings[aurora][accent_color]" value="{{ $auSettings['accent_color'] ?? '#10b981' }}"
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Boutique Accent Color</label>
+                            <input type="color" name="theme_settings[aurora][accent_color]" value="{{ $auSettings['accent_color'] ?? '#5E4B3C' }}"
                                    class="h-11 w-24 p-1 rounded-xl border border-slate-200 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Material Story Heading</label>
+                            <input type="text" name="theme_settings[aurora][editorial_heading]" value="{{ $auSettings['editorial_heading'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
                         </div>
                     </div>
 
@@ -218,21 +275,130 @@
                         <label class="block text-xs font-bold text-slate-700 mb-1">Hero Subheadline</label>
                         <textarea name="theme_settings[aurora][hero_subtitle]" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">{{ $auSettings['hero_subtitle'] ?? '' }}</textarea>
                     </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Material Story Description</label>
+                        <textarea name="theme_settings[aurora][editorial_body]" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">{{ $auSettings['editorial_body'] ?? '' }}</textarea>
+                    </div>
+                </div>
+
+            @elseif($themeId === 'scarf')
+                {{-- Scarf Footwear Settings Form --}}
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-5">
+                    <h2 class="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3">Scarf Footwear Showcase · Hero Sneaker & Orange Accent</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-[140px_1fr] gap-5 items-center bg-orange-50/50 rounded-2xl p-4 border border-orange-200">
+                        <div class="aspect-square rounded-xl overflow-hidden bg-white border border-orange-100 flex items-center justify-center p-2">
+                            <img src="{{ $scSettings['hero_shoe_image'] ?? '/themes/odaline/demo/products/loafer.webp' }}" alt="Footwear Hero" class="max-h-full object-contain">
+                        </div>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Upload Hero Sneaker / Footwear Cutout (PNG/WebP/JPG)</label>
+                                <input type="file" name="scarf_hero_file" accept=".jpg,.jpeg,.png,.webp"
+                                       class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-[#F95B0F] file:text-white file:text-xs file:font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Or Footwear Image URL</label>
+                                <input type="text" name="theme_settings[scarf][hero_shoe_image]" value="{{ $scSettings['hero_shoe_image'] ?? '' }}"
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+                            </div>
+                        </div>
+                    </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Navbar Links (comma-separated)</label>
-                            <input type="text" name="theme_settings[aurora][nav_links_csv]" value="{{ $auSettings['nav_links_csv'] ?? 'Product, Pricing, Docs, Contact' }}"
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Social Proof Line</label>
+                            <input type="text" name="theme_settings[scarf][trust_text]" value="{{ $scSettings['trust_text'] ?? 'Trusted by 750,000+ customers' }}"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
                         </div>
-                        <div class="flex items-end">
-                            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-bold text-slate-800 w-full">
-                                <input type="checkbox" name="theme_settings[aurora][use_car_emblem]" value="1"
-                                       {{ !empty($auSettings['use_car_emblem']) ? 'checked' : '' }}
-                                       class="rounded border-slate-300 text-stone-900">
-                                <span>Show White Line-Art Car Emblem in Navbar</span>
-                            </label>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Primary Accent Color</label>
+                            <input type="color" name="theme_settings[scarf][accent_color]" value="{{ $scSettings['accent_color'] ?? '#F95B0F' }}"
+                                   class="h-11 w-24 p-1 rounded-xl border border-slate-200 cursor-pointer">
                         </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Headline Line 1</label>
+                            <input type="text" name="theme_settings[scarf][hero_title_line_1]" value="{{ $scSettings['hero_title_line_1'] ?? 'Elegance In Every' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Headline Line 2</label>
+                            <input type="text" name="theme_settings[scarf][hero_title_line_2]" value="{{ $scSettings['hero_title_line_2'] ?? 'Step. Aesthetics' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero CTA Label</label>
+                            <input type="text" name="theme_settings[scarf][hero_cta_label]" value="{{ $scSettings['hero_cta_label'] ?? 'Shop Now' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Voucher Copy Code</label>
+                            <input type="text" name="theme_settings[scarf][promo_code]" value="{{ $scSettings['promo_code'] ?? 'STEP10' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Promo Heading</label>
+                            <input type="text" name="theme_settings[scarf][promo_heading]" value="{{ $scSettings['promo_heading'] ?? 'Big Promotion Grab Your Vouchers!' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Help Center Hours</label>
+                            <input type="text" name="theme_settings[scarf][help_hours]" value="{{ $scSettings['help_hours'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Promo Subtext</label>
+                        <input type="text" name="theme_settings[scarf][promo_subtext]" value="{{ $scSettings['promo_subtext'] ?? '' }}"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                </div>
+
+            @elseif($themeId === 'thejealous')
+                {{-- TheJealous 3D Atelier Settings Form --}}
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-5">
+                    <h2 class="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3">TheJealous 3D Atelier · Valet Studio & Manifesto</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Navbar Subtitle Tag</label>
+                            <input type="text" name="theme_settings[thejealous][subtitle_tag]" value="{{ $tjSettings['subtitle_tag'] ?? '3D ATELIER' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Default Lighting Mode</label>
+                            <select name="theme_settings[thejealous][default_mode]" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                                <option value="dark" {{ ($tjSettings['default_mode'] ?? 'dark') === 'dark' ? 'selected' : '' }}>Obsidian Dark (Default)</option>
+                                <option value="light" {{ ($tjSettings['default_mode'] ?? 'dark') === 'light' ? 'selected' : '' }}>Architectural Chalk Light</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Archive Kicker</label>
+                            <input type="text" name="theme_settings[thejealous][archive_kicker]" value="{{ $tjSettings['archive_kicker'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Archive Section Heading</label>
+                            <input type="text" name="theme_settings[thejealous][archive_heading]" value="{{ $tjSettings['archive_heading'] ?? 'Available Pieces' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Manifesto Kicker</label>
+                            <input type="text" name="theme_settings[thejealous][manifesto_kicker]" value="{{ $tjSettings['manifesto_kicker'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Manifesto Line 1</label>
+                            <input type="text" name="theme_settings[thejealous][manifesto_heading_1]" value="{{ $tjSettings['manifesto_heading_1'] ?? 'Built for Presence.' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Manifesto Line 2</label>
+                            <input type="text" name="theme_settings[thejealous][manifesto_heading_2]" value="{{ $tjSettings['manifesto_heading_2'] ?? 'Zero Distraction.' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Manifesto Body Copy</label>
+                        <textarea name="theme_settings[thejealous][manifesto_body]" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">{{ $tjSettings['manifesto_body'] ?? '' }}</textarea>
                     </div>
                 </div>
             @endif
@@ -243,10 +409,10 @@
                     Status: <strong class="text-slate-900">{{ $isActive ? 'Currently LIVE on your shop' : 'Unpublished Draft' }}</strong>
                 </span>
                 <div class="flex items-center gap-2.5">
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold cursor-pointer">
                         Save Draft
                     </button>
-                    <button type="submit" name="publish_now" value="1" class="px-6 py-2.5 rounded-xl bg-stone-950 hover:bg-stone-800 text-white text-xs font-extrabold uppercase tracking-wider">
+                    <button type="submit" name="publish_now" value="1" class="px-6 py-2.5 rounded-xl bg-stone-950 hover:bg-stone-800 text-white text-xs font-extrabold uppercase tracking-wider cursor-pointer">
                         Save & Publish Live ↗
                     </button>
                 </div>

@@ -8,6 +8,7 @@ use App\Models\Role;
 use App\Models\StorefrontTheme;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Models\VendorThemeEntitlement;
 use App\Services\Storefront\ThemeMarketplaceRegistry;
 use App\Services\Storefront\ThemeMarketplaceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -43,10 +44,18 @@ class ThemeMarketplaceTest extends TestCase
         ]);
         $this->grantVendorTestSubscription($vendor, 'all');
 
+        foreach (['odaline', 'aurora', 'scarf', 'thejealous'] as $tid) {
+            VendorThemeEntitlement::updateOrCreate(
+                ['vendor_id' => $vendor->id, 'theme_id' => $tid],
+                ['status' => VendorThemeEntitlement::STATUS_GRANTED, 'granted_at' => now()]
+            );
+        }
+
+        $user->load('vendor');
         return [$user, $vendor];
     }
 
-    public function test_theme_marketplace_registers_odaline_and_aurora_by_category_shelves(): void
+    public function test_theme_marketplace_registers_four_themes_across_clothing_and_footwear_shelves(): void
     {
         $registry = app(ThemeMarketplaceRegistry::class);
         $service = app(ThemeMarketplaceService::class);
@@ -56,53 +65,78 @@ class ThemeMarketplaceTest extends TestCase
         $all = $registry->getAllThemes();
         $this->assertArrayHasKey('odaline', $all);
         $this->assertArrayHasKey('aurora', $all);
-        $this->assertEquals(2, StorefrontTheme::count());
+        $this->assertArrayHasKey('thejealous', $all);
+        $this->assertArrayHasKey('scarf', $all);
+        $this->assertEquals(4, StorefrontTheme::count());
 
         $shelves = $registry->getCategoryShelves();
         $this->assertEquals(3, $shelves['clothing']['target_count']);
-        $this->assertEquals(1, $shelves['clothing']['active_count']);
-        $this->assertEquals('odaline', $shelves['clothing']['themes'][0]['id']);
+        $this->assertEquals(3, $shelves['clothing']['active_count']);
+        $clothingIds = array_column($shelves['clothing']['themes'], 'id');
+        $this->assertEquals(['odaline', 'aurora', 'thejealous'], $clothingIds);
 
-        $this->assertEquals(3, $shelves['automotive']['target_count']);
-        $this->assertEquals(1, $shelves['automotive']['active_count']);
-        $this->assertEquals('aurora', $shelves['automotive']['themes'][0]['id']);
+        $this->assertEquals(3, $shelves['footwear']['target_count']);
+        $this->assertEquals(1, $shelves['footwear']['active_count']);
+        $this->assertEquals('scarf', $shelves['footwear']['themes'][0]['id']);
     }
 
-    public function test_vendor_and_admin_can_browse_preview_and_customize_odaline_and_aurora(): void
+    public function test_vendor_next_tab_live_preview_uses_real_shop_and_preserves_public_store(): void
     {
-        [$vendorUser, $vendor] = $this->makeVendorUser('runway-vendor', 'Maison Runway');
-        $admin = $this->makeAdmin();
+        [$vendorUser, $vendor] = $this->makeVendorUser('preview-vendor', 'Maison Preview');
 
-        $cat = Category::create(['name' => 'Dresses', 'slug' => 'dresses-' . uniqid(), 'status' => 'active']);
+        $cat = Category::create(['name' => 'Footwear', 'slug' => 'footwear-' . uniqid(), 'status' => 'active']);
         $prod = Product::create([
             'vendor_id' => $vendor->id,
             'category_id' => $cat->id,
-            'title' => 'Palladio Poplin Midi Dress',
-            'slug' => 'palladio-poplin-' . uniqid(),
-            'description' => 'Italian cotton poplin.',
-            'base_price' => 1490000,
+            'title' => 'Monaco Leather Sneaker',
+            'slug' => 'monaco-sneaker-' . uniqid(),
+            'description' => 'Hand-lasted sneaker.',
+            'base_price' => 450000,
+            'gst_rate' => 12,
+            'total_stock' => 8,
+            'status' => 'active',
+        ]);
+
+        // Preview route redirects to vendor's own real storefront URL with preview flags
+        $resp = $this->actingAs($vendorUser)
+            ->get(route('vendor.themes.preview', 'scarf'));
+        $resp->assertRedirect($vendor->storefrontUrl(['preview' => 1, 'preview_theme' => 'scarf']));
+
+        // Owner sees Scarf in live preview mode with real shop name & product
+        $this->actingAs($vendorUser)
+            ->get(route('storefront.show', ['slug' => $vendor->slug, 'preview' => 1, 'preview_theme' => 'scarf']))
+            ->assertOk()
+            ->assertSee('Maison Preview')
+            ->assertSee('Monaco Leather Sneaker')
+            ->assertSee('Explore All Collection');
+
+        // Sticky session preview renders Scarf's bespoke PDP for owner
+        $this->actingAs($vendorUser)
+            ->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
+            ->assertOk()
+            ->assertSee('UK Size Guide')
+            ->assertSee('Buy it now');
+    }
+
+    public function test_all_four_themes_customize_publish_and_render_unique_home_and_pdp_views(): void
+    {
+        [$vendorUser, $vendor] = $this->makeVendorUser('atelier-vendor', 'Atelier Luxe');
+        $admin = $this->makeAdmin();
+
+        $cat = Category::create(['name' => 'Outerwear', 'slug' => 'outerwear-' . uniqid(), 'status' => 'active']);
+        $prod = Product::create([
+            'vendor_id' => $vendor->id,
+            'category_id' => $cat->id,
+            'title' => 'Palladio Cashmere Trench',
+            'slug' => 'palladio-trench-' . uniqid(),
+            'description' => 'Brushed wool coat.',
+            'base_price' => 2490000,
             'gst_rate' => 12,
             'total_stock' => 6,
             'status' => 'active',
         ]);
 
-        // Vendor marketplace index shows Odaline (Clothing) + Aurora (Automotive) + 3-slot roadmap
-        $this->actingAs($vendorUser)
-            ->get(route('vendor.themes.index'))
-            ->assertOk()
-            ->assertSee('Odaline')
-            ->assertSee('Aurora')
-            ->assertSee('Slot 2 of 3');
-
-        // Vendor preview frame renders Odaline demo AND live modes cleanly
-        $this->actingAs($vendorUser)
-            ->get(route('vendor.themes.preview_frame', ['themeId' => 'odaline', 'mode' => 'demo', 'demo' => 1]))
-            ->assertOk()
-            ->assertSee('AUTUMN WINTER 2026')
-            ->assertSee('SHOP THE LOOK')
-            ->assertSee('PALLADIO LOAFER');
-
-        // Customize Odaline, publish live, verify public storefront renders vendor's real product & custom season title
+        // 1. Customize & publish Odaline with tagged product in Look 03
         $this->actingAs($vendorUser)
             ->post(route('vendor.themes.draft.save', 'odaline'), [
                 'theme_settings' => [
@@ -113,6 +147,13 @@ class ThemeMarketplaceTest extends TestCase
                         'show_prices' => '1',
                         'show_wishlist' => '1',
                         'show_buy_complete_look' => '1',
+                        'looks' => [
+                            2 => [
+                                'title' => 'Harbour Overcoat',
+                                'caption' => 'Custom look caption',
+                                'product_ids' => [(string) $prod->id],
+                            ],
+                        ],
                     ],
                 ],
                 'publish_now' => '1',
@@ -123,28 +164,74 @@ class ThemeMarketplaceTest extends TestCase
             ->assertOk()
             ->assertSee('HARBOUR ARCHIVE')
             ->assertSee('RESORT 2027')
-            ->assertSee('PALLADIO POPLIN MIDI DRESS')
-            ->assertSee('BUY COMPLETE LOOK');
+            ->assertSee('PALLADIO CASHMERE TRENCH');
 
-        // Activate Aurora and confirm Aurora hero video storefront renders live
+        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
+            ->assertOk()
+            ->assertSee('ADD TO ATELIER BAG');
+
+        // 2. Customize & publish Aurora Clothing Boutique (MP4 blocked -> falls back to image/GIF)
         $this->actingAs($vendorUser)
-            ->post(route('vendor.themes.publish', 'aurora'))
+            ->post(route('vendor.themes.draft.save', 'aurora'), [
+                'theme_settings' => [
+                    'aurora' => [
+                        'hero_title_line_1' => 'Linen tailored',
+                        'hero_title_line_2' => 'for bright days.',
+                        'hero_bg_image' => '/themes/aurora/hero.mp4',
+                    ],
+                ],
+                'publish_now' => '1',
+            ])
+            ->assertRedirect(route('vendor.themes.customize', 'aurora'));
+
+        $this->get(route('storefront.show', $vendor->slug))
+            ->assertOk()
+            ->assertSee('Linen tailored')
+            ->assertDontSee('.mp4');
+
+        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
+            ->assertOk()
+            ->assertSee('Add to Shopping Bag');
+
+        // 3. Publish Scarf Footwear & verify dedicated Footwear PDP
+        $this->actingAs($vendorUser)
+            ->post(route('vendor.themes.publish', 'scarf'))
             ->assertRedirect(route('vendor.themes.index'));
 
         $this->get(route('storefront.show', $vendor->slug))
             ->assertOk()
-            ->assertSee('Design That')
-            ->assertSee('Lights the Way')
-            ->assertSee('/themes/aurora/hero.mp4')
-            ->assertSee('Palladio Poplin Midi Dress');
+            ->assertSee('Elegance In Every')
+            ->assertSee('Community Stories');
 
-        // Admin governance view loads cleanly
+        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
+            ->assertOk()
+            ->assertSee('Buy it now')
+            ->assertSee('UK Size Guide');
+
+        // 4. Publish TheJealous 3D Atelier & verify bespoke 3D storefront + PDP
+        $this->actingAs($vendorUser)
+            ->post(route('vendor.themes.publish', 'thejealous'))
+            ->assertRedirect(route('vendor.themes.index'));
+
+        $this->get(route('storefront.show', $vendor->slug))
+            ->assertOk()
+            ->assertSee('three-hero-viewport')
+            ->assertSee('Available Pieces')
+            ->assertSee('Built for Presence.');
+
+        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
+            ->assertOk()
+            ->assertSee('Architectural Monochrome Construction');
+
+        // Admin governance view loads all 4 themes cleanly
         $this->actingAs($admin)
             ->withSession(['admin_2fa_verified' => true])
             ->get(route('admin.themes.index'))
             ->assertOk()
             ->assertSee('Odaline')
-            ->assertSee('Aurora');
+            ->assertSee('Aurora')
+            ->assertSee('The Jealous')
+            ->assertSee('Scarf');
     }
 
     public function test_default_10_storefront_presets_are_never_overridden_by_marketplace_themes(): void

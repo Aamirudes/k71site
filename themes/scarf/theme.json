@@ -1,0 +1,27 @@
+{
+  "id": "scarf",
+  "name": "Scarf — Footwear & Sneaker Flagship",
+  "version": "1.0.0",
+  "author": "K71 Footwear Studio",
+  "category": "footwear",
+  "category_slot": 1,
+  "category_target_count": 3,
+  "compatible_categories": ["footwear", "sneakers", "shoes", "clothing", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 299900,
+  "tagline": "Direct-to-consumer footwear storefront with vivid orange promo marquee, UK-size spotlight configurator, community stories, and conversion-tuned shoe PDP.",
+  "description": "Authentic footwear store experience tailored after scarf.deepakclothings.in: crisp white canvas paired with bold #F95B0F orange highlights, curved marquee transition ribbon, 3-column footwear drop grid with Sale badges & 5-star reviews, interactive Today's Popular Picks configurator, Voucher strip, Help Center widget, and mobile bottom bar.",
+  "preview_images": {
+    "desktop": "/themes/scarf/demo/preview-desktop.webp",
+    "mobile": "/themes/scarf/demo/preview-mobile.webp"
+  },
+  "design_tokens": {
+    "bg": "#FFFFFF",
+    "surface": "#F8F8F8",
+    "ink": "#111111",
+    "accent": "#F95B0F",
+    "font_display": "Instrument Sans",
+    "font_body": "Instrument Sans"
+  }
+}

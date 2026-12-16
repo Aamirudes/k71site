@@ -212,6 +212,20 @@
   justify-content: center;
 }
 
+.od-model-figure::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44%;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(18, 15, 12, 0.24) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 1;
+}
+
 .od-model-skeleton {
   position: absolute;
   bottom: 8%;
@@ -653,29 +667,72 @@
 .od-archive-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--od-hairline);
-  border-left: 1px solid var(--od-hairline);
+  gap: 14px;
 }
 
 .od-archive-card {
-  border-right: 1px solid var(--od-hairline);
-  border-bottom: 1px solid var(--od-hairline);
+  border: 1px solid var(--od-hairline);
   background: var(--od-nav-bg);
-  padding: 14px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.od-archive-card:hover {
+  border-color: var(--od-ink);
 }
 
 .od-archive-thumb {
-  aspect-ratio: 4/5;
-  background: var(--od-ivory);
+  position: relative;
+  aspect-ratio: 3/4;
+  background: linear-gradient(180deg, #F6F2EB 0%, #EFE8DC 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px;
+  padding: 16px;
   margin-bottom: 12px;
   overflow: hidden;
+}
+
+.od-archive-quickbar {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  background: rgba(250, 248, 244, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--od-hairline);
+  padding: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.od-archive-card:hover .od-archive-quickbar {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.od-size-chip {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  padding: 4px 7px;
+  border: 1px solid var(--od-hairline);
+  color: var(--od-ink);
+  background: transparent;
+  cursor: pointer;
+}
+
+.od-size-chip:hover {
+  background: var(--od-ink);
+  color: var(--od-nav-bg);
+  border-color: var(--od-ink);
 }
 
 .od-archive-thumb img {

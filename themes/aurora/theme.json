@@ -1,62 +1,44 @@
 {
   "id": "aurora",
-  "name": "Aurora — Cinematic Video Studio",
-  "version": "1.0.0",
-  "author": "K71 Horizon Lab",
-  "category": "automotive",
-  "category_slot": 1,
+  "name": "Aurora — Contemporary Clothing Boutique",
+  "version": "2.0.0",
+  "author": "K71 Atelier Studio",
+  "category": "clothing",
+  "category_slot": 2,
   "category_target_count": 3,
-  "compatible_categories": ["automotive", "electronics", "services", "clothing", "general"],
+  "compatible_categories": ["clothing", "fashion", "general"],
   "price_tier": "Premium",
   "is_free_by_default": true,
   "default_price_paise": 249900,
-  "tagline": "Luminous full-bleed dark video hero with Plus Jakarta Sans typography, emerald glass pill badge, and floating studio storefront.",
-  "description": "High-impact dark editorial hero inspired by contemporary automotive & industrial design flagships. Pairs a bright ambient full-screen video loop with asymmetric top-left-anchored typography, an emerald trusted-by avatar badge, dark pill CTA + video reel trigger, transparent line-art navbar, and a sleek emerald-accented product & engineering catalog below the fold.",
+  "tagline": "Clean Scandinavian clothing storefront with customizable Image or Animated GIF hero, Instrument Serif typography, and boutique garment grid.",
+  "description": "Designed purely for clothing & apparel brands. Supports a custom static image or animated GIF full-bleed hero banner, crisp neutral alabaster surfaces, hover size selectors, quick-add garment cards, curated editorial split stories, and a bespoke 2x2 studio gallery Product Detail Page.",
   "preview_images": {
     "desktop": "/themes/aurora/preview-desktop.webp",
     "mobile": "/themes/aurora/preview-mobile.webp"
   },
   "design_tokens": {
-    "bg": "#000000",
-    "surface": "#0b0f0e",
-    "ink": "#FFFFFF",
-    "muted": "rgba(255, 255, 255, 0.60)",
-    "accent": "#10b981",
-    "accent_deep": "#047857",
-    "font_display": "Plus Jakarta Sans",
-    "font_body": "Inter"
+    "bg": "#FAF9F7",
+    "surface": "#FFFFFF",
+    "ink": "#141414",
+    "muted": "#6E6A64",
+    "accent": "#5E4B3C",
+    "font_display": "Instrument Serif",
+    "font_body": "DM Sans"
   },
-  "sections": [
-    { "id": "navbar", "label": "Transparent Car-Emblem Navbar & Contact Pill", "enabled": true },
-    { "id": "video_hero", "label": "Full-Bleed Ambient Video Hero", "enabled": true },
-    { "id": "featured_drops", "label": "Flagship Catalog & Variant Quick-Buy Grid", "enabled": true },
-    { "id": "footer", "label": "Minimal Dark Horizon Footer", "enabled": true }
-  ],
   "settings_schema": [
     {
       "group": "hero",
-      "label": "Hero Typography & Video Stage",
+      "label": "Hero Image / Animated GIF & Copy",
       "fields": [
-        { "key": "badge_prefix", "type": "text", "label": "Badge Text Prefix", "default": "We're trusted by", "maxlength": 40 },
-        { "key": "badge_strong", "type": "text", "label": "Badge Bold Highlight", "default": "teams worldwide", "maxlength": 40 },
-        { "key": "hero_title_line_1", "type": "text", "label": "Hero Headline Line 1", "default": "Design That", "maxlength": 40 },
-        { "key": "hero_title_line_2", "type": "text", "label": "Hero Headline Line 2", "default": "Lights the Way", "maxlength": 40 },
-        { "key": "hero_subtitle", "type": "textarea", "label": "Hero Subheadline", "default": "Aurora helps modern brands craft interfaces that feel effortless and alive.", "maxlength": 180 },
-        { "key": "primary_cta_label", "type": "text", "label": "Primary CTA Button Label", "default": "Get Started", "maxlength": 28 },
-        { "key": "nav_cta_label", "type": "text", "label": "Navbar Pill Button Label", "default": "Contact Us", "maxlength": 24 },
-        { "key": "hero_video_url", "type": "text", "label": "Background Video URL (MP4)", "default": "/themes/aurora/hero.mp4" },
-        { "key": "use_car_emblem", "type": "toggle", "label": "Show Line-Art Car Brand Emblem in Navbar", "default": true },
-        { "key": "accent_color", "type": "color", "label": "Emerald Glow Accent", "default": "#10b981" }
-      ]
-    },
-    {
-      "group": "links",
-      "label": "Navbar Links & Social Profiles",
-      "fields": [
-        { "key": "nav_links_csv", "type": "text", "label": "Navbar Links (comma separated)", "default": "Product, Pricing, Docs, Contact" },
-        { "key": "social_x_url", "type": "text", "label": "X / Twitter URL", "default": "#" },
-        { "key": "social_linkedin_url", "type": "text", "label": "LinkedIn URL", "default": "#" },
-        { "key": "social_instagram_url", "type": "text", "label": "Instagram URL", "default": "#" }
+        { "key": "announcement_bar", "type": "text", "label": "Top Announcement Bar", "default": "COMPLIMENTARY EXPRESS SHIPPING ON ORDERS OVER ₹2,999" },
+        { "key": "hero_kicker", "type": "text", "label": "Season Kicker", "default": "AUTUMN / WINTER CAPSULE" },
+        { "key": "hero_title_line_1", "type": "text", "label": "Headline Line 1", "default": "Tailored silhouettes" },
+        { "key": "hero_title_line_2", "type": "text", "label": "Headline Line 2", "default": "for everyday ease." },
+        { "key": "hero_subtitle", "type": "textarea", "label": "Hero Subheadline", "default": "Breathable natural linens, double-faced wool outerwear, and clean wardrobe staples crafted to live in." },
+        { "key": "primary_cta_label", "type": "text", "label": "Primary CTA Label", "default": "Shop New Arrivals" },
+        { "key": "hero_bg_image", "type": "image", "label": "Hero Background Image or Animated GIF", "default": "/themes/odaline/demo/looks/look-01.webp" },
+        { "key": "hero_overlay_opacity", "type": "number", "label": "Backdrop Tint Opacity (10-70%)", "default": 28 },
+        { "key": "accent_color", "type": "color", "label": "Accent Color", "default": "#5E4B3C" }
       ]
     }
   ]
