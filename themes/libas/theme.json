@@ -1,0 +1,31 @@
+{
+  "id": "libas",
+  "name": "Libas Plum — Ethnic Fashion & Festive Store",
+  "version": "1.0.0",
+  "author": "K71 Fashion Studio",
+  "category": "clothing",
+  "category_slot": 4,
+  "category_target_count": 3,
+  "compatible_categories": ["clothing", "fashion", "ethnic", "women", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 299900,
+  "tagline": "Magenta-plum Indian ethnic wear storefront with live Flash Sale countdown, arch category cards, occasion bento grid, scalloped size badges, blush pink footer, and 2×2 gallery PDP.",
+  "description": "Inspired by modern Indian ethnic fashion flagships: #71006A plum Flash Sale countdown bar, condensed serif brand wordmark, full-bleed campaign hero with black coupon strip, Prices You'll Love tiers, rounded editorial occasion bento grid, arched Shop By Categories carousel, scalloped Shop By Sizes badges, polaroid Customer Reviews, blush #F9CDD4 footer, mobile sticky bottom nav, and a bespoke 2×2 gallery Product Detail Page with size-delivery cards and accordions.",
+  "preview_images": {
+    "desktop": "/themes/libas/preview-desktop.webp",
+    "mobile": "/themes/libas/preview-mobile.webp"
+  },
+  "design_tokens": {
+    "primary_plum": "#71006A",
+    "primary_plum_dark": "#560051",
+    "sale_red": "#D9232D",
+    "footer_blush": "#F9CDD4",
+    "bg": "#FFFFFF",
+    "surface": "#F6F5F7",
+    "ink": "#1C1C1C",
+    "muted": "#6C757D",
+    "font_display": "Bodoni Moda",
+    "font_body": "Plus Jakarta Sans"
+  }
+}

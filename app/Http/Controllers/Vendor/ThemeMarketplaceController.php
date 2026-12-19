@@ -205,7 +205,7 @@ class ThemeMarketplaceController extends Controller
         }
 
         $cleanId = strtolower(trim($themeId));
-        $payload = $request->except(['_token', 'publish_now', 'look_files', 'aurora_hero_file', 'scarf_hero_file', 'tech_galaxy_hero_file', 'giftshop_hero_file']);
+        $payload = $request->except(['_token', 'publish_now', 'look_files', 'aurora_hero_file', 'scarf_hero_file', 'tech_galaxy_hero_file', 'giftshop_hero_file', 'libas_hero_file']);
 
         // Handle optional transparent PNG/WebP model cutout uploads per Odaline look slot (0..7)
         if ($cleanId === 'odaline' && $request->hasFile('look_files')) {
@@ -279,9 +279,26 @@ class ThemeMarketplaceController extends Controller
             }
         }
 
+        // Handle Libas Plum hero banner upload
+        if ($cleanId === 'libas' && $request->hasFile('libas_hero_file')) {
+            $file = $request->file('libas_hero_file');
+            if ($file && $file->isValid()) {
+                $ext = strtolower($file->getClientOriginalExtension() ?: 'webp');
+                if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                    $storedPath = $file->store("vendors/{$vendor->id}/themes/libas", 'public');
+                    if ($storedPath) {
+                        $payload['theme_settings']['libas']['hero_banner_image'] = '/storage/' . ltrim($storedPath, '/');
+                    }
+                }
+            }
+        }
+
         // Normalize checkbox toggles for unchecked HTML inputs
         if ($cleanId === 'giftshop') {
             $payload['theme_settings']['giftshop']['show_gift_addons'] = $request->boolean('theme_settings.giftshop.show_gift_addons');
+        }
+        if ($cleanId === 'libas') {
+            $payload['theme_settings']['libas']['flash_bar_enabled'] = $request->boolean('theme_settings.libas.flash_bar_enabled');
         }
         if ($cleanId === 'odaline') {
             foreach (['show_prices', 'show_wishlist', 'show_buy_complete_look', 'show_film_grain'] as $toggleKey) {

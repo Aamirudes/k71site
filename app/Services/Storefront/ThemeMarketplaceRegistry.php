@@ -98,6 +98,7 @@ class ThemeMarketplaceRegistry
         $jealousManifest = $this->loadThemeJson('thejealous');
         $techGalaxyManifest = $this->loadThemeJson('tech-galaxy');
         $giftShopManifest = $this->loadThemeJson('giftshop');
+        $libasManifest = $this->loadThemeJson('libas');
 
         $themes = [
             'odaline' => [
@@ -458,6 +459,67 @@ class ThemeMarketplaceRegistry
                     ['type' => 'featured_showcase', 'enabled' => true, 'title' => 'Top Selling Products', 'style' => 'carousel-row'],
                 ],
                 'manifest_data' => $giftShopManifest,
+            ],
+            'libas' => [
+                'id' => 'libas',
+                'slug' => 'libas',
+                'name' => $libasManifest['name'] ?? 'Libas Plum — Ethnic Fashion & Festive Store',
+                'category' => 'clothing',
+                'category_slot' => 4,
+                'compatible_categories' => $libasManifest['compatible_categories'] ?? ['clothing', 'fashion', 'ethnic', 'women', 'general'],
+                'design_attributes' => [
+                    'Plum #71006A Countdown',
+                    'Arch Category Tiles',
+                    'Occasion Bento Grid',
+                    'Blush Pink Footer',
+                    '2×2 Gallery PDP',
+                ],
+                'tagline' => $libasManifest['tagline'] ?? 'Magenta-plum Indian ethnic wear storefront with live Flash Sale countdown, arch category cards, occasion bento grid, and 2×2 gallery PDP.',
+                'description' => $libasManifest['description'] ?? 'Ethnic fashion storefront inspired by libas.in with live countdown bar, blush pink footer, polaroid reviews, and mobile sticky nav.',
+                'version' => $libasManifest['version'] ?? '1.0.0',
+                'is_free' => (bool) ($libasManifest['is_free_by_default'] ?? true),
+                'price_paise' => (int) ($libasManifest['default_price_paise'] ?? 299900),
+                'implementation_status' => 'ready',
+                'qa_verified' => true,
+                'is_featured' => true,
+                'sort_order' => 7,
+                'preview_thumbnail' => '/themes/libas/preview-desktop.webp',
+                'preview_mobile' => '/themes/libas/preview-mobile.webp',
+                'palette' => [
+                    'accent' => '#71006a',
+                    'bg' => '#ffffff',
+                    'surface' => '#f9cdd4',
+                    'text' => '#1c1c1c',
+                ],
+                'typography' => [
+                    'heading_font' => 'Bodoni Moda',
+                    'body_font' => 'Plus Jakarta Sans',
+                ],
+                'layout' => [
+                    'page_architecture' => 'libas-ethnic-plum',
+                    'structural_variant' => 'libas-plum-blush',
+                    'header_template' => 'libas-flash-countdown',
+                    'hero_template' => 'libas-eos-campaign',
+                    'card_template' => 'libas-portrait-3x4',
+                    'pdp_template' => 'libas-2x2-gallery',
+                    'pdp_architecture' => 'libas-2x2-gallery',
+                    'footer_template' => 'libas-blush-footer',
+                    'default_columns' => 4,
+                    'card_aspect' => '3/4',
+                ],
+                'motion' => [
+                    'profile' => 'countdown-bento-crisp',
+                    'choreography' => 'ethnic-hover-zoom',
+                    'depth_3d' => 'none',
+                ],
+                'default_sections' => [
+                    ['type' => 'hero', 'enabled' => true, 'title' => 'End of Season Sale', 'style' => 'campaign-banner'],
+                    ['type' => 'editorial_feature', 'enabled' => true, 'title' => 'Best Price Offers', 'style' => 'occasion-bento'],
+                    ['type' => 'category_nav', 'enabled' => true, 'title' => 'Shop By Categories', 'style' => 'arch-6col'],
+                    ['type' => 'product_grid', 'enabled' => true, 'title' => 'New Arrivals & Bestsellers', 'style' => 'portrait-4col'],
+                    ['type' => 'reviews_social', 'enabled' => true, 'title' => 'Customer Reviews', 'style' => 'polaroid-4col'],
+                ],
+                'manifest_data' => $libasManifest,
             ],
         ];
 
@@ -956,6 +1018,35 @@ class ThemeMarketplaceRegistry
                     'whatsapp_number' => preg_replace('/[^\d+]/', '', (string) ($raw['whatsapp_number'] ?? '')),
                     'show_gift_addons' => !array_key_exists('show_gift_addons', $raw) || !empty($raw['show_gift_addons']),
                     'personalization_label' => mb_substr(trim(strip_tags((string) ($raw['personalization_label'] ?? '✨ NAME ON BOX'))), 0, 40) ?: '✨ NAME ON BOX',
+                ],
+            ];
+        }
+
+        if ($themeId === 'libas') {
+            $raw = is_array($rawSettings['libas'] ?? null) ? $rawSettings['libas'] : [];
+            $plum = trim((string) ($raw['primary_plum'] ?? '#71006A'));
+            $blush = trim((string) ($raw['footer_blush'] ?? '#F9CDD4'));
+            $banner = $this->sanitizeSafeMediaUrl((string) ($raw['hero_banner_image'] ?? ''));
+
+            return [
+                'libas' => [
+                    'flash_bar_enabled' => !array_key_exists('flash_bar_enabled', $raw) || !empty($raw['flash_bar_enabled']),
+                    'flash_bar_text' => mb_substr(trim(strip_tags((string) ($raw['flash_bar_text'] ?? 'Flash Sale Ends In'))), 0, 50) ?: 'Flash Sale Ends In',
+                    'hero_badge' => mb_substr(trim(strip_tags((string) ($raw['hero_badge'] ?? 'END OF SEASON'))), 0, 32) ?: 'END OF SEASON',
+                    'hero_headline' => mb_substr(trim(strip_tags((string) ($raw['hero_headline'] ?? 'SALE'))), 0, 24) ?: 'SALE',
+                    'hero_discount' => mb_substr(trim(strip_tags((string) ($raw['hero_discount'] ?? 'UP TO 70% OFF'))), 0, 32) ?: 'UP TO 70% OFF',
+                    'hero_cta' => mb_substr(trim(strip_tags((string) ($raw['hero_cta'] ?? 'SHOP NOW'))), 0, 24) ?: 'SHOP NOW',
+                    'hero_banner_image' => $banner,
+                    'coupon_strip_1' => mb_substr(trim(strip_tags((string) ($raw['coupon_strip_1'] ?? 'BUY FOR MIN. ₹2499, GET FLAT ₹100 OFF | CODE: SALE100'))), 0, 80),
+                    'coupon_strip_2' => mb_substr(trim(strip_tags((string) ($raw['coupon_strip_2'] ?? 'BUY FOR MIN. ₹2899, GET FLAT ₹200 OFF | CODE: SALE200'))), 0, 80),
+                    'primary_plum' => preg_match('/^#[0-9a-fA-F]{6}$/', $plum) ? strtoupper($plum) : '#71006A',
+                    'footer_blush' => preg_match('/^#[0-9a-fA-F]{6}$/', $blush) ? strtoupper($blush) : '#F9CDD4',
+                    'prices_heading' => mb_substr(trim(strip_tags((string) ($raw['prices_heading'] ?? "PRICES YOU'LL LOVE"))), 0, 50) ?: "PRICES YOU'LL LOVE",
+                    'offers_heading' => mb_substr(trim(strip_tags((string) ($raw['offers_heading'] ?? 'BEST PRICE OFFERS'))), 0, 50) ?: 'BEST PRICE OFFERS',
+                    'categories_heading' => mb_substr(trim(strip_tags((string) ($raw['categories_heading'] ?? 'SHOP BY CATEGORIES'))), 0, 50) ?: 'SHOP BY CATEGORIES',
+                    'sizes_heading' => mb_substr(trim(strip_tags((string) ($raw['sizes_heading'] ?? 'SHOP BY SIZES'))), 0, 50) ?: 'SHOP BY SIZES',
+                    'reviews_heading' => mb_substr(trim(strip_tags((string) ($raw['reviews_heading'] ?? 'CUSTOMER REVIEWS'))), 0, 50) ?: 'CUSTOMER REVIEWS',
+                    'arrivals_heading' => mb_substr(trim(strip_tags((string) ($raw['arrivals_heading'] ?? 'NEW ARRIVALS & BESTSELLERS'))), 0, 60) ?: 'NEW ARRIVALS & BESTSELLERS',
                 ],
             ];
         }

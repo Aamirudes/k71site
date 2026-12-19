@@ -44,7 +44,7 @@ class ThemeMarketplaceTest extends TestCase
         ]);
         $this->grantVendorTestSubscription($vendor, 'all');
 
-        foreach (['odaline', 'aurora', 'scarf', 'thejealous', 'tech-galaxy', 'giftshop'] as $tid) {
+        foreach (['odaline', 'aurora', 'scarf', 'thejealous', 'tech-galaxy', 'giftshop', 'libas'] as $tid) {
             VendorThemeEntitlement::updateOrCreate(
                 ['vendor_id' => $vendor->id, 'theme_id' => $tid],
                 ['status' => VendorThemeEntitlement::STATUS_GRANTED, 'granted_at' => now()]
@@ -69,13 +69,14 @@ class ThemeMarketplaceTest extends TestCase
         $this->assertArrayHasKey('scarf', $all);
         $this->assertArrayHasKey('tech-galaxy', $all);
         $this->assertArrayHasKey('giftshop', $all);
-        $this->assertEquals(6, StorefrontTheme::count());
+        $this->assertArrayHasKey('libas', $all);
+        $this->assertEquals(7, StorefrontTheme::count());
 
         $shelves = $registry->getCategoryShelves();
         $this->assertEquals(3, $shelves['clothing']['target_count']);
-        $this->assertEquals(3, $shelves['clothing']['active_count']);
+        $this->assertEquals(4, $shelves['clothing']['active_count']);
         $clothingIds = array_column($shelves['clothing']['themes'], 'id');
-        $this->assertEquals(['odaline', 'aurora', 'thejealous'], $clothingIds);
+        $this->assertEquals(['odaline', 'aurora', 'thejealous', 'libas'], $clothingIds);
 
         $this->assertEquals(3, $shelves['footwear']['target_count']);
         $this->assertEquals(1, $shelves['footwear']['active_count']);
@@ -286,7 +287,34 @@ class ThemeMarketplaceTest extends TestCase
             ->assertSee('ENGRAVE NAME')
             ->assertSee('Add to cart');
 
-        // Admin governance view loads all 6 themes cleanly
+        // 7. Customize & publish Libas Plum ethnic fashion theme & verify home + PDP
+        $this->actingAs($vendorUser)
+            ->post(route('vendor.themes.draft.save', 'libas'), [
+                'theme_settings' => [
+                    'libas' => [
+                        'flash_bar_enabled' => '1',
+                        'flash_bar_text' => 'Festive Sale Ends In',
+                        'hero_badge' => 'WEDDING EDIT',
+                        'hero_headline' => 'UTSAV',
+                        'hero_discount' => 'UP TO 60% OFF',
+                    ],
+                ],
+                'publish_now' => '1',
+            ])
+            ->assertRedirect(route('vendor.themes.customize', 'libas'));
+
+        $this->get(route('storefront.show', $vendor->slug))
+            ->assertOk()
+            ->assertSee('Festive Sale Ends In')
+            ->assertSee('SHOP BY CATEGORIES')
+            ->assertSee('Palladio Cashmere Trench');
+
+        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
+            ->assertOk()
+            ->assertSee('PRODUCT INFORMATION')
+            ->assertSee('ADD TO CART');
+
+        // Admin governance view loads all 7 themes cleanly
         $this->actingAs($admin)
             ->withSession(['admin_2fa_verified' => true])
             ->get(route('admin.themes.index'))
@@ -296,7 +324,8 @@ class ThemeMarketplaceTest extends TestCase
             ->assertSee('The Jealous')
             ->assertSee('Scarf')
             ->assertSee('Tech Galaxy')
-            ->assertSee('GiftBox Lavender');
+            ->assertSee('GiftBox Lavender')
+            ->assertSee('Libas Plum');
     }
 
     public function test_default_10_storefront_presets_are_never_overridden_by_marketplace_themes(): void

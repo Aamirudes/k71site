@@ -5,6 +5,7 @@
     $tjSettings = $config['theme_settings']['thejealous'] ?? app(\App\Services\Storefront\Themes\TheJealousThemeService::class)->getDefaultSettings();
     $tgSettings = $config['theme_settings']['tech-galaxy'] ?? app(\App\Services\Storefront\Themes\TechGalaxyThemeService::class)->getDefaultSettings();
     $gsSettings = $config['theme_settings']['giftshop'] ?? app(\App\Services\Storefront\Themes\GiftShopThemeService::class)->getDefaultSettings();
+    $lbSettings = $config['theme_settings']['libas'] ?? app(\App\Services\Storefront\Themes\LibasThemeService::class)->getDefaultSettings();
     $odDemo = app(\App\Services\Storefront\Themes\OdalineLookbookService::class)->getDemoData();
     $odConfiguredLooks = is_array($odSettings['looks'] ?? null) ? $odSettings['looks'] : [];
     $nextTabPreviewUrl = $vendor->storefrontUrl(['preview' => 1, 'preview_theme' => $themeId]);
@@ -577,6 +578,76 @@
                                {{ !empty($gsSettings['show_gift_addons']) ? 'checked' : '' }}
                                class="rounded border-slate-300 text-purple-900">
                         <span>Show Optional Gift Wrap & Message Card Checkboxes on PDP</span>
+                    </label>
+                </div>
+
+            @elseif($themeId === 'libas')
+                {{-- Libas Plum Ethnic Fashion Settings Form --}}
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-base font-extrabold text-slate-900">Libas Plum · Flash Sale, Campaign Banner & Colors</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Customize your plum countdown bar, hero sale badge, coupon ticker, and blush pink footer colors.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Flash Sale Bar Text</label>
+                            <input type="text" name="theme_settings[libas][flash_bar_text]" value="{{ $lbSettings['flash_bar_text'] ?? 'Flash Sale Ends In' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Badge Kicker</label>
+                            <input type="text" name="theme_settings[libas][hero_badge]" value="{{ $lbSettings['hero_badge'] ?? 'END OF SEASON' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Headline</label>
+                            <input type="text" name="theme_settings[libas][hero_headline]" value="{{ $lbSettings['hero_headline'] ?? 'SALE' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Discount Text</label>
+                            <input type="text" name="theme_settings[libas][hero_discount]" value="{{ $lbSettings['hero_discount'] ?? 'UP TO 70% OFF' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Upload Hero Campaign Banner (Optional)</label>
+                            <input type="file" name="libas_hero_file" accept=".jpg,.jpeg,.png,.webp"
+                                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-[#71006A] file:text-white file:text-xs file:font-bold">
+                            <input type="hidden" name="theme_settings[libas][hero_banner_image]" value="{{ $lbSettings['hero_banner_image'] ?? '' }}">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero CTA Button</label>
+                            <input type="text" name="theme_settings[libas][hero_cta]" value="{{ $lbSettings['hero_cta'] ?? 'SHOP NOW' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Coupon Ticker 1</label>
+                            <input type="text" name="theme_settings[libas][coupon_strip_1]" value="{{ $lbSettings['coupon_strip_1'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Coupon Ticker 2</label>
+                            <input type="text" name="theme_settings[libas][coupon_strip_2]" value="{{ $lbSettings['coupon_strip_2'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Primary Plum Color</label>
+                            <input type="color" name="theme_settings[libas][primary_plum]" value="{{ $lbSettings['primary_plum'] ?? '#71006A' }}"
+                                   class="h-11 w-24 p-1 rounded-xl border border-slate-200 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Footer Blush Pink Color</label>
+                            <input type="color" name="theme_settings[libas][footer_blush]" value="{{ $lbSettings['footer_blush'] ?? '#F9CDD4' }}"
+                                   class="h-11 w-24 p-1 rounded-xl border border-slate-200 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-bold text-slate-800 w-fit">
+                        <input type="checkbox" name="theme_settings[libas][flash_bar_enabled]" value="1"
+                               {{ !empty($lbSettings['flash_bar_enabled']) ? 'checked' : '' }}
+                               class="rounded border-slate-300 text-purple-900">
+                        <span>Show Sticky Flash Sale Countdown Bar</span>
                     </label>
                 </div>
             @endif
