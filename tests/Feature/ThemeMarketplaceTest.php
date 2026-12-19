@@ -304,6 +304,7 @@ class ThemeMarketplaceTest extends TestCase
         [$user, $vendor] = $this->makeVendorUser('default-presets-shop', 'Default Presets Atelier');
         $service = app(ThemeMarketplaceService::class);
 
+        // Default 10 presets remain intact
         $defaultTen = ['velora', 'noire', 'aurel', 'chroma', 'orbit', 'zenith', 'solaris', 'nexus', 'elysium', 'vogue'];
 
         foreach ($defaultTen as $preset) {
@@ -314,5 +315,37 @@ class ThemeMarketplaceTest extends TestCase
             $vendor->refresh();
             $this->assertEquals($preset, $service->resolvePublicThemeId($vendor));
         }
+
+        // Regression: ensureSynced() compares actual theme_ids, not only row count,
+        // and resolvePublicThemeId() skips empty published_theme_id strings.
+        StorefrontTheme::where('theme_id', 'giftshop')->delete();
+        StorefrontTheme::create([
+            'theme_id' => 'stale-old-theme',
+            'slug' => 'stale-old-theme',
+            'name' => 'Stale Old Theme',
+            'category' => 'gifts',
+            'is_free' => true,
+            'implementation_status' => 'ready',
+            'is_visible_in_catalogue' => true,
+            'is_available_for_request' => true,
+            'is_preview_enabled' => true,
+            'price_paise' => 0,
+            'currency' => 'INR',
+        ]);
+        $service->ensureSynced();
+        $this->assertTrue(StorefrontTheme::where('theme_id', 'giftshop')->exists());
+        $this->assertFalse(StorefrontTheme::where('theme_id', 'stale-old-theme')->exists());
+
+        $vendor->storefrontConfig()->updateOrCreate(
+            ['vendor_id' => $vendor->id],
+            [
+                'preset_key' => 'giftshop',
+                'published_theme_id' => '',
+                'published_config' => ['theme_id' => 'giftshop', 'preset' => 'giftshop'],
+                'is_published' => true,
+            ]
+        );
+        $vendor->unsetRelation('storefrontConfig');
+        $this->assertEquals('giftshop', $service->resolvePublicThemeId($vendor));
     }
 }

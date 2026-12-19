@@ -115,11 +115,20 @@ class ThemeMarketplaceService
 
     /**
      * Ensure catalogue is synced at least once per lifecycle without unnecessary writes.
+     * Compares actual theme_id sets (not just row counts) so newly added themes always sync.
      */
     public function ensureSynced(): void
     {
-        $expectedCount = count($this->registry->getAllThemes());
-        if (StorefrontTheme::count() !== $expectedCount) {
+        $expectedIds = array_keys($this->registry->getAllThemes());
+        sort($expectedIds);
+
+        $existingIds = StorefrontTheme::pluck('theme_id')
+            ->map(fn ($id) => strtolower(trim((string) $id)))
+            ->sort()
+            ->values()
+            ->all();
+
+        if ($existingIds !== $expectedIds) {
             $this->syncThemesToDatabase();
         }
     }
@@ -296,14 +305,23 @@ class ThemeMarketplaceService
             ? $vendor->storefrontConfig
             : $vendor->storefrontConfig()->first();
 
-        $candidate = $configRecord?->published_theme_id
-            ?? $configRecord?->published_config['theme_id']
-            ?? $configRecord?->published_config['preset']
-            ?? $configRecord?->preset_key
-            ?? $vendor->layout_preset
-            ?? 'velora';
+        $candidates = [
+            $configRecord?->published_theme_id,
+            $configRecord?->published_config['theme_id'] ?? null,
+            $configRecord?->published_config['preset'] ?? null,
+            $configRecord?->preset_key,
+            $vendor->layout_preset,
+        ];
+        $candidate = 'velora';
+        foreach ($candidates as $val) {
+            $trimmed = strtolower(trim((string) $val));
+            if ($trimmed !== '') {
+                $candidate = $trimmed;
+                break;
+            }
+        }
 
-        $clean = strtolower(trim((string) $candidate));
+        $clean = $candidate;
 
         if ($this->registry->isNewTheme($clean)) {
             $this->ensureSynced();
