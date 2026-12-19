@@ -44,7 +44,7 @@ class ThemeMarketplaceTest extends TestCase
         ]);
         $this->grantVendorTestSubscription($vendor, 'all');
 
-        foreach (['odaline', 'aurora', 'scarf', 'thejealous', 'tech-galaxy'] as $tid) {
+        foreach (['odaline', 'aurora', 'scarf', 'thejealous', 'tech-galaxy', 'giftshop'] as $tid) {
             VendorThemeEntitlement::updateOrCreate(
                 ['vendor_id' => $vendor->id, 'theme_id' => $tid],
                 ['status' => VendorThemeEntitlement::STATUS_GRANTED, 'granted_at' => now()]
@@ -68,7 +68,8 @@ class ThemeMarketplaceTest extends TestCase
         $this->assertArrayHasKey('thejealous', $all);
         $this->assertArrayHasKey('scarf', $all);
         $this->assertArrayHasKey('tech-galaxy', $all);
-        $this->assertEquals(5, StorefrontTheme::count());
+        $this->assertArrayHasKey('giftshop', $all);
+        $this->assertEquals(6, StorefrontTheme::count());
 
         $shelves = $registry->getCategoryShelves();
         $this->assertEquals(3, $shelves['clothing']['target_count']);
@@ -83,6 +84,10 @@ class ThemeMarketplaceTest extends TestCase
         $this->assertEquals(3, $shelves['electronics']['target_count']);
         $this->assertEquals(1, $shelves['electronics']['active_count']);
         $this->assertEquals('tech-galaxy', $shelves['electronics']['themes'][0]['id']);
+
+        $this->assertEquals(3, $shelves['gifts']['target_count']);
+        $this->assertEquals(1, $shelves['gifts']['active_count']);
+        $this->assertEquals('giftshop', $shelves['gifts']['themes'][0]['id']);
     }
 
     public function test_vendor_next_tab_live_preview_uses_real_shop_and_preserves_public_store(): void
@@ -255,7 +260,33 @@ class ThemeMarketplaceTest extends TestCase
             ->assertSee('Add to Tech Bag')
             ->assertSee('Buy Now');
 
-        // Admin governance view loads all 5 themes cleanly
+        // 6. Customize & publish GiftBox Lavender Gift Shop theme & verify home + PDP
+        $this->actingAs($vendorUser)
+            ->post(route('vendor.themes.draft.save', 'giftshop'), [
+                'theme_settings' => [
+                    'giftshop' => [
+                        'hero_heading_1' => 'Curated Gifts',
+                        'hero_heading_2' => 'Wrapped For You!',
+                        'personalization_label' => '✨ ENGRAVE NAME',
+                        'show_gift_addons' => '1',
+                    ],
+                ],
+                'publish_now' => '1',
+            ])
+            ->assertRedirect(route('vendor.themes.customize', 'giftshop'));
+
+        $this->get(route('storefront.show', $vendor->slug))
+            ->assertOk()
+            ->assertSee('Curated Gifts')
+            ->assertSee('Shop By Category')
+            ->assertSee('Palladio Cashmere Trench');
+
+        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
+            ->assertOk()
+            ->assertSee('ENGRAVE NAME')
+            ->assertSee('Add to cart');
+
+        // Admin governance view loads all 6 themes cleanly
         $this->actingAs($admin)
             ->withSession(['admin_2fa_verified' => true])
             ->get(route('admin.themes.index'))
@@ -264,7 +295,8 @@ class ThemeMarketplaceTest extends TestCase
             ->assertSee('Aurora')
             ->assertSee('The Jealous')
             ->assertSee('Scarf')
-            ->assertSee('Tech Galaxy');
+            ->assertSee('Tech Galaxy')
+            ->assertSee('GiftBox Lavender');
     }
 
     public function test_default_10_storefront_presets_are_never_overridden_by_marketplace_themes(): void

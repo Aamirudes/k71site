@@ -10,6 +10,7 @@ class ThemeMarketplaceRegistry
         'food' => 'Food, Dining & Culinary',
         'automotive' => 'Automotive & Studio Flagship',
         'electronics' => 'Electronics & Hardware',
+        'gifts' => 'Gift Shops & Personalized',
         'beauty' => 'Beauty, Skincare & Fragrance',
         'furniture' => 'Home, Furniture & Objects',
         'watches_jewelry' => 'Watches & Fine Jewelry',
@@ -96,6 +97,7 @@ class ThemeMarketplaceRegistry
         $scarfManifest = $this->loadThemeJson('scarf');
         $jealousManifest = $this->loadThemeJson('thejealous');
         $techGalaxyManifest = $this->loadThemeJson('tech-galaxy');
+        $giftShopManifest = $this->loadThemeJson('giftshop');
 
         $themes = [
             'odaline' => [
@@ -396,6 +398,66 @@ class ThemeMarketplaceRegistry
                     ['type' => 'product_grid', 'enabled' => true, 'title' => 'Bestseller Constellation', 'style' => 'asymmetric-5'],
                 ],
                 'manifest_data' => $techGalaxyManifest,
+            ],
+            'giftshop' => [
+                'id' => 'giftshop',
+                'slug' => 'giftshop',
+                'name' => $giftShopManifest['name'] ?? 'GiftBox Lavender — Viral Gift & Personalized Store',
+                'category' => 'gifts',
+                'category_slot' => 1,
+                'compatible_categories' => $giftShopManifest['compatible_categories'] ?? ['gifts', 'personalized', 'jewelry', 'accessories', 'general'],
+                'design_attributes' => [
+                    'Lavender #EFEAFA Canvas',
+                    'Script Wordmark',
+                    'Purple Promo Ticker',
+                    'Viral 6-Col Grid',
+                    'Personalization PDP',
+                ],
+                'tagline' => $giftShopManifest['tagline'] ?? 'Lavender-blush personalized gifting storefront with purple marquee, script wordmark, viral hamper grids, and personalization PDP.',
+                'description' => $giftShopManifest['description'] ?? 'Viral gift shop storefront with Shop By Category tiles, FAQ accordion, deep plum footer, and gifting add-on options.',
+                'version' => $giftShopManifest['version'] ?? '1.0.0',
+                'is_free' => (bool) ($giftShopManifest['is_free_by_default'] ?? true),
+                'price_paise' => (int) ($giftShopManifest['default_price_paise'] ?? 299900),
+                'implementation_status' => 'ready',
+                'qa_verified' => true,
+                'is_featured' => true,
+                'sort_order' => 6,
+                'preview_thumbnail' => '/themes/giftshop/preview-desktop.webp',
+                'preview_mobile' => '/themes/giftshop/preview-mobile.webp',
+                'palette' => [
+                    'accent' => '#5b2c91',
+                    'bg' => '#efeafa',
+                    'surface' => '#ffffff',
+                    'text' => '#3d081b',
+                ],
+                'typography' => [
+                    'heading_font' => 'Libre Baskerville',
+                    'body_font' => 'Plus Jakarta Sans',
+                ],
+                'layout' => [
+                    'page_architecture' => 'giftshop-viral-lavender',
+                    'structural_variant' => 'cfs-lavender-purple',
+                    'header_template' => 'giftshop-script-search',
+                    'hero_template' => 'giftshop-personalised-banner',
+                    'card_template' => 'giftshop-sale-pill-square',
+                    'pdp_template' => 'giftshop-personalize-pdp',
+                    'pdp_architecture' => 'giftshop-personalize-pdp',
+                    'footer_template' => 'giftshop-deep-plum-footer',
+                    'default_columns' => 6,
+                    'card_aspect' => '1/1',
+                ],
+                'motion' => [
+                    'profile' => 'purple-marquee-crisp',
+                    'choreography' => 'gift-card-hover',
+                    'depth_3d' => 'none',
+                ],
+                'default_sections' => [
+                    ['type' => 'hero', 'enabled' => true, 'title' => 'Personalised Specially for You', 'style' => 'gift-banner'],
+                    ['type' => 'product_grid', 'enabled' => true, 'title' => 'Our Viral Collection', 'style' => 'lavender-6col'],
+                    ['type' => 'category_nav', 'enabled' => true, 'title' => 'Shop By Category', 'style' => 'rounded-12'],
+                    ['type' => 'featured_showcase', 'enabled' => true, 'title' => 'Top Selling Products', 'style' => 'carousel-row'],
+                ],
+                'manifest_data' => $giftShopManifest,
             ],
         ];
 
@@ -866,6 +928,34 @@ class ThemeMarketplaceRegistry
                     'accent_color' => preg_match('/^#[0-9a-fA-F]{6}$/', $accent) ? $accent : '#8B5CF6',
                     'default_mode' => in_array($mode, ['dark', 'light'], true) ? $mode : 'dark',
                     'animation_intensity' => in_array($intensity, ['cinematic', 'subtle', 'minimal'], true) ? $intensity : 'cinematic',
+                ],
+            ];
+        }
+
+        if ($themeId === 'giftshop') {
+            $raw = is_array($rawSettings['giftshop'] ?? null) ? $rawSettings['giftshop'] : [];
+            $purple = trim((string) ($raw['primary_purple'] ?? '#5B2C91'));
+            $berry = trim((string) ($raw['accent_berry'] ?? '#B3365B'));
+            $banner = $this->sanitizeSafeMediaUrl((string) ($raw['hero_banner_image'] ?? ''));
+
+            return [
+                'giftshop' => [
+                    'search_placeholder' => mb_substr(trim(strip_tags((string) ($raw['search_placeholder'] ?? 'Search For Gift Boxes, Jhumkas, Pendants...'))), 0, 70),
+                    'hero_heading_1' => mb_substr(trim(strip_tags((string) ($raw['hero_heading_1'] ?? 'Personalised'))), 0, 40) ?: 'Personalised',
+                    'hero_heading_2' => mb_substr(trim(strip_tags((string) ($raw['hero_heading_2'] ?? 'Specially for You!'))), 0, 40) ?: 'Specially for You!',
+                    'hero_badge_1' => mb_substr(trim(strip_tags((string) ($raw['hero_badge_1'] ?? 'Premium Packaging'))), 0, 32),
+                    'hero_badge_2' => mb_substr(trim(strip_tags((string) ($raw['hero_badge_2'] ?? 'Handpicked with Love'))), 0, 32),
+                    'hero_badge_3' => mb_substr(trim(strip_tags((string) ($raw['hero_badge_3'] ?? 'Delivered by Us'))), 0, 32),
+                    'hero_banner_image' => $banner,
+                    'viral_heading' => mb_substr(trim(strip_tags((string) ($raw['viral_heading'] ?? 'Our Viral Collection 💗✨'))), 0, 60) ?: 'Our Viral Collection 💗✨',
+                    'category_heading' => mb_substr(trim(strip_tags((string) ($raw['category_heading'] ?? 'Shop By Category'))), 0, 50) ?: 'Shop By Category',
+                    'top_selling_heading' => mb_substr(trim(strip_tags((string) ($raw['top_selling_heading'] ?? 'Top Selling Products 💗✨'))), 0, 60) ?: 'Top Selling Products 💗✨',
+                    'all_products_heading' => mb_substr(trim(strip_tags((string) ($raw['all_products_heading'] ?? 'All Products'))), 0, 50) ?: 'All Products',
+                    'primary_purple' => preg_match('/^#[0-9a-fA-F]{6}$/', $purple) ? $purple : '#5B2C91',
+                    'accent_berry' => preg_match('/^#[0-9a-fA-F]{6}$/', $berry) ? $berry : '#B3365B',
+                    'whatsapp_number' => preg_replace('/[^\d+]/', '', (string) ($raw['whatsapp_number'] ?? '')),
+                    'show_gift_addons' => !array_key_exists('show_gift_addons', $raw) || !empty($raw['show_gift_addons']),
+                    'personalization_label' => mb_substr(trim(strip_tags((string) ($raw['personalization_label'] ?? '✨ NAME ON BOX'))), 0, 40) ?: '✨ NAME ON BOX',
                 ],
             ];
         }

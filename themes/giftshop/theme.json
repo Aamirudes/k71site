@@ -1,0 +1,29 @@
+{
+  "id": "giftshop",
+  "name": "GiftBox Lavender — Viral Gift & Personalized Store",
+  "version": "1.0.0",
+  "author": "K71 Gifting Studio",
+  "category": "gifts",
+  "category_slot": 1,
+  "category_target_count": 3,
+  "compatible_categories": ["gifts", "personalized", "jewelry", "accessories", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 299900,
+  "tagline": "Lavender-blush personalized gifting storefront with purple promo marquee, script wordmark, viral hamper grids, Shop By Category tiles, FAQ accordion, and personalization-ready PDP.",
+  "description": "Faithfully inspired by modern viral gifting storefronts: #EFEAFA lavender background, royal purple #5B2C91 ticker bar, cursive script brand wordmark, rounded search bar with gift shortcut, hero banner with packaging/love/delivery badges, 6-column Our Viral Collection & All Products grids, 12-tile Shop By Category, Top Selling carousel, FAQ accordions, deep plum #2B0C2E footer, and a dedicated gifting Product Detail Page with name personalization & gift add-on toggles.",
+  "preview_images": {
+    "desktop": "/themes/giftshop/preview-desktop.webp",
+    "mobile": "/themes/giftshop/preview-mobile.webp"
+  },
+  "design_tokens": {
+    "bg": "#EFEAFA",
+    "primary_purple": "#5B2C91",
+    "accent_berry": "#B3365B",
+    "ink_plum": "#3D081B",
+    "footer_plum": "#2B0C2E",
+    "font_script": "Dancing Script",
+    "font_serif": "Libre Baskerville",
+    "font_body": "Plus Jakarta Sans"
+  }
+}

@@ -4,6 +4,7 @@
     $scSettings = $config['theme_settings']['scarf'] ?? app(\App\Services\Storefront\Themes\ScarfThemeService::class)->getDefaultSettings();
     $tjSettings = $config['theme_settings']['thejealous'] ?? app(\App\Services\Storefront\Themes\TheJealousThemeService::class)->getDefaultSettings();
     $tgSettings = $config['theme_settings']['tech-galaxy'] ?? app(\App\Services\Storefront\Themes\TechGalaxyThemeService::class)->getDefaultSettings();
+    $gsSettings = $config['theme_settings']['giftshop'] ?? app(\App\Services\Storefront\Themes\GiftShopThemeService::class)->getDefaultSettings();
     $odDemo = app(\App\Services\Storefront\Themes\OdalineLookbookService::class)->getDemoData();
     $odConfiguredLooks = is_array($odSettings['looks'] ?? null) ? $odSettings['looks'] : [];
     $nextTabPreviewUrl = $vendor->storefrontUrl(['preview' => 1, 'preview_theme' => $themeId]);
@@ -507,6 +508,76 @@
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
                         </div>
                     </div>
+                </div>
+
+            @elseif($themeId === 'giftshop')
+                {{-- GiftBox Lavender Gift Shop Settings Form --}}
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-base font-extrabold text-slate-900">GiftBox Lavender · Gift Shop Banner, Colors & Personalization</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Customize your purple/lavender storefront identity, viral section titles, WhatsApp shortcut, and PDP personalization field.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Line 1</label>
+                            <input type="text" name="theme_settings[giftshop][hero_heading_1]" value="{{ $gsSettings['hero_heading_1'] ?? 'Personalised' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Pill Line 2</label>
+                            <input type="text" name="theme_settings[giftshop][hero_heading_2]" value="{{ $gsSettings['hero_heading_2'] ?? 'Specially for You!' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Upload Hero Gift Banner (Optional)</label>
+                            <input type="file" name="giftshop_hero_file" accept=".jpg,.jpeg,.png,.webp"
+                                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-[#5B2C91] file:text-white file:text-xs file:font-bold">
+                            <input type="hidden" name="theme_settings[giftshop][hero_banner_image]" value="{{ $gsSettings['hero_banner_image'] ?? '' }}">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Search Bar Placeholder</label>
+                            <input type="text" name="theme_settings[giftshop][search_placeholder]" value="{{ $gsSettings['search_placeholder'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Primary Purple Color</label>
+                            <input type="color" name="theme_settings[giftshop][primary_purple]" value="{{ $gsSettings['primary_purple'] ?? '#5B2C91' }}"
+                                   class="h-11 w-24 p-1 rounded-xl border border-slate-200 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Berry CTA Accent Color</label>
+                            <input type="color" name="theme_settings[giftshop][accent_berry]" value="{{ $gsSettings['accent_berry'] ?? '#B3365B' }}"
+                                   class="h-11 w-24 p-1 rounded-xl border border-slate-200 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Viral Section Heading</label>
+                            <input type="text" name="theme_settings[giftshop][viral_heading]" value="{{ $gsSettings['viral_heading'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Top Selling Heading</label>
+                            <input type="text" name="theme_settings[giftshop][top_selling_heading]" value="{{ $gsSettings['top_selling_heading'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Floating Button (optional)</label>
+                            <input type="text" name="theme_settings[giftshop][whatsapp_number]" value="{{ $gsSettings['whatsapp_number'] ?? '' }}" placeholder="919876543210"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">PDP Personalization Label</label>
+                            <input type="text" name="theme_settings[giftshop][personalization_label]" value="{{ $gsSettings['personalization_label'] ?? '✨ NAME ON BOX' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                    </div>
+
+                    <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-bold text-slate-800 w-fit">
+                        <input type="checkbox" name="theme_settings[giftshop][show_gift_addons]" value="1"
+                               {{ !empty($gsSettings['show_gift_addons']) ? 'checked' : '' }}
+                               class="rounded border-slate-300 text-purple-900">
+                        <span>Show Optional Gift Wrap & Message Card Checkboxes on PDP</span>
+                    </label>
                 </div>
             @endif
 
