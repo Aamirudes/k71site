@@ -205,7 +205,7 @@ class ThemeMarketplaceController extends Controller
         }
 
         $cleanId = strtolower(trim($themeId));
-        $payload = $request->except(['_token', 'publish_now', 'look_files', 'aurora_hero_file', 'scarf_hero_file']);
+        $payload = $request->except(['_token', 'publish_now', 'look_files', 'aurora_hero_file', 'scarf_hero_file', 'tech_galaxy_hero_file']);
 
         // Handle optional transparent PNG/WebP model cutout uploads per Odaline look slot (0..7)
         if ($cleanId === 'odaline' && $request->hasFile('look_files')) {
@@ -246,6 +246,20 @@ class ThemeMarketplaceController extends Controller
                     $storedPath = $file->store("vendors/{$vendor->id}/themes/scarf", 'public');
                     if ($storedPath) {
                         $payload['theme_settings']['scarf']['hero_shoe_image'] = '/storage/' . ltrim($storedPath, '/');
+                    }
+                }
+            }
+        }
+
+        // Handle Tech Galaxy hero image upload
+        if ($cleanId === 'tech-galaxy' && $request->hasFile('tech_galaxy_hero_file')) {
+            $file = $request->file('tech_galaxy_hero_file');
+            if ($file && $file->isValid()) {
+                $ext = strtolower($file->getClientOriginalExtension() ?: 'webp');
+                if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                    $storedPath = $file->store("vendors/{$vendor->id}/themes/tech-galaxy", 'public');
+                    if ($storedPath) {
+                        $payload['theme_settings']['tech-galaxy']['hero_image'] = '/storage/' . ltrim($storedPath, '/');
                     }
                 }
             }

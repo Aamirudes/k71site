@@ -3,6 +3,7 @@
     $auSettings = $config['theme_settings']['aurora'] ?? app(\App\Services\Storefront\Themes\AuroraThemeService::class)->getDefaultSettings();
     $scSettings = $config['theme_settings']['scarf'] ?? app(\App\Services\Storefront\Themes\ScarfThemeService::class)->getDefaultSettings();
     $tjSettings = $config['theme_settings']['thejealous'] ?? app(\App\Services\Storefront\Themes\TheJealousThemeService::class)->getDefaultSettings();
+    $tgSettings = $config['theme_settings']['tech-galaxy'] ?? app(\App\Services\Storefront\Themes\TechGalaxyThemeService::class)->getDefaultSettings();
     $odDemo = app(\App\Services\Storefront\Themes\OdalineLookbookService::class)->getDemoData();
     $odConfiguredLooks = is_array($odSettings['looks'] ?? null) ? $odSettings['looks'] : [];
     $nextTabPreviewUrl = $vendor->storefrontUrl(['preview' => 1, 'preview_theme' => $themeId]);
@@ -399,6 +400,112 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Manifesto Body Copy</label>
                         <textarea name="theme_settings[thejealous][manifesto_body]" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">{{ $tjSettings['manifesto_body'] ?? '' }}</textarea>
+                    </div>
+                </div>
+
+            @elseif($themeId === 'tech-galaxy')
+                {{-- Tech Galaxy 3D Universe Settings Form --}}
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-base font-extrabold text-slate-900">Tech Galaxy · 3D Universe Hero & Motion Settings</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Customize your orbital universe accent, lighting mood, animation intensity, hero copy, and 3-beat product story.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Eyebrow Label</label>
+                            <input type="text" name="theme_settings[tech-galaxy][eyebrow]" value="{{ $tgSettings['eyebrow'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Default Appearance</label>
+                            <select name="theme_settings[tech-galaxy][default_mode]" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                                <option value="dark" {{ ($tgSettings['default_mode'] ?? 'dark') === 'dark' ? 'selected' : '' }}>Obsidian Dark (Default)</option>
+                                <option value="light" {{ ($tgSettings['default_mode'] ?? 'dark') === 'light' ? 'selected' : '' }}>Studio Light</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Headline</label>
+                            <input type="text" name="theme_settings[tech-galaxy][hero_headline]" value="{{ $tgSettings['hero_headline'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Animation Intensity</label>
+                            <select name="theme_settings[tech-galaxy][animation_intensity]" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                                <option value="cinematic" {{ ($tgSettings['animation_intensity'] ?? 'cinematic') === 'cinematic' ? 'selected' : '' }}>Cinematic (Full Orbit + Scroll)</option>
+                                <option value="subtle" {{ ($tgSettings['animation_intensity'] ?? 'cinematic') === 'subtle' ? 'selected' : '' }}>Subtle (Calmer Transitions)</option>
+                                <option value="minimal" {{ ($tgSettings['animation_intensity'] ?? 'cinematic') === 'minimal' ? 'selected' : '' }}>Minimal (Reduced Parallax)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Accent Color (Electric Violet Default)</label>
+                            <input type="color" name="theme_settings[tech-galaxy][accent_color]" value="{{ $tgSettings['accent_color'] ?? '#8B5CF6' }}"
+                                   class="h-11 w-24 p-1 rounded-xl border border-slate-200 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Product Override Image (Optional)</label>
+                            <input type="file" name="tech_galaxy_hero_file" accept=".jpg,.jpeg,.png,.webp"
+                                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-slate-900 file:text-white file:text-xs file:font-bold">
+                            <input type="hidden" name="theme_settings[tech-galaxy][hero_image]" value="{{ $tgSettings['hero_image'] ?? '' }}">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Primary CTA Label</label>
+                            <input type="text" name="theme_settings[tech-galaxy][hero_cta_primary]" value="{{ $tgSettings['hero_cta_primary'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Secondary CTA Label</label>
+                            <input type="text" name="theme_settings[tech-galaxy][hero_cta_secondary]" value="{{ $tgSettings['hero_cta_secondary'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Hero Subheadline</label>
+                        <textarea name="theme_settings[tech-galaxy][hero_subheadline]" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">{{ $tgSettings['hero_subheadline'] ?? '' }}</textarea>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Story Heading</label>
+                            <input type="text" name="theme_settings[tech-galaxy][story_heading]" value="{{ $tgSettings['story_heading'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Final Call-To-Action Headline</label>
+                            <input type="text" name="theme_settings[tech-galaxy][final_headline]" value="{{ $tgSettings['final_headline'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Stage 01 Title</label>
+                            <input type="text" name="theme_settings[tech-galaxy][story_point_1_title]" value="{{ $tgSettings['story_point_1_title'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Stage 01 Copy</label>
+                            <input type="text" name="theme_settings[tech-galaxy][story_point_1_body]" value="{{ $tgSettings['story_point_1_body'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Stage 02 Title</label>
+                            <input type="text" name="theme_settings[tech-galaxy][story_point_2_title]" value="{{ $tgSettings['story_point_2_title'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Stage 02 Copy</label>
+                            <input type="text" name="theme_settings[tech-galaxy][story_point_2_body]" value="{{ $tgSettings['story_point_2_body'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Stage 03 Title</label>
+                            <input type="text" name="theme_settings[tech-galaxy][story_point_3_title]" value="{{ $tgSettings['story_point_3_title'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Stage 03 Copy</label>
+                            <input type="text" name="theme_settings[tech-galaxy][story_point_3_body]" value="{{ $tgSettings['story_point_3_body'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
                     </div>
                 </div>
             @endif

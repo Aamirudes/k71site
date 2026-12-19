@@ -1,0 +1,28 @@
+{
+  "id": "tech-galaxy",
+  "name": "Tech Galaxy — Immersive 3D Technology Store",
+  "version": "1.0.0",
+  "author": "K71 Digital Studio",
+  "category": "electronics",
+  "category_slot": 1,
+  "category_target_count": 3,
+  "compatible_categories": ["electronics", "gadgets", "audio", "computers", "wearables", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 399900,
+  "tagline": "Cinematic mobile-first Three.js orbital universe with GSAP ScrollTrigger product reveals, asymmetric constellation catalog, and dedicated obsidian tech PDP.",
+  "description": "A flagship technology and gadgets storefront crafted as a living 9-scene digital universe: unified WebGL orbital ring canvas, scroll-linked hero product stage, spatial category galaxy, 3-beat storytelling reveal, live filterable catalog, genuine offers showcase, and matching dark/light Product Detail Page.",
+  "preview_images": {
+    "desktop": "/themes/tech-galaxy/preview-desktop.webp",
+    "mobile": "/themes/tech-galaxy/preview-mobile.webp"
+  },
+  "design_tokens": {
+    "bg_dark": "#05060A",
+    "bg_light": "#F3F5F9",
+    "accent": "#8B5CF6",
+    "silver": "#C9D1E0",
+    "font_display": "Space Grotesk",
+    "font_body": "Inter",
+    "font_mono": "JetBrains Mono"
+  }
+}

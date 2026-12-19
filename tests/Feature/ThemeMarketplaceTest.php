@@ -44,7 +44,7 @@ class ThemeMarketplaceTest extends TestCase
         ]);
         $this->grantVendorTestSubscription($vendor, 'all');
 
-        foreach (['odaline', 'aurora', 'scarf', 'thejealous'] as $tid) {
+        foreach (['odaline', 'aurora', 'scarf', 'thejealous', 'tech-galaxy'] as $tid) {
             VendorThemeEntitlement::updateOrCreate(
                 ['vendor_id' => $vendor->id, 'theme_id' => $tid],
                 ['status' => VendorThemeEntitlement::STATUS_GRANTED, 'granted_at' => now()]
@@ -67,7 +67,8 @@ class ThemeMarketplaceTest extends TestCase
         $this->assertArrayHasKey('aurora', $all);
         $this->assertArrayHasKey('thejealous', $all);
         $this->assertArrayHasKey('scarf', $all);
-        $this->assertEquals(4, StorefrontTheme::count());
+        $this->assertArrayHasKey('tech-galaxy', $all);
+        $this->assertEquals(5, StorefrontTheme::count());
 
         $shelves = $registry->getCategoryShelves();
         $this->assertEquals(3, $shelves['clothing']['target_count']);
@@ -78,6 +79,10 @@ class ThemeMarketplaceTest extends TestCase
         $this->assertEquals(3, $shelves['footwear']['target_count']);
         $this->assertEquals(1, $shelves['footwear']['active_count']);
         $this->assertEquals('scarf', $shelves['footwear']['themes'][0]['id']);
+
+        $this->assertEquals(3, $shelves['electronics']['target_count']);
+        $this->assertEquals(1, $shelves['electronics']['active_count']);
+        $this->assertEquals('tech-galaxy', $shelves['electronics']['themes'][0]['id']);
     }
 
     public function test_vendor_next_tab_live_preview_uses_real_shop_and_preserves_public_store(): void
@@ -223,7 +228,34 @@ class ThemeMarketplaceTest extends TestCase
             ->assertOk()
             ->assertSee('Architectural Monochrome Construction');
 
-        // Admin governance view loads all 4 themes cleanly
+        // 5. Customize & publish Tech Galaxy 3D Technology Store & verify home + PDP
+        $this->actingAs($vendorUser)
+            ->post(route('vendor.themes.draft.save', 'tech-galaxy'), [
+                'theme_settings' => [
+                    'tech-galaxy' => [
+                        'hero_headline' => 'ORBITAL AUDIO, ARRIVED.',
+                        'accent_color' => '#7C3AED',
+                        'animation_intensity' => 'cinematic',
+                        'default_mode' => 'dark',
+                    ],
+                ],
+                'publish_now' => '1',
+            ])
+            ->assertRedirect(route('vendor.themes.customize', 'tech-galaxy'));
+
+        $this->get(route('storefront.show', $vendor->slug))
+            ->assertOk()
+            ->assertSee('tg-universe-canvas')
+            ->assertSee('ORBITAL AUDIO')
+            ->assertSee('Palladio Cashmere Trench')
+            ->assertSee('YOUR NEXT UPGRADE STARTS HERE.');
+
+        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
+            ->assertOk()
+            ->assertSee('Add to Tech Bag')
+            ->assertSee('Buy Now');
+
+        // Admin governance view loads all 5 themes cleanly
         $this->actingAs($admin)
             ->withSession(['admin_2fa_verified' => true])
             ->get(route('admin.themes.index'))
@@ -231,7 +263,8 @@ class ThemeMarketplaceTest extends TestCase
             ->assertSee('Odaline')
             ->assertSee('Aurora')
             ->assertSee('The Jealous')
-            ->assertSee('Scarf');
+            ->assertSee('Scarf')
+            ->assertSee('Tech Galaxy');
     }
 
     public function test_default_10_storefront_presets_are_never_overridden_by_marketplace_themes(): void

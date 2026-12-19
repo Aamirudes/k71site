@@ -95,6 +95,7 @@ class ThemeMarketplaceRegistry
         $auroraManifest = $this->loadThemeJson('aurora');
         $scarfManifest = $this->loadThemeJson('scarf');
         $jealousManifest = $this->loadThemeJson('thejealous');
+        $techGalaxyManifest = $this->loadThemeJson('tech-galaxy');
 
         $themes = [
             'odaline' => [
@@ -334,6 +335,67 @@ class ThemeMarketplaceRegistry
                     ['type' => 'featured_showcase', 'enabled' => true, 'title' => 'Todays Popular Picks', 'style' => 'split-configurator'],
                 ],
                 'manifest_data' => $scarfManifest,
+            ],
+            'tech-galaxy' => [
+                'id' => 'tech-galaxy',
+                'slug' => 'tech-galaxy',
+                'name' => $techGalaxyManifest['name'] ?? 'Tech Galaxy — Immersive 3D Technology Store',
+                'category' => 'electronics',
+                'category_slot' => 1,
+                'compatible_categories' => $techGalaxyManifest['compatible_categories'] ?? ['electronics', 'gadgets', 'audio', 'computers', 'wearables', 'general'],
+                'design_attributes' => [
+                    'Three.js Orbital Universe',
+                    'GSAP ScrollTrigger',
+                    'Mobile-First 9 Scenes',
+                    'Dark / Light Switch',
+                    'Tech Spec PDP',
+                ],
+                'tagline' => $techGalaxyManifest['tagline'] ?? 'Cinematic mobile-first Three.js orbital universe with GSAP ScrollTrigger product reveals and dedicated obsidian tech PDP.',
+                'description' => $techGalaxyManifest['description'] ?? 'Immersive technology and gadgets storefront designed as a living 9-scene digital universe.',
+                'version' => $techGalaxyManifest['version'] ?? '1.0.0',
+                'is_free' => (bool) ($techGalaxyManifest['is_free_by_default'] ?? true),
+                'price_paise' => (int) ($techGalaxyManifest['default_price_paise'] ?? 399900),
+                'implementation_status' => 'ready',
+                'qa_verified' => true,
+                'is_featured' => true,
+                'sort_order' => 5,
+                'preview_thumbnail' => '/themes/tech-galaxy/preview-desktop.webp',
+                'preview_mobile' => '/themes/tech-galaxy/preview-mobile.webp',
+                'palette' => [
+                    'accent' => '#8b5cf6',
+                    'bg' => '#05060a',
+                    'surface' => '#0d1018',
+                    'text' => '#f4f6fb',
+                ],
+                'typography' => [
+                    'heading_font' => 'Space Grotesk',
+                    'body_font' => 'Inter',
+                ],
+                'layout' => [
+                    'page_architecture' => 'tech-galaxy-9scene-universe',
+                    'structural_variant' => 'orbital-threejs-gsap',
+                    'header_template' => 'tech-galaxy-frosted-bar',
+                    'hero_template' => 'threejs-orbital-universe',
+                    'card_template' => 'tech-galaxy-constellation-tile',
+                    'pdp_template' => 'tech-galaxy-obsidian-pdp',
+                    'pdp_architecture' => 'tech-galaxy-obsidian-pdp',
+                    'footer_template' => 'tech-galaxy-minimal-footer',
+                    'default_columns' => 4,
+                    'card_aspect' => '4/3',
+                ],
+                'motion' => [
+                    'profile' => 'threejs-orbital-gsap',
+                    'choreography' => 'scrolltrigger-9-scene',
+                    'depth_3d' => 'threejs-orbital',
+                ],
+                'default_sections' => [
+                    ['type' => 'hero', 'enabled' => true, 'title' => 'The Digital Universe', 'style' => 'threejs-orbit'],
+                    ['type' => 'featured_showcase', 'enabled' => true, 'title' => 'Hero Product Reveal', 'style' => 'stage-split'],
+                    ['type' => 'category_nav', 'enabled' => true, 'title' => 'Product Galaxy', 'style' => 'orbital-rail'],
+                    ['type' => 'editorial_feature', 'enabled' => true, 'title' => 'Product Story', 'style' => 'signal-3beat'],
+                    ['type' => 'product_grid', 'enabled' => true, 'title' => 'Bestseller Constellation', 'style' => 'asymmetric-5'],
+                ],
+                'manifest_data' => $techGalaxyManifest,
             ],
         ];
 
@@ -772,6 +834,38 @@ class ThemeMarketplaceRegistry
                     'manifesto_heading_2' => mb_substr(trim(strip_tags((string) ($raw['manifesto_heading_2'] ?? 'Zero Distraction.'))), 0, 60) ?: 'Zero Distraction.',
                     'manifesto_body' => mb_substr(trim(strip_tags((string) ($raw['manifesto_body'] ?? 'Engineered structured monochrome capsules in obsidian, chalk, and cold titanium. Every piece is cut with architectural intention.'))), 0, 240),
                     'default_mode' => in_array($mode, ['dark', 'light'], true) ? $mode : 'dark',
+                ],
+            ];
+        }
+
+        if ($themeId === 'tech-galaxy') {
+            $raw = is_array($rawSettings['tech-galaxy'] ?? null) ? $rawSettings['tech-galaxy'] : [];
+            $accent = trim((string) ($raw['accent_color'] ?? '#8B5CF6'));
+            $mode = trim((string) ($raw['default_mode'] ?? 'dark'));
+            $intensity = trim((string) ($raw['animation_intensity'] ?? 'cinematic'));
+            $heroImg = $this->sanitizeSafeMediaUrl((string) ($raw['hero_image'] ?? ''));
+
+            return [
+                'tech-galaxy' => [
+                    'eyebrow' => mb_substr(trim(strip_tags((string) ($raw['eyebrow'] ?? 'NEXT-GEN HARDWARE · FLAGSHIP STORE'))), 0, 70) ?: 'NEXT-GEN HARDWARE · FLAGSHIP STORE',
+                    'hero_headline' => mb_substr(trim(strip_tags((string) ($raw['hero_headline'] ?? 'THE FUTURE, WITHIN REACH.'))), 0, 70) ?: 'THE FUTURE, WITHIN REACH.',
+                    'hero_subheadline' => mb_substr(trim(strip_tags((string) ($raw['hero_subheadline'] ?? 'Discover the technology that moves you forward.'))), 0, 180),
+                    'hero_cta_primary' => mb_substr(trim(strip_tags((string) ($raw['hero_cta_primary'] ?? 'Explore Technology'))), 0, 32) ?: 'Explore Technology',
+                    'hero_cta_secondary' => mb_substr(trim(strip_tags((string) ($raw['hero_cta_secondary'] ?? 'Shop Bestsellers'))), 0, 32) ?: 'Shop Bestsellers',
+                    'hero_image' => $heroImg,
+                    'story_kicker' => mb_substr(trim(strip_tags((string) ($raw['story_kicker'] ?? 'ENGINEERED FOR PRECISION'))), 0, 60),
+                    'story_heading' => mb_substr(trim(strip_tags((string) ($raw['story_heading'] ?? 'Every contour built to perform.'))), 0, 90),
+                    'story_point_1_title' => mb_substr(trim(strip_tags((string) ($raw['story_point_1_title'] ?? 'Tactile Industrial Finish'))), 0, 60),
+                    'story_point_1_body' => mb_substr(trim(strip_tags((string) ($raw['story_point_1_body'] ?? 'Balanced proportions and crisp materials tuned for effortless everyday handling.'))), 0, 180),
+                    'story_point_2_title' => mb_substr(trim(strip_tags((string) ($raw['story_point_2_title'] ?? 'Calibrated Performance'))), 0, 60),
+                    'story_point_2_body' => mb_substr(trim(strip_tags((string) ($raw['story_point_2_body'] ?? 'Thoughtful architecture built to stay fast, cool, and dependable under load.'))), 0, 180),
+                    'story_point_3_title' => mb_substr(trim(strip_tags((string) ($raw['story_point_3_title'] ?? 'All-Day Readiness'))), 0, 60),
+                    'story_point_3_body' => mb_substr(trim(strip_tags((string) ($raw['story_point_3_body'] ?? 'Designed to move cleanly from desk setups to late-night commutes.'))), 0, 180),
+                    'deals_heading' => mb_substr(trim(strip_tags((string) ($raw['deals_heading'] ?? 'Selected Offers'))), 0, 60) ?: 'Selected Offers',
+                    'final_headline' => mb_substr(trim(strip_tags((string) ($raw['final_headline'] ?? 'YOUR NEXT UPGRADE STARTS HERE.'))), 0, 80) ?: 'YOUR NEXT UPGRADE STARTS HERE.',
+                    'accent_color' => preg_match('/^#[0-9a-fA-F]{6}$/', $accent) ? $accent : '#8B5CF6',
+                    'default_mode' => in_array($mode, ['dark', 'light'], true) ? $mode : 'dark',
+                    'animation_intensity' => in_array($intensity, ['cinematic', 'subtle', 'minimal'], true) ? $intensity : 'cinematic',
                 ],
             ];
         }
