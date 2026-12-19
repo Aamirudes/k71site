@@ -650,6 +650,32 @@
                         <span>Show Sticky Flash Sale Countdown Bar</span>
                     </label>
                 </div>
+
+            @elseif(in_array($themeId, ['blonwe', 'ecomus', 'glozin', 'ohio', 'arolax', 'redox', 'uncode', 'outgrid', 'thegem'], true))
+                @php $spSettings = $config['theme_settings'][$themeId] ?? []; @endphp
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-base font-extrabold text-slate-900">{{ $manifest['name'] ?? ucfirst($themeId) }} · Hero Copy</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Customize your storefront headline, supporting tagline, and primary call-to-action button.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Headline</label>
+                            <input type="text" name="theme_settings[{{ $themeId }}][headline]" value="{{ $spSettings['headline'] ?? '' }}" placeholder="Leave blank for theme default"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Subheadline</label>
+                            <input type="text" name="theme_settings[{{ $themeId }}][subheadline]" value="{{ $spSettings['subheadline'] ?? '' }}" placeholder="Short editorial description"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Primary CTA Button Text</label>
+                            <input type="text" name="theme_settings[{{ $themeId }}][cta]" value="{{ $spSettings['cta'] ?? '' }}" placeholder="Shop Collection"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                    </div>
+                </div>
             @endif
 
             {{-- Sticky Save / Publish Bar --}}

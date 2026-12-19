@@ -1,0 +1,20 @@
+{
+  "id": "thegem",
+  "name": "TheGem Flagship — Multipurpose Brand Store",
+  "version": "1.0.0",
+  "author": "K71 Flagship Studio",
+  "category": "furniture",
+  "category_slot": 2,
+  "category_target_count": 3,
+  "compatible_categories": ["furniture", "home", "lifestyle", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 299900,
+  "tagline": "Inspired by TheGem v5.12: polished slate-navy #1E2433 & teal #00BCD4 multipurpose flagship with split stat hero and crisp conversion grid.",
+  "description": "All-in-one high-contrast brand storefront combining bold Outfit geometric headings, slate-navy utility bar, split hero with key trust counters, 4-column feature highlights, and a structured Product Detail Page.",
+  "preview_images": {
+    "desktop": "/themes/thegem/preview-desktop.webp",
+    "mobile": "/themes/thegem/preview-mobile.webp"
+  },
+  "design_tokens": { "accent": "#00BCD4", "bg": "#FFFFFF", "surface": "#F3F6FA", "text": "#1E2433" }
+}

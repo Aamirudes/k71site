@@ -1,0 +1,20 @@
+{
+  "id": "ohio",
+  "name": "Ohio Studio — Editorial Design & Object Shop",
+  "version": "1.0.0",
+  "author": "K71 Studio Collective",
+  "category": "furniture",
+  "category_slot": 1,
+  "category_target_count": 3,
+  "compatible_categories": ["furniture", "decor", "design", "objects", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 299900,
+  "tagline": "Inspired by Ohio v3.6.4: architectural off-white canvas, #D90A2C crimson accent, rotated index rail, and numbered studio object showcase.",
+  "description": "Creative-agency-grade storefront with Space Grotesk typography, left vertical index bar, oversized asymmetric hero, numbered 01/02/03 collection index, museum object cards, and a crisp architectural Product Detail Page.",
+  "preview_images": {
+    "desktop": "/themes/ohio/preview-desktop.webp",
+    "mobile": "/themes/ohio/preview-mobile.webp"
+  },
+  "design_tokens": { "accent": "#D90A2C", "bg": "#FAFAFA", "surface": "#FFFFFF", "text": "#111013" }
+}

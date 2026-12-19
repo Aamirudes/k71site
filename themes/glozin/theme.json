@@ -1,0 +1,20 @@
+{
+  "id": "glozin",
+  "name": "Glozin Noir — Midnight Header Luxury Retail",
+  "version": "1.0.0",
+  "author": "K71 Luxury Studio",
+  "category": "clothing",
+  "category_slot": 6,
+  "category_target_count": 3,
+  "compatible_categories": ["clothing", "fashion", "luxury", "accessories"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 299900,
+  "tagline": "Inspired by Glozin v1.7.0: dramatic #0C0427 midnight navy header & footer contrasted with an airy white gallery and asymmetric spotlight grid.",
+  "description": "High-contrast retail flagship pairing a deep midnight-navy command header and footer with oversized editorial headings, frosted hero pill actions, category filter tabs, 3-card asymmetric spotlight, and a refined side-by-side PDP.",
+  "preview_images": {
+    "desktop": "/themes/glozin/preview-desktop.webp",
+    "mobile": "/themes/glozin/preview-mobile.webp"
+  },
+  "design_tokens": { "accent": "#0C0427", "bg": "#FFFFFF", "surface": "#F6F6F8", "text": "#111111" }
+}

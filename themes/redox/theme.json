@@ -1,0 +1,20 @@
+{
+  "id": "redox",
+  "name": "Redox Poster — Brutalist Red & Noir Footwear",
+  "version": "1.0.0",
+  "author": "K71 Editorial Studio",
+  "category": "footwear",
+  "category_slot": 2,
+  "category_target_count": 3,
+  "compatible_categories": ["footwear", "sneakers", "streetwear", "clothing", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 299900,
+  "tagline": "Inspired by Redox v1.0.5: stark #0A0A0A noir alternating with crisp white blocks, vermilion #E6392E poster headlines, and hairline grid rules.",
+  "description": "Bold poster-style creative storefront using Barlow Condensed uppercase display type, razor hairline dividers, vermilion red price callouts, staggered editorial rows, and a sharp brutalist Product Detail Page.",
+  "preview_images": {
+    "desktop": "/themes/redox/preview-desktop.webp",
+    "mobile": "/themes/redox/preview-mobile.webp"
+  },
+  "design_tokens": { "accent": "#E6392E", "bg": "#0A0A0A", "surface": "#141414", "text": "#FFFFFF" }
+}

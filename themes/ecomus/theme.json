@@ -1,0 +1,20 @@
+{
+  "id": "ecomus",
+  "name": "Ecomus Edit — Minimalist Fashion & Lifestyle",
+  "version": "1.0.0",
+  "author": "K71 Fashion Studio",
+  "category": "clothing",
+  "category_slot": 5,
+  "category_target_count": 3,
+  "compatible_categories": ["clothing", "fashion", "accessories", "lifestyle"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 299900,
+  "tagline": "Inspired by Ecomus v2.4.2: razor-clean white editorial canvas, #DB1215 sale red, circle story categories, promo marquee, and hover quick-add cards.",
+  "description": "Ultra-modern WooCommerce-inspired fashion flagship using crisp black-and-white contrast, Albert Sans typography, circular category stories, scrolling promo ticker, swatch-ready product cards, and a sleek sticky-gallery Product Detail Page.",
+  "preview_images": {
+    "desktop": "/themes/ecomus/preview-desktop.webp",
+    "mobile": "/themes/ecomus/preview-mobile.webp"
+  },
+  "design_tokens": { "accent": "#DB1215", "bg": "#FFFFFF", "surface": "#F8F8F8", "text": "#000000" }
+}

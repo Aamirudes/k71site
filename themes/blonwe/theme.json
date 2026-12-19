@@ -1,0 +1,20 @@
+{
+  "id": "blonwe",
+  "name": "Blonwe Mega — Smart Marketplace & Electronics",
+  "version": "1.0.0",
+  "author": "K71 Commerce Studio",
+  "category": "electronics",
+  "category_slot": 2,
+  "category_target_count": 3,
+  "compatible_categories": ["electronics", "gadgets", "appliances", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 299900,
+  "tagline": "Inspired by Blonwe v1.3.3: high-conversion mega search header, left department menu, flash deal stock bars, and dense 5-column commerce grid.",
+  "description": "Royal-blue and amber multi-category marketplace storefront featuring a utility top strip, rounded mega-search header, left All Departments sidebar paired with a split campaign hero, flash deal progress meters, and a spec-driven Product Detail Page.",
+  "preview_images": {
+    "desktop": "/themes/blonwe/preview-desktop.webp",
+    "mobile": "/themes/blonwe/preview-mobile.webp"
+  },
+  "design_tokens": { "accent": "#0047BA", "amber": "#F59E0B", "bg": "#F5F7FA", "surface": "#FFFFFF", "text": "#111827" }
+}

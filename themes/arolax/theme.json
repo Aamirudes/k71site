@@ -1,0 +1,20 @@
+{
+  "id": "arolax",
+  "name": "Arolax Kinetic — Dark Studio & Techwear",
+  "version": "1.0.0",
+  "author": "K71 Motion Studio",
+  "category": "electronics",
+  "category_slot": 3,
+  "category_target_count": 3,
+  "compatible_categories": ["electronics", "streetwear", "tech", "gadgets", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 299900,
+  "tagline": "Inspired by Arolax v4.0.2: deep #0D0D0F dark canvas, electric lime #C8FF00 accent, Syne kinetic display type, and bold drop cards.",
+  "description": "High-energy creative agency storefront built for bold drops and techwear: oversized uppercase Syne headlines, infinite lime marquee divider, dark numbered drop cards, and a high-contrast studio PDP.",
+  "preview_images": {
+    "desktop": "/themes/arolax/preview-desktop.webp",
+    "mobile": "/themes/arolax/preview-mobile.webp"
+  },
+  "design_tokens": { "accent": "#C8FF00", "bg": "#0D0D0F", "surface": "#16161A", "text": "#F5F5F0" }
+}

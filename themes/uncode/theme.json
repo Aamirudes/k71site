@@ -1,0 +1,20 @@
+{
+  "id": "uncode",
+  "name": "Uncode Gallery — Monochrome Fine Luxury",
+  "version": "1.0.0",
+  "author": "K71 Gallery Studio",
+  "category": "watches_jewelry",
+  "category_slot": 1,
+  "category_target_count": 3,
+  "compatible_categories": ["watches_jewelry", "jewelry", "watches", "luxury", "art"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 299900,
+  "tagline": "Inspired by Uncode v2.11.2: pixel-perfect gallery alabaster, Instrument Serif editorial headings, asymmetric masonry showcase, and quiet luxury PDP.",
+  "description": "Timeless museum-grade luxury storefront with generous negative space, warm stone hairlines, borderless product photography, hairline filter bar, and a serene editorial Product Detail Page.",
+  "preview_images": {
+    "desktop": "/themes/uncode/preview-desktop.webp",
+    "mobile": "/themes/uncode/preview-mobile.webp"
+  },
+  "design_tokens": { "accent": "#181818", "bg": "#FFFFFF", "surface": "#F3F0EB", "text": "#181818" }
+}

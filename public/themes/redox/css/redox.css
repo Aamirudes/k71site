@@ -1,0 +1,52 @@
+/* K71 Theme: Redox Poster (inspired by Redox v1.0.5) */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+.rx-root {
+    --rx-bg: #0A0A0A;
+    --rx-red: #E6392E;
+    --rx-light: #FFFFFF;
+    --rx-line: #262626;
+    font-family: 'Inter', sans-serif;
+    background: var(--rx-bg);
+    color: #fff;
+    min-height: 100dvh;
+    overflow-x: clip;
+}
+.rx-root *, .rx-root *::before, .rx-root *::after { box-sizing: border-box; }
+.rx-root a { color: inherit; text-decoration: none; }
+.rx-wrap { max-width: 1380px; margin: 0 auto; padding: 0 20px; }
+@media (min-width: 768px) { .rx-wrap { padding: 0 40px; } }
+
+.rx-header { border-bottom: 1px solid var(--rx-line); padding: 18px 0; position: sticky; top: 0; background: #0A0A0A; z-index: 50; }
+.rx-h-inner { display: flex; justify-content: space-between; align-items: center; }
+.rx-brand { font-family: 'Barlow Condensed', sans-serif; font-size: 30px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.rx-brand span { color: var(--rx-red); }
+.rx-bag { background: var(--rx-red); color: #fff; border: 0; padding: 9px 20px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; }
+
+.rx-hero { padding: 64px 0; border-bottom: 1px solid var(--rx-line); display: grid; grid-template-columns: 1fr; gap: 28px; align-items: end; }
+@media (min-width: 900px) { .rx-hero { grid-template-columns: 1.3fr 0.7fr; padding: 84px 0; } }
+.rx-h1 { font-family: 'Barlow Condensed', sans-serif; font-size: clamp(54px, 9vw, 118px); font-weight: 800; line-height: 0.88; text-transform: uppercase; margin: 0; color: #fff; }
+.rx-h1 em { font-style: normal; color: var(--rx-red); }
+.rx-cta { display: inline-flex; background: var(--rx-red); color: #fff !important; padding: 14px 32px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border: 0; cursor: pointer; margin-top: 22px; }
+
+.rx-white-band { background: #FFFFFF; color: #0A0A0A; padding: 56px 0; }
+.rx-sec-title { font-family: 'Barlow Condensed', sans-serif; font-size: 40px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; margin: 0 0 28px; border-bottom: 2px solid #0A0A0A; padding-bottom: 10px; }
+.rx-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+@media (min-width: 900px) { .rx-grid { grid-template-columns: repeat(4, 1fr); gap: 24px; } }
+.rx-card { display: flex; flex-direction: column; gap: 8px; }
+.rx-card-img { aspect-ratio: 3/4; background: #141414; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #fff; font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; text-transform: uppercase; }
+.rx-card-img img { width: 100%; height: 100%; object-fit: cover; }
+.rx-price strong { color: var(--rx-red); font-size: 16px; font-weight: 800; }
+.rx-price s { color: #777; font-size: 12px; margin-left: 6px; }
+.rx-atc { background: #0A0A0A; color: #fff; border: 0; padding: 11px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; margin-top: auto; }
+.rx-atc:hover { background: var(--rx-red); }
+
+.rx-footer { background: #0A0A0A; color: #A3A3A3; padding: 40px 0; border-top: 1px solid var(--rx-line); font-size: 13px; }
+.rx-pdp { max-width: 1260px; margin: 0 auto; padding: 40px 20px; display: grid; grid-template-columns: 1fr; gap: 36px; background: #fff; color: #0A0A0A; }
+@media (min-width: 900px) { .rx-pdp { grid-template-columns: 1.1fr 0.9fr; padding: 48px 40px; } }
+.rx-pdp-img { aspect-ratio: 3/4; background: #141414; overflow: hidden; }
+.rx-pdp-img img { width: 100%; height: 100%; object-fit: cover; }
+.rx-v { padding: 10px 18px; border: 1.5px solid #0A0A0A; background: #fff; font-weight: 700; cursor: pointer; }
+.rx-v.is-active { background: var(--rx-red); color: #fff; border-color: var(--rx-red); }
+.rx-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--rx-red); color: #fff; padding: 10px 22px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 120; }
+.rx-toast.is-show { opacity: 1; }

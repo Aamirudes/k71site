@@ -1,0 +1,20 @@
+{
+  "id": "outgrid",
+  "name": "Outgrid Smooth — Soft Bento Beauty & Care",
+  "version": "1.0.0",
+  "author": "K71 Soft Studio",
+  "category": "beauty",
+  "category_slot": 1,
+  "category_target_count": 3,
+  "compatible_categories": ["beauty", "skincare", "fragrance", "wellness", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 299900,
+  "tagline": "Inspired by Outgrid v2.2.7: smooth floating glass pill header, rounded soft-UI bento hero, #5B4FE9 indigo accents, and tactile circular add buttons.",
+  "description": "Buttery modern lifestyle & beauty storefront featuring pearlescent #F6F6F9 surfaces, rounded elevated cards, frosted pill navigation, smooth soft shadows, and a calm rounded Product Detail Page.",
+  "preview_images": {
+    "desktop": "/themes/outgrid/preview-desktop.webp",
+    "mobile": "/themes/outgrid/preview-mobile.webp"
+  },
+  "design_tokens": { "accent": "#5B4FE9", "bg": "#F6F6F9", "surface": "#FFFFFF", "text": "#14141F" }
+}

@@ -100,6 +100,18 @@ class ThemeMarketplaceRegistry
         $giftShopManifest = $this->loadThemeJson('giftshop');
         $libasManifest = $this->loadThemeJson('libas');
 
+        $inspiredDefs = [
+            ['id' => 'blonwe', 'name' => 'Blonwe Mega — Smart Marketplace & Electronics', 'cat' => 'electronics', 'slot' => 2, 'order' => 8, 'accent' => '#0047ba', 'bg' => '#f4f6fa', 'surface' => '#ffffff', 'text' => '#111827', 'hfont' => 'Inter', 'bfont' => 'Inter', 'arch' => 'blonwe-mega-marketplace', 'attrs' => ['Mega Search Header', 'Dept Sidebar', 'Flash Deal Meter', '5-Col Dense Grid', 'Royal Blue #0047BA']],
+            ['id' => 'ecomus', 'name' => 'Ecomus Edit — Minimalist Fashion & Lifestyle', 'cat' => 'clothing', 'slot' => 5, 'order' => 9, 'accent' => '#db1215', 'bg' => '#ffffff', 'surface' => '#f5f2ee', 'text' => '#000000', 'hfont' => 'Inter', 'bfont' => 'Inter', 'arch' => 'ecomus-minimal-edit', 'attrs' => ['Circle Story Strip', 'Promo Marquee', 'Swatch Cards', 'Quick-Add Bar', 'Sale Red #DB1215']],
+            ['id' => 'glozin', 'name' => 'Glozin Noir — Midnight Header Luxury Retail', 'cat' => 'clothing', 'slot' => 6, 'order' => 10, 'accent' => '#0c0427', 'bg' => '#ffffff', 'surface' => '#f7f7fa', 'text' => '#111111', 'hfont' => 'Instrument Sans', 'bfont' => 'Inter', 'arch' => 'glozin-midnight-luxury', 'attrs' => ['Midnight #0C0427 Nav', 'Pill Category Tabs', '3-Card Spotlight', 'Minimal Bordered Grid', 'Dark Footer']],
+            ['id' => 'ohio', 'name' => 'Ohio Studio — Editorial Design & Object Shop', 'cat' => 'furniture', 'slot' => 1, 'order' => 11, 'accent' => '#d90a2c', 'bg' => '#fafafa', 'surface' => '#ffffff', 'text' => '#111013', 'hfont' => 'Space Grotesk', 'bfont' => 'Space Grotesk', 'arch' => 'ohio-studio-index', 'attrs' => ['Rotated Index Rail', 'Numbered 01/02/03', 'Crimson #D90A2C', 'Museum Object Cards', 'Architectural PDP']],
+            ['id' => 'arolax', 'name' => 'Arolax Kinetic — Dark Studio & Techwear', 'cat' => 'electronics', 'slot' => 3, 'order' => 12, 'accent' => '#c8ff00', 'bg' => '#0d0d0f', 'surface' => '#151519', 'text' => '#f5f5f0', 'hfont' => 'Syne', 'bfont' => 'Space Grotesk', 'arch' => 'arolax-kinetic-dark', 'attrs' => ['Electric Lime #C8FF00', 'Syne Display Type', 'Infinite Marquee', 'Dark Drop Cards', 'Kinetic Studio PDP']],
+            ['id' => 'redox', 'name' => 'Redox Poster — Brutalist Red & Noir Footwear', 'cat' => 'footwear', 'slot' => 2, 'order' => 13, 'accent' => '#e6392e', 'bg' => '#0a0a0a', 'surface' => '#141414', 'text' => '#ffffff', 'hfont' => 'Barlow Condensed', 'bfont' => 'Inter', 'arch' => 'redox-brutalist-poster', 'attrs' => ['Barlow Condensed', 'Vermilion #E6392E', 'Noir & White Bands', 'Hairline Rules', 'Poster PDP']],
+            ['id' => 'uncode', 'name' => 'Uncode Gallery — Monochrome Fine Luxury', 'cat' => 'watches_jewelry', 'slot' => 1, 'order' => 14, 'accent' => '#181818', 'bg' => '#ffffff', 'surface' => '#f3f0eb', 'text' => '#181818', 'hfont' => 'Instrument Serif', 'bfont' => 'Inter', 'arch' => 'uncode-museum-gallery', 'attrs' => ['Instrument Serif', 'Asymmetric Masonry', 'Warm Stone Canvas', 'Quiet Luxury Cards', 'Gallery PDP']],
+            ['id' => 'outgrid', 'name' => 'Outgrid Smooth — Soft Bento Beauty & Care', 'cat' => 'beauty', 'slot' => 1, 'order' => 15, 'accent' => '#5b4fe9', 'bg' => '#f6f6f9', 'surface' => '#ffffff', 'text' => '#14141f', 'hfont' => 'Plus Jakarta Sans', 'bfont' => 'Plus Jakarta Sans', 'arch' => 'outgrid-soft-bento', 'attrs' => ['Glass Pill Header', 'Soft Bento Hero', 'Indigo #5B4FE9', 'Circular + Add', 'Rounded PDP']],
+            ['id' => 'thegem', 'name' => 'TheGem Flagship — Multipurpose Brand Store', 'cat' => 'furniture', 'slot' => 2, 'order' => 16, 'accent' => '#00bcd4', 'bg' => '#ffffff', 'surface' => '#f3f6fa', 'text' => '#1e2433', 'hfont' => 'Outfit', 'bfont' => 'Outfit', 'arch' => 'thegem-flagship', 'attrs' => ['Slate Navy #1E2433', 'Teal #00BCD4 CTA', 'Split Stat Hero', 'Feature Strip', 'Flagship PDP']],
+        ];
+
         $themes = [
             'odaline' => [
                 'id' => 'odaline',
@@ -522,6 +534,63 @@ class ThemeMarketplaceRegistry
                 'manifest_data' => $libasManifest,
             ],
         ];
+
+        foreach ($inspiredDefs as $def) {
+            $id = $def['id'];
+            $manifest = $this->loadThemeJson($id);
+            $themes[$id] = [
+                'id' => $id,
+                'slug' => $id,
+                'name' => $manifest['name'] ?? $def['name'],
+                'category' => $def['cat'],
+                'category_slot' => $def['slot'],
+                'compatible_categories' => $manifest['compatible_categories'] ?? [$def['cat'], 'general'],
+                'design_attributes' => $def['attrs'],
+                'tagline' => $manifest['tagline'] ?? $def['name'],
+                'description' => $manifest['description'] ?? $def['name'],
+                'version' => $manifest['version'] ?? '1.0.0',
+                'is_free' => (bool) ($manifest['is_free_by_default'] ?? true),
+                'price_paise' => (int) ($manifest['default_price_paise'] ?? 299900),
+                'implementation_status' => 'ready',
+                'qa_verified' => true,
+                'is_featured' => true,
+                'sort_order' => $def['order'],
+                'preview_thumbnail' => "/themes/{$id}/preview-desktop.webp",
+                'preview_mobile' => "/themes/{$id}/preview-mobile.webp",
+                'palette' => [
+                    'accent' => $def['accent'],
+                    'bg' => $def['bg'],
+                    'surface' => $def['surface'],
+                    'text' => $def['text'],
+                ],
+                'typography' => [
+                    'heading_font' => $def['hfont'],
+                    'body_font' => $def['bfont'],
+                ],
+                'layout' => [
+                    'page_architecture' => $def['arch'],
+                    'structural_variant' => $id . '-wp-inspired',
+                    'header_template' => $id . '-header',
+                    'hero_template' => $id . '-hero',
+                    'card_template' => $id . '-card',
+                    'pdp_template' => $id . '-pdp',
+                    'pdp_architecture' => $id . '-pdp',
+                    'footer_template' => $id . '-footer',
+                    'default_columns' => 4,
+                    'card_aspect' => '4/5',
+                ],
+                'motion' => [
+                    'profile' => 'smooth-studio',
+                    'choreography' => 'subtle-hover',
+                    'depth_3d' => 'none',
+                ],
+                'default_sections' => [
+                    ['type' => 'hero', 'enabled' => true, 'title' => 'Hero Showcase', 'style' => $id],
+                    ['type' => 'product_grid', 'enabled' => true, 'title' => 'Collection', 'style' => $id],
+                ],
+                'manifest_data' => $manifest,
+            ];
+        }
 
         return $this->cachedNewThemes = $themes;
     }
@@ -1047,6 +1116,17 @@ class ThemeMarketplaceRegistry
                     'sizes_heading' => mb_substr(trim(strip_tags((string) ($raw['sizes_heading'] ?? 'SHOP BY SIZES'))), 0, 50) ?: 'SHOP BY SIZES',
                     'reviews_heading' => mb_substr(trim(strip_tags((string) ($raw['reviews_heading'] ?? 'CUSTOMER REVIEWS'))), 0, 50) ?: 'CUSTOMER REVIEWS',
                     'arrivals_heading' => mb_substr(trim(strip_tags((string) ($raw['arrivals_heading'] ?? 'NEW ARRIVALS & BESTSELLERS'))), 0, 60) ?: 'NEW ARRIVALS & BESTSELLERS',
+                ],
+            ];
+        }
+
+        if (in_array($themeId, ['blonwe', 'ecomus', 'glozin', 'ohio', 'arolax', 'redox', 'uncode', 'outgrid', 'thegem'], true)) {
+            $raw = is_array($rawSettings[$themeId] ?? null) ? $rawSettings[$themeId] : [];
+            return [
+                $themeId => [
+                    'headline' => mb_substr(trim(strip_tags((string) ($raw['headline'] ?? ''))), 0, 90),
+                    'subheadline' => mb_substr(trim(strip_tags((string) ($raw['subheadline'] ?? ''))), 0, 180),
+                    'cta' => mb_substr(trim(strip_tags((string) ($raw['cta'] ?? ''))), 0, 40),
                 ],
             ];
         }
