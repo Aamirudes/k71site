@@ -1,0 +1,30 @@
+{
+  "id": "atelier-motion",
+  "name": "Atelier Motion — 3D Runway Fashion Store",
+  "version": "1.0.0",
+  "author": "K71 Creative Direction",
+  "category": "clothing",
+  "category_slot": 6,
+  "category_target_count": 3,
+  "compatible_categories": ["clothing", "fashion", "footwear", "accessories", "streetwear", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 399900,
+  "tagline": "Cinematic 3D silk-ribbon runway storefront with GSAP scroll choreography, 10 editorial chapters, light/espresso modes, real variant filters, and Garment Portrait PDP.",
+  "description": "K71 Theme 02: An award-winning mobile-first fashion campaign and e-commerce storefront featuring a unified Three.js sculptural cloth-ribbon renderer, GSAP ScrollTrigger chapter choreography, warm ivory/chalk/espresso/oxblood palette, light & dark modes, asymmetric editorial spreads, Shop By Style discovery, interactive size/color/price catalog filtering, Style With cross-sell, and a Garment Portrait Product Detail Page with explicit variant validation.",
+  "preview_images": {
+    "desktop": "/themes/atelier-motion/preview-desktop.webp",
+    "mobile": "/themes/atelier-motion/preview-mobile.webp"
+  },
+  "design_tokens": {
+    "ivory": "#F7F3ED",
+    "chalk": "#FFFDF9",
+    "ink": "#141210",
+    "espresso": "#261F1A",
+    "stone": "#D8CFC4",
+    "silver": "#C9C5BF",
+    "oxblood": "#6E1F2A",
+    "font_display": "Cormorant Garamond",
+    "font_body": "Inter"
+  }
+}

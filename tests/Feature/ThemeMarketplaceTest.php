@@ -44,7 +44,7 @@ class ThemeMarketplaceTest extends TestCase
         ]);
         $this->grantVendorTestSubscription($vendor, 'all');
 
-        foreach (['odaline', 'aurora', 'scarf', 'thejealous', 'tech-galaxy', 'giftshop', 'libas', 'walfredo', 'patike', 'infinity'] as $tid) {
+        foreach (['odaline', 'aurora', 'scarf', 'thejealous', 'tech-galaxy', 'giftshop', 'libas', 'walfredo', 'patike', 'infinity', 'atelier-motion'] as $tid) {
             VendorThemeEntitlement::updateOrCreate(
                 ['vendor_id' => $vendor->id, 'theme_id' => $tid],
                 ['status' => VendorThemeEntitlement::STATUS_GRANTED, 'granted_at' => now()]
@@ -73,13 +73,14 @@ class ThemeMarketplaceTest extends TestCase
         $this->assertArrayHasKey('walfredo', $all);
         $this->assertArrayHasKey('patike', $all);
         $this->assertArrayHasKey('infinity', $all);
-        $this->assertEquals(10, StorefrontTheme::count());
+        $this->assertArrayHasKey('atelier-motion', $all);
+        $this->assertEquals(11, StorefrontTheme::count());
 
         $shelves = $registry->getCategoryShelves();
         $this->assertEquals(3, $shelves['clothing']['target_count']);
-        $this->assertEquals(5, $shelves['clothing']['active_count']);
+        $this->assertEquals(6, $shelves['clothing']['active_count']);
         $clothingIds = array_column($shelves['clothing']['themes'], 'id');
-        $this->assertEquals(['odaline', 'aurora', 'thejealous', 'libas', 'patike'], $clothingIds);
+        $this->assertEquals(['odaline', 'aurora', 'thejealous', 'libas', 'patike', 'atelier-motion'], $clothingIds);
 
         $this->assertEquals(3, $shelves['footwear']['target_count']);
         $this->assertEquals(3, $shelves['footwear']['active_count']);
@@ -405,7 +406,33 @@ class ThemeMarketplaceTest extends TestCase
             ->assertSee('BUY NOW')
             ->assertSee('ADD TO BAG');
 
-        // Admin governance view loads all 10 themes cleanly
+        // 11. Customize & publish Atelier Motion (K71 Theme 02: 3D Runway Fashion)
+        $this->actingAs($vendorUser)
+            ->post(route('vendor.themes.draft.save', 'atelier-motion'), [
+                'theme_settings' => [
+                    'atelier-motion' => [
+                        'hero_headline' => 'SILHOUETTES IN MOTION.',
+                        'runway_title' => 'AUTUMN RUNWAY STUDY',
+                        'default_mode' => 'light',
+                        'animation_intensity' => 'cinematic',
+                    ],
+                ],
+                'publish_now' => '1',
+            ])
+            ->assertRedirect(route('vendor.themes.customize', 'atelier-motion'));
+
+        $this->get(route('storefront.show', $vendor->slug))
+            ->assertOk()
+            ->assertSee('SILHOUETTES IN MOTION.')
+            ->assertSee('AUTUMN RUNWAY STUDY')
+            ->assertSee('Palladio Cashmere Trench');
+
+        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
+            ->assertOk()
+            ->assertSee('Add to Bag')
+            ->assertSee('Buy Now');
+
+        // Admin governance view loads all 11 themes cleanly
         $this->actingAs($admin)
             ->withSession(['admin_2fa_verified' => true])
             ->get(route('admin.themes.index'))
@@ -419,7 +446,8 @@ class ThemeMarketplaceTest extends TestCase
             ->assertSee('Libas Plum')
             ->assertSee('Walfredo Cloud')
             ->assertSee('Patike Atelier')
-            ->assertSee('Infinity Court');
+            ->assertSee('Infinity Court')
+            ->assertSee('Atelier Motion');
     }
 
     public function test_default_10_storefront_presets_are_never_overridden_by_marketplace_themes(): void

@@ -9,6 +9,7 @@
     $wfSettings = $config['theme_settings']['walfredo'] ?? app(\App\Services\Storefront\Themes\WalfredoThemeService::class)->getDefaultSettings();
     $ptSettings = $config['theme_settings']['patike'] ?? app(\App\Services\Storefront\Themes\PatikeThemeService::class)->getDefaultSettings();
     $infSettings = $config['theme_settings']['infinity'] ?? app(\App\Services\Storefront\Themes\InfinityThemeService::class)->getDefaultSettings();
+    $amSettings = $config['theme_settings']['atelier-motion'] ?? app(\App\Services\Storefront\Themes\AtelierMotionThemeService::class)->getDefaultSettings();
     $odDemo = app(\App\Services\Storefront\Themes\OdalineLookbookService::class)->getDemoData();
     $odConfiguredLooks = is_array($odSettings['looks'] ?? null) ? $odSettings['looks'] : [];
     $nextTabPreviewUrl = app(\App\Services\Storefront\ThemeMarketplaceService::class)->buildSignedPreviewUrl($vendor, $themeId);
@@ -825,6 +826,67 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Banner Line 2</label>
                             <input type="text" name="theme_settings[infinity][banner_line_2]" value="{{ $infSettings['banner_line_2'] ?? 'FOR YOUR CREW' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+            @elseif($themeId === 'atelier-motion')
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-base font-extrabold text-slate-900">Atelier Motion · 3D Runway Cover, Campaign &amp; Appearance</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Configure your editorial fashion campaign imagery, headlines, oxblood accent, light/espresso appearance, and 3D/GSAP motion intensity.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Eyebrow Label</label>
+                            <input type="text" name="theme_settings[atelier-motion][eyebrow]" value="{{ $amSettings['eyebrow'] ?? 'COLLECTION 02 · IN MOTION' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Headline</label>
+                            <input type="text" name="theme_settings[atelier-motion][hero_headline]" value="{{ $amSettings['hero_headline'] ?? 'DRESSED IN MOTION.' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Subtitle</label>
+                            <input type="text" name="theme_settings[atelier-motion][hero_subtitle]" value="{{ $amSettings['hero_subtitle'] ?? '' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Upload Hero Cover Photo</label>
+                            <input type="file" name="atelier_motion_hero_file" accept=".jpg,.jpeg,.png,.webp" class="w-full text-xs text-slate-600">
+                            <input type="hidden" name="theme_settings[atelier-motion][hero_image]" value="{{ $amSettings['hero_image'] ?? '' }}">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Upload Campaign Spread Photo</label>
+                            <input type="file" name="atelier_motion_campaign_file" accept=".jpg,.jpeg,.png,.webp" class="w-full text-xs text-slate-600">
+                            <input type="hidden" name="theme_settings[atelier-motion][campaign_image]" value="{{ $amSettings['campaign_image'] ?? '' }}">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Runway Scene Title</label>
+                            <input type="text" name="theme_settings[atelier-motion][runway_title]" value="{{ $amSettings['runway_title'] ?? 'THE SILHOUETTE STUDY' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Final Editorial Headline</label>
+                            <input type="text" name="theme_settings[atelier-motion][final_headline]" value="{{ $amSettings['final_headline'] ?? 'MAKE EVERY ENTRANCE YOURS.' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Oxblood Accent Color</label>
+                            <input type="color" name="theme_settings[atelier-motion][accent_oxblood]" value="{{ $amSettings['accent_oxblood'] ?? '#6E1F2A' }}" class="h-11 w-24 p-1 rounded-xl border border-slate-200 cursor-pointer">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Default Mode</label>
+                                <select name="theme_settings[atelier-motion][default_mode]" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                                    <option value="light" {{ ($amSettings['default_mode'] ?? 'light') === 'light' ? 'selected' : '' }}>Ivory (Light)</option>
+                                    <option value="dark" {{ ($amSettings['default_mode'] ?? 'light') === 'dark' ? 'selected' : '' }}>Espresso (Dark)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Motion Intensity</label>
+                                <select name="theme_settings[atelier-motion][animation_intensity]" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                                    <option value="cinematic" {{ ($amSettings['animation_intensity'] ?? 'cinematic') === 'cinematic' ? 'selected' : '' }}>Cinematic</option>
+                                    <option value="subtle" {{ ($amSettings['animation_intensity'] ?? 'cinematic') === 'subtle' ? 'selected' : '' }}>Subtle</option>
+                                    <option value="minimal" {{ ($amSettings['animation_intensity'] ?? 'cinematic') === 'minimal' ? 'selected' : '' }}>Minimal (No 3D)</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -202,7 +202,7 @@ class ThemeMarketplaceController extends Controller
         }
 
         $cleanId = strtolower(trim($themeId));
-        $payload = $request->except(['_token', 'publish_now', 'look_files', 'aurora_hero_file', 'scarf_hero_file', 'tech_galaxy_hero_file', 'giftshop_hero_file', 'libas_hero_file', 'walfredo_hero_file', 'patike_hero_file', 'infinity_hero_file']);
+        $payload = $request->except(['_token', 'publish_now', 'look_files', 'aurora_hero_file', 'scarf_hero_file', 'tech_galaxy_hero_file', 'giftshop_hero_file', 'libas_hero_file', 'walfredo_hero_file', 'patike_hero_file', 'infinity_hero_file', 'atelier_motion_hero_file', 'atelier_motion_campaign_file']);
 
         // Handle optional transparent PNG/WebP model cutout uploads per Odaline look slot (0..7)
         if ($cleanId === 'odaline' && $request->hasFile('look_files')) {
@@ -314,6 +314,24 @@ class ThemeMarketplaceController extends Controller
                         $storedPath = $file->store("vendors/{$vendor->id}/themes/{$tid}", 'public');
                         if ($storedPath) {
                             $payload['theme_settings'][$tid][$key] = '/storage/' . ltrim($storedPath, '/');
+                        }
+                    }
+                }
+            }
+        }
+
+        // Handle Atelier Motion hero & campaign image uploads
+        if ($cleanId === 'atelier-motion') {
+            foreach (['atelier_motion_hero_file' => 'hero_image', 'atelier_motion_campaign_file' => 'campaign_image'] as $field => $key) {
+                if ($request->hasFile($field)) {
+                    $file = $request->file($field);
+                    if ($file && $file->isValid()) {
+                        $ext = strtolower($file->getClientOriginalExtension() ?: 'webp');
+                        if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                            $storedPath = $file->store("vendors/{$vendor->id}/themes/atelier-motion", 'public');
+                            if ($storedPath) {
+                                $payload['theme_settings']['atelier-motion'][$key] = '/storage/' . ltrim($storedPath, '/');
+                            }
                         }
                     }
                 }

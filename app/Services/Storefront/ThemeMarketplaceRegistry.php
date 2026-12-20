@@ -102,6 +102,7 @@ class ThemeMarketplaceRegistry
         $walfredoManifest = $this->loadThemeJson('walfredo');
         $patikeManifest = $this->loadThemeJson('patike');
         $infinityManifest = $this->loadThemeJson('infinity');
+        $atelierMotionManifest = $this->loadThemeJson('atelier-motion');
 
         $themes = [
             'odaline' => [
@@ -704,6 +705,67 @@ class ThemeMarketplaceRegistry
                     ['type' => 'product_grid', 'enabled' => true, 'title' => 'The Drop', 'style' => 'hud-4col'],
                 ],
                 'manifest_data' => $infinityManifest,
+            ],
+            'atelier-motion' => [
+                'id' => 'atelier-motion',
+                'slug' => 'atelier-motion',
+                'name' => $atelierMotionManifest['name'] ?? 'Atelier Motion — 3D Runway Fashion Store',
+                'category' => 'clothing',
+                'category_slot' => 6,
+                'compatible_categories' => $atelierMotionManifest['compatible_categories'] ?? ['clothing', 'fashion', 'footwear', 'accessories', 'streetwear', 'general'],
+                'design_attributes' => [
+                    '3D Silk Cloth Ribbons',
+                    'GSAP Scroll Choreography',
+                    '10 Editorial Chapters',
+                    'Light / Espresso Modes',
+                    'Garment Portrait PDP',
+                ],
+                'tagline' => $atelierMotionManifest['tagline'] ?? 'Cinematic 3D silk-ribbon runway storefront with GSAP scroll choreography, 10 editorial chapters, and Garment Portrait PDP.',
+                'description' => $atelierMotionManifest['description'] ?? 'K71 Theme 02: Luxury fashion campaign and e-commerce storefront with unified Three.js cloth ribbons, light/espresso modes, and explicit variant validation.',
+                'version' => $atelierMotionManifest['version'] ?? '1.0.0',
+                'is_free' => (bool) ($atelierMotionManifest['is_free_by_default'] ?? true),
+                'price_paise' => (int) ($atelierMotionManifest['default_price_paise'] ?? 399900),
+                'implementation_status' => 'ready',
+                'qa_verified' => true,
+                'is_featured' => true,
+                'sort_order' => 11,
+                'preview_thumbnail' => '/themes/atelier-motion/preview-desktop.webp',
+                'preview_mobile' => '/themes/atelier-motion/preview-mobile.webp',
+                'palette' => [
+                    'accent' => '#6e1f2a',
+                    'bg' => '#f7f3ed',
+                    'surface' => '#261f1a',
+                    'text' => '#141210',
+                ],
+                'typography' => [
+                    'heading_font' => 'Cormorant Garamond',
+                    'body_font' => 'Inter',
+                ],
+                'layout' => [
+                    'page_architecture' => 'atelier-motion-runway',
+                    'structural_variant' => 'atelier-ivory-oxblood',
+                    'header_template' => 'atelier-minimal-overlay',
+                    'hero_template' => 'atelier-living-cover',
+                    'card_template' => 'atelier-editorial-tile',
+                    'pdp_template' => 'atelier-garment-portrait',
+                    'pdp_architecture' => 'atelier-garment-portrait',
+                    'footer_template' => 'atelier-restrained',
+                    'default_columns' => 4,
+                    'card_aspect' => '3/4',
+                ],
+                'motion' => [
+                    'profile' => 'three-cloth-ribbon',
+                    'choreography' => 'gsap-runway-chapters',
+                    'depth_3d' => 'threejs-webgl-cloth',
+                ],
+                'default_sections' => [
+                    ['type' => 'hero', 'enabled' => true, 'title' => 'Living Fashion Cover', 'style' => 'cloth-cover'],
+                    ['type' => 'editorial_feature', 'enabled' => true, 'title' => 'Campaign Film Spread', 'style' => 'asymmetric-macro'],
+                    ['type' => 'featured_showcase', 'enabled' => true, 'title' => 'Runway Transformation', 'style' => 'espresso-stage'],
+                    ['type' => 'category_nav', 'enabled' => true, 'title' => 'Shop By Style', 'style' => 'offset-4col'],
+                    ['type' => 'product_grid', 'enabled' => true, 'title' => 'Shop All Pieces', 'style' => 'filtered-4col'],
+                ],
+                'manifest_data' => $atelierMotionManifest,
             ],
         ];
 
@@ -1309,6 +1371,36 @@ class ThemeMarketplaceRegistry
                     'banner_line_1' => $str('banner_line_1', 'NOW AVAILABLE', 32),
                     'banner_line_2' => $str('banner_line_2', 'FOR YOUR CREW', 32),
                     'footer_headline' => $str('footer_headline', 'GET READY.', 30),
+                ],
+            ];
+        }
+
+        if ($themeId === 'atelier-motion') {
+            $raw = is_array($rawSettings['atelier-motion'] ?? null) ? $rawSettings['atelier-motion'] : [];
+            $oxblood = trim((string) ($raw['accent_oxblood'] ?? '#6E1F2A'));
+            $mode = trim((string) ($raw['default_mode'] ?? 'light'));
+            $intensity = trim((string) ($raw['animation_intensity'] ?? 'cinematic'));
+            $str = fn (string $k, string $def, int $max = 120) => mb_substr(trim(strip_tags((string) ($raw[$k] ?? $def))), 0, $max);
+            return [
+                'atelier-motion' => [
+                    'eyebrow' => $str('eyebrow', 'COLLECTION 02 · IN MOTION', 50),
+                    'hero_headline' => $str('hero_headline', 'DRESSED IN MOTION.', 60),
+                    'hero_subtitle' => $str('hero_subtitle', 'New silhouettes. New perspectives. Your next statement.', 180),
+                    'hero_cta_primary' => $str('hero_cta_primary', 'EXPLORE THE COLLECTION', 36),
+                    'hero_cta_secondary' => $str('hero_cta_secondary', 'DISCOVER NEW ARRIVALS', 36),
+                    'hero_image' => $this->sanitizeSafeMediaUrl((string) ($raw['hero_image'] ?? '')),
+                    'campaign_image' => $this->sanitizeSafeMediaUrl((string) ($raw['campaign_image'] ?? '')),
+                    'runway_title' => $str('runway_title', 'THE SILHOUETTE STUDY', 60),
+                    'runway_caption' => $str('runway_caption', 'Sculpted drape, quiet proportion, and movement captured between frames.', 180),
+                    'detail_heading' => $str('detail_heading', 'FORM, SURFACE, PROPORTION.', 60),
+                    'detail_caption' => $str('detail_caption', 'Explore visual studies from the collection where finish, cut, and balance lead every piece.', 200),
+                    'style_with_heading' => $str('style_with_heading', 'STYLE WITH', 36),
+                    'final_headline' => $str('final_headline', 'MAKE EVERY ENTRANCE YOURS.', 70),
+                    'final_subtitle' => $str('final_subtitle', 'Explore the latest collection.', 120),
+                    'final_cta' => $str('final_cta', 'SHOP THE COLLECTION', 36),
+                    'accent_oxblood' => preg_match('/^#[0-9a-fA-F]{6}$/', $oxblood) ? strtoupper($oxblood) : '#6E1F2A',
+                    'default_mode' => in_array($mode, ['light', 'dark'], true) ? $mode : 'light',
+                    'animation_intensity' => in_array($intensity, ['cinematic', 'subtle', 'minimal'], true) ? $intensity : 'cinematic',
                 ],
             ];
         }
