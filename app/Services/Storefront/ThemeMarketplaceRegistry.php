@@ -100,6 +100,8 @@ class ThemeMarketplaceRegistry
         $giftShopManifest = $this->loadThemeJson('giftshop');
         $libasManifest = $this->loadThemeJson('libas');
         $walfredoManifest = $this->loadThemeJson('walfredo');
+        $patikeManifest = $this->loadThemeJson('patike');
+        $infinityManifest = $this->loadThemeJson('infinity');
 
         $themes = [
             'odaline' => [
@@ -582,6 +584,126 @@ class ThemeMarketplaceRegistry
                     ['type' => 'trust_policies', 'enabled' => true, 'title' => 'Guarantee Cards', 'style' => 'pastel-4col'],
                 ],
                 'manifest_data' => $walfredoManifest,
+            ],
+            'patike' => [
+                'id' => 'patike',
+                'slug' => 'patike',
+                'name' => $patikeManifest['name'] ?? 'Patike Atelier — Swiss Cloud Fashion Store',
+                'category' => 'clothing',
+                'category_slot' => 5,
+                'compatible_categories' => $patikeManifest['compatible_categories'] ?? ['clothing', 'fashion', 'accessories', 'leather', 'general'],
+                'design_attributes' => [
+                    'Rounded Bezel Frame',
+                    'Frosted Glass Pill Nav',
+                    'Alpine Cloud Canvas',
+                    '3×3 Index Overlay',
+                    'Leather Amber Craft',
+                ],
+                'tagline' => $patikeManifest['tagline'] ?? 'Swiss rounded-bezel cloud storefront with floating frosted glass pill nav and leather atelier craft band.',
+                'description' => $patikeManifest['description'] ?? 'Reverse-engineered from patike.ch with #1C1A17 bezel frame, ethereal cloud hero, 3×3 index drawer, and midnight navy footer.',
+                'version' => $patikeManifest['version'] ?? '1.0.0',
+                'is_free' => (bool) ($patikeManifest['is_free_by_default'] ?? true),
+                'price_paise' => (int) ($patikeManifest['default_price_paise'] ?? 299900),
+                'implementation_status' => 'ready',
+                'qa_verified' => true,
+                'is_featured' => true,
+                'sort_order' => 9,
+                'preview_thumbnail' => '/themes/patike/preview-desktop.webp',
+                'preview_mobile' => '/themes/patike/preview-mobile.webp',
+                'palette' => [
+                    'accent' => '#e3a06a',
+                    'bg' => '#faf9f7',
+                    'surface' => '#1c1a17',
+                    'text' => '#1c1a17',
+                ],
+                'typography' => [
+                    'heading_font' => 'Cormorant Garamond',
+                    'body_font' => 'Inter',
+                ],
+                'layout' => [
+                    'page_architecture' => 'patike-swiss-cloud',
+                    'structural_variant' => 'patike-bezel-pill',
+                    'header_template' => 'patike-frosted-pill',
+                    'hero_template' => 'patike-alpine-cloud',
+                    'card_template' => 'patike-stone-portrait',
+                    'pdp_template' => 'patike-editorial-pdp',
+                    'pdp_architecture' => 'patike-editorial-pdp',
+                    'footer_template' => 'patike-midnight-navy',
+                    'default_columns' => 4,
+                    'card_aspect' => '3/4',
+                ],
+                'motion' => [
+                    'profile' => 'alpine-float-minimal',
+                    'choreography' => 'swiss-hairline-reveal',
+                    'depth_3d' => 'none',
+                ],
+                'default_sections' => [
+                    ['type' => 'hero', 'enabled' => true, 'title' => 'Alpine Cloud Hero', 'style' => 'cloud-bezel'],
+                    ['type' => 'category_nav', 'enabled' => true, 'title' => 'Category Ribbon', 'style' => 'tracked-strip'],
+                    ['type' => 'product_grid', 'enabled' => true, 'title' => 'The Collection', 'style' => 'stone-4col'],
+                    ['type' => 'editorial_feature', 'enabled' => true, 'title' => 'Atelier Craft', 'style' => 'obsidian-amber'],
+                ],
+                'manifest_data' => $patikeManifest,
+            ],
+            'infinity' => [
+                'id' => 'infinity',
+                'slug' => 'infinity',
+                'name' => $infinityManifest['name'] ?? 'Infinity Court — Performance Footwear Lab',
+                'category' => 'footwear',
+                'category_slot' => 3,
+                'compatible_categories' => $infinityManifest['compatible_categories'] ?? ['footwear', 'sneakers', 'shoes', 'socks', 'sportswear', 'general'],
+                'design_attributes' => [
+                    'Court Dust Motes Canvas',
+                    'Anton Monument Type',
+                    'Terracotta #C15A37 HUD',
+                    'Four Quarters Tech Grid',
+                    'Corner Reticle PDP',
+                ],
+                'tagline' => $infinityManifest['tagline'] ?? 'Dark court-spotlight performance footwear store with volumetric amber beams, dust motes, and Anton monumental typography.',
+                'description' => $infinityManifest['description'] ?? 'Reverse-engineered from theinfinitysocks.com with #0B0A08 obsidian canvas, terracotta accents, Four Quarters tech band, and HUD reticle PDP.',
+                'version' => $infinityManifest['version'] ?? '1.0.0',
+                'is_free' => (bool) ($infinityManifest['is_free_by_default'] ?? true),
+                'price_paise' => (int) ($infinityManifest['default_price_paise'] ?? 299900),
+                'implementation_status' => 'ready',
+                'qa_verified' => true,
+                'is_featured' => true,
+                'sort_order' => 10,
+                'preview_thumbnail' => '/themes/infinity/preview-desktop.webp',
+                'preview_mobile' => '/themes/infinity/preview-mobile.webp',
+                'palette' => [
+                    'accent' => '#c15a37',
+                    'bg' => '#0b0a08',
+                    'surface' => '#1c1814',
+                    'text' => '#f6efe3',
+                ],
+                'typography' => [
+                    'heading_font' => 'Barlow Condensed',
+                    'body_font' => 'Space Grotesk',
+                ],
+                'layout' => [
+                    'page_architecture' => 'infinity-court-lab',
+                    'structural_variant' => 'infinity-espresso-terra',
+                    'header_template' => 'infinity-split-hud',
+                    'hero_template' => 'infinity-volumetric-court',
+                    'card_template' => 'infinity-sku-frame',
+                    'pdp_template' => 'infinity-reticle-pdp',
+                    'pdp_architecture' => 'infinity-reticle-pdp',
+                    'footer_template' => 'infinity-mega-dusk',
+                    'default_columns' => 4,
+                    'card_aspect' => '4/5',
+                ],
+                'motion' => [
+                    'profile' => 'dust-motes-canvas',
+                    'choreography' => 'court-spotlight-reveal',
+                    'depth_3d' => 'canvas-particles',
+                ],
+                'default_sections' => [
+                    ['type' => 'hero', 'enabled' => true, 'title' => 'Volumetric Court Hero', 'style' => 'spotlight-dust'],
+                    ['type' => 'editorial_feature', 'enabled' => true, 'title' => 'Trusted Every Possession', 'style' => 'stats-4col'],
+                    ['type' => 'featured_showcase', 'enabled' => true, 'title' => 'Four Quarters Tech', 'style' => 'tech-4col'],
+                    ['type' => 'product_grid', 'enabled' => true, 'title' => 'The Drop', 'style' => 'hud-4col'],
+                ],
+                'manifest_data' => $infinityManifest,
             ],
         ];
 
@@ -1143,6 +1265,50 @@ class ThemeMarketplaceRegistry
                     'newsletter_heading' => $str('newsletter_heading', 'New drops and offers.', 50),
                     'footer_tagline' => $str('footer_tagline', 'Bold illustrated footwear drops, engineered for daily comfort.', 140),
                     'instagram_handle' => $str('instagram_handle', '@k71footwear', 40),
+                ],
+            ];
+        }
+
+        if ($themeId === 'patike') {
+            $raw = is_array($rawSettings['patike'] ?? null) ? $rawSettings['patike'] : [];
+            $color = fn (string $k, string $def) => preg_match('/^#[0-9a-fA-F]{6}$/', trim((string) ($raw[$k] ?? ''))) ? strtoupper(trim((string) $raw[$k])) : $def;
+            $str = fn (string $k, string $def, int $max = 120) => mb_substr(trim(strip_tags((string) ($raw[$k] ?? $def))), 0, $max);
+            return [
+                'patike' => [
+                    'eyebrow' => $str('eyebrow', 'ZURICH · HANDMADE GOODS', 50),
+                    'hero_scroll_label' => $str('hero_scroll_label', 'START TO SCROLL', 30),
+                    'hero_headline' => $str('hero_headline', 'Objects crafted to outlast seasons.', 80),
+                    'hero_sub' => $str('hero_sub', 'Small-batch scarves, leather essentials, headwear, and tailored staples built in refined Swiss restraint.', 200),
+                    'hero_bg_image' => $this->sanitizeSafeMediaUrl((string) ($raw['hero_bg_image'] ?? '')),
+                    'accent_amber' => $color('accent_amber', '#E3A06A'),
+                    'navy_color' => $color('navy_color', '#071C47'),
+                    'bezel_color' => $color('bezel_color', '#1C1A17'),
+                    'atelier_heading' => $str('atelier_heading', 'Cut, edge-painted, and finished by hand.', 80),
+                    'atelier_body' => $str('atelier_body', 'Every silhouette moves through quiet precision — restrained palettes, tactile materials, and hardware designed to patina cleanly with wear.', 220),
+                ],
+            ];
+        }
+
+        if ($themeId === 'infinity') {
+            $raw = is_array($rawSettings['infinity'] ?? null) ? $rawSettings['infinity'] : [];
+            $color = fn (string $k, string $def) => preg_match('/^#[0-9a-fA-F]{6}$/', trim((string) ($raw[$k] ?? ''))) ? strtoupper(trim((string) $raw[$k])) : $def;
+            $str = fn (string $k, string $def, int $max = 120) => mb_substr(trim(strip_tags((string) ($raw[$k] ?? $def))), 0, $max);
+            return [
+                'infinity' => [
+                    'hero_brand_mark' => $str('hero_brand_mark', '∞', 4) ?: '∞',
+                    'hero_statement' => $str('hero_statement', 'Four technologies built exclusively for court movement. Tested by players. Proven with data, not adjectives.', 220),
+                    'hero_tagline' => $str('hero_tagline', 'DETAILS WIN GAMES.', 50),
+                    'hero_cta_primary' => $str('hero_cta_primary', 'SHOP THE DROP', 28),
+                    'hero_cta_secondary' => $str('hero_cta_secondary', 'EXPLORE THE TECH', 28),
+                    'hero_image' => $this->sanitizeSafeMediaUrl((string) ($raw['hero_image'] ?? '')),
+                    'accent_terracotta' => $color('accent_terracotta', '#C15A37'),
+                    'court_bg' => $color('court_bg', '#0B0A08'),
+                    'cream_ink' => $color('cream_ink', '#F6EFE3'),
+                    'court_headline' => $str('court_headline', 'TRUSTED EVERY POSSESSION.', 60),
+                    'quarters_headline' => $str('quarters_headline', 'ONE PAIR. FOUR QUARTERS OF EXCELLENCE.', 80),
+                    'banner_line_1' => $str('banner_line_1', 'NOW AVAILABLE', 32),
+                    'banner_line_2' => $str('banner_line_2', 'FOR YOUR CREW', 32),
+                    'footer_headline' => $str('footer_headline', 'GET READY.', 30),
                 ],
             ];
         }

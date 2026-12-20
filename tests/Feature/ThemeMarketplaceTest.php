@@ -44,7 +44,7 @@ class ThemeMarketplaceTest extends TestCase
         ]);
         $this->grantVendorTestSubscription($vendor, 'all');
 
-        foreach (['odaline', 'aurora', 'scarf', 'thejealous', 'tech-galaxy', 'giftshop', 'libas', 'walfredo'] as $tid) {
+        foreach (['odaline', 'aurora', 'scarf', 'thejealous', 'tech-galaxy', 'giftshop', 'libas', 'walfredo', 'patike', 'infinity'] as $tid) {
             VendorThemeEntitlement::updateOrCreate(
                 ['vendor_id' => $vendor->id, 'theme_id' => $tid],
                 ['status' => VendorThemeEntitlement::STATUS_GRANTED, 'granted_at' => now()]
@@ -71,18 +71,20 @@ class ThemeMarketplaceTest extends TestCase
         $this->assertArrayHasKey('giftshop', $all);
         $this->assertArrayHasKey('libas', $all);
         $this->assertArrayHasKey('walfredo', $all);
-        $this->assertEquals(8, StorefrontTheme::count());
+        $this->assertArrayHasKey('patike', $all);
+        $this->assertArrayHasKey('infinity', $all);
+        $this->assertEquals(10, StorefrontTheme::count());
 
         $shelves = $registry->getCategoryShelves();
         $this->assertEquals(3, $shelves['clothing']['target_count']);
-        $this->assertEquals(4, $shelves['clothing']['active_count']);
+        $this->assertEquals(5, $shelves['clothing']['active_count']);
         $clothingIds = array_column($shelves['clothing']['themes'], 'id');
-        $this->assertEquals(['odaline', 'aurora', 'thejealous', 'libas'], $clothingIds);
+        $this->assertEquals(['odaline', 'aurora', 'thejealous', 'libas', 'patike'], $clothingIds);
 
         $this->assertEquals(3, $shelves['footwear']['target_count']);
-        $this->assertEquals(2, $shelves['footwear']['active_count']);
+        $this->assertEquals(3, $shelves['footwear']['active_count']);
         $footwearIds = array_column($shelves['footwear']['themes'], 'id');
-        $this->assertEquals(['scarf', 'walfredo'], $footwearIds);
+        $this->assertEquals(['scarf', 'walfredo', 'infinity'], $footwearIds);
 
         $this->assertEquals(3, $shelves['electronics']['target_count']);
         $this->assertEquals(1, $shelves['electronics']['active_count']);
@@ -356,7 +358,54 @@ class ThemeMarketplaceTest extends TestCase
             ->assertSee('Buy it now')
             ->assertSee('ADD TO CART');
 
-        // Admin governance view loads all 8 themes cleanly
+        // 9. Customize & publish Patike Atelier (clothing slot 5)
+        $this->actingAs($vendorUser)
+            ->post(route('vendor.themes.draft.save', 'patike'), [
+                'theme_settings' => [
+                    'patike' => [
+                        'eyebrow' => 'GENEVA · ATELIER',
+                        'hero_headline' => 'Tailored cloud silhouettes.',
+                    ],
+                ],
+                'publish_now' => '1',
+            ])
+            ->assertRedirect(route('vendor.themes.customize', 'patike'));
+
+        $this->get(route('storefront.show', $vendor->slug))
+            ->assertOk()
+            ->assertSee('GENEVA · ATELIER')
+            ->assertSee('Tailored cloud silhouettes.')
+            ->assertSee('Palladio Cashmere Trench');
+
+        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
+            ->assertOk()
+            ->assertSee('Add to Bag');
+
+        // 10. Customize & publish Infinity Court (footwear slot 3/3)
+        $this->actingAs($vendorUser)
+            ->post(route('vendor.themes.draft.save', 'infinity'), [
+                'theme_settings' => [
+                    'infinity' => [
+                        'hero_tagline' => 'BUILT FOR OVERTIME.',
+                        'banner_line_1' => 'TEAM DROPS',
+                    ],
+                ],
+                'publish_now' => '1',
+            ])
+            ->assertRedirect(route('vendor.themes.customize', 'infinity'));
+
+        $this->get(route('storefront.show', $vendor->slug))
+            ->assertOk()
+            ->assertSee('BUILT FOR OVERTIME.')
+            ->assertSee('TEAM DROPS')
+            ->assertSee('Palladio Cashmere Trench');
+
+        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
+            ->assertOk()
+            ->assertSee('BUY NOW')
+            ->assertSee('ADD TO BAG');
+
+        // Admin governance view loads all 10 themes cleanly
         $this->actingAs($admin)
             ->withSession(['admin_2fa_verified' => true])
             ->get(route('admin.themes.index'))
@@ -368,7 +417,9 @@ class ThemeMarketplaceTest extends TestCase
             ->assertSee('Tech Galaxy')
             ->assertSee('GiftBox Lavender')
             ->assertSee('Libas Plum')
-            ->assertSee('Walfredo Cloud');
+            ->assertSee('Walfredo Cloud')
+            ->assertSee('Patike Atelier')
+            ->assertSee('Infinity Court');
     }
 
     public function test_default_10_storefront_presets_are_never_overridden_by_marketplace_themes(): void

@@ -1,0 +1,31 @@
+{
+  "id": "infinity",
+  "name": "Infinity Court — Performance Footwear Lab",
+  "version": "1.0.0",
+  "author": "K71 Court Studio",
+  "category": "footwear",
+  "category_slot": 3,
+  "category_target_count": 3,
+  "compatible_categories": ["footwear", "sneakers", "shoes", "socks", "sportswear", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 299900,
+  "tagline": "Dark court-spotlight performance footwear store with volumetric amber beams, golden dust motes, monumental Anton typography, Four Quarters tech band, and HUD reticle PDP.",
+  "description": "Reverse-engineered from theinfinitysocks.com: #0B0A08 & #161310 warm obsidian canvas, burnt terracotta #C15A37 accents, cream #F6EFE3 sharp CTAs with arrow boxes, animated floating dust-mote hero with diagonal light shafts and HUD corner reticle, Trusted Every Possession stats band, Four Quarters of Excellence grid, dark architectural footwear catalog, terracotta-fade banner, and technical HUD Product Detail Page.",
+  "preview_images": {
+    "desktop": "/themes/infinity/preview-desktop.webp",
+    "mobile": "/themes/infinity/preview-mobile.webp"
+  },
+  "design_tokens": {
+    "court_black": "#0B0A08",
+    "court_espresso": "#161310",
+    "cream": "#F6EFE3",
+    "parchment": "#EDE4D2",
+    "terracotta": "#C15A37",
+    "sand": "#E0C59E",
+    "muted": "#8A8275",
+    "font_display": "Anton",
+    "font_body": "Space Grotesk",
+    "font_mono": "JetBrains Mono"
+  }
+}

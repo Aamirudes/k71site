@@ -1,0 +1,30 @@
+{
+  "id": "patike",
+  "name": "Patike Atelier — Swiss Cloud Fashion Store",
+  "version": "1.0.0",
+  "author": "K71 Swiss Studio",
+  "category": "clothing",
+  "category_slot": 5,
+  "category_target_count": 3,
+  "compatible_categories": ["clothing", "fashion", "accessories", "leather", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 299900,
+  "tagline": "Swiss rounded-bezel cloud storefront with floating frosted glass pill nav, 3×3 index drawer, alpine drafting lines, warm amber leather accents, and editorial fashion PDP.",
+  "description": "Reverse-engineered from patike.ch: #1C1A17 rounded viewport bezel framing an ethereal alpine sky & drifting cloud canvas, centered frosted-glass pill navigation with calligraphic monogram and 3×3 grid menu button, stone-framed minimalist product grid, warm #E3A06A leather craftsmanship band, midnight atelier footer, and Swiss editorial Product Detail Page.",
+  "preview_images": {
+    "desktop": "/themes/patike/preview-desktop.webp",
+    "mobile": "/themes/patike/preview-mobile.webp"
+  },
+  "design_tokens": {
+    "bezel": "#1C1A17",
+    "sky_top": "#C4DFEE",
+    "sky_mid": "#E7F2F7",
+    "amber": "#E3A06A",
+    "navy": "#071C47",
+    "paper": "#FAF9F7",
+    "ink": "#1C1A17",
+    "font_display": "Cormorant Garamond",
+    "font_body": "Inter"
+  }
+}

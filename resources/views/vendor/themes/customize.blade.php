@@ -7,6 +7,8 @@
     $gsSettings = $config['theme_settings']['giftshop'] ?? app(\App\Services\Storefront\Themes\GiftShopThemeService::class)->getDefaultSettings();
     $lbSettings = $config['theme_settings']['libas'] ?? app(\App\Services\Storefront\Themes\LibasThemeService::class)->getDefaultSettings();
     $wfSettings = $config['theme_settings']['walfredo'] ?? app(\App\Services\Storefront\Themes\WalfredoThemeService::class)->getDefaultSettings();
+    $ptSettings = $config['theme_settings']['patike'] ?? app(\App\Services\Storefront\Themes\PatikeThemeService::class)->getDefaultSettings();
+    $infSettings = $config['theme_settings']['infinity'] ?? app(\App\Services\Storefront\Themes\InfinityThemeService::class)->getDefaultSettings();
     $odDemo = app(\App\Services\Storefront\Themes\OdalineLookbookService::class)->getDemoData();
     $odConfiguredLooks = is_array($odSettings['looks'] ?? null) ? $odSettings['looks'] : [];
     $nextTabPreviewUrl = app(\App\Services\Storefront\ThemeMarketplaceService::class)->buildSignedPreviewUrl($vendor, $themeId);
@@ -747,6 +749,82 @@
                             <label class="block text-xs font-bold text-slate-700 mb-1">Story Body Copy</label>
                             <textarea name="theme_settings[walfredo][story_body]" rows="2"
                                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">{{ $wfSettings['story_body'] ?? '' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+            @elseif($themeId === 'patike')
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-base font-extrabold text-slate-900">Patike Atelier · Cloud Hero, Bezel & Leather Accents</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Customize your Swiss rounded-bezel cloud hero, amber leather accent, midnight navy footer, and atelier craft story.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Eyebrow Label</label>
+                            <input type="text" name="theme_settings[patike][eyebrow]" value="{{ $ptSettings['eyebrow'] ?? '' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Headline</label>
+                            <input type="text" name="theme_settings[patike][hero_headline]" value="{{ $ptSettings['hero_headline'] ?? '' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Subtitle</label>
+                            <input type="text" name="theme_settings[patike][hero_sub]" value="{{ $ptSettings['hero_sub'] ?? '' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Upload Optional Hero Photo</label>
+                            <input type="file" name="patike_hero_file" accept=".jpg,.jpeg,.png,.webp" class="w-full text-xs text-slate-600">
+                            <input type="hidden" name="theme_settings[patike][hero_bg_image]" value="{{ $ptSettings['hero_bg_image'] ?? '' }}">
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div><label class="block text-[11px] font-bold mb-1">Amber</label><input type="color" name="theme_settings[patike][accent_amber]" value="{{ $ptSettings['accent_amber'] ?? '#E3A06A' }}" class="h-10 w-full rounded-lg border"></div>
+                            <div><label class="block text-[11px] font-bold mb-1">Navy</label><input type="color" name="theme_settings[patike][navy_color]" value="{{ $ptSettings['navy_color'] ?? '#071C47' }}" class="h-10 w-full rounded-lg border"></div>
+                            <div><label class="block text-[11px] font-bold mb-1">Bezel</label><input type="color" name="theme_settings[patike][bezel_color]" value="{{ $ptSettings['bezel_color'] ?? '#1C1A17' }}" class="h-10 w-full rounded-lg border"></div>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Atelier Craft Heading</label>
+                            <input type="text" name="theme_settings[patike][atelier_heading]" value="{{ $ptSettings['atelier_heading'] ?? '' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+            @elseif($themeId === 'infinity')
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-base font-extrabold text-slate-900">Infinity Court · Performance Lab Hero & Colors</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Customize your court spotlight hero, terracotta HUD accent, monumental headlines, and flagship photo.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Brand Symbol Mark</label>
+                            <input type="text" name="theme_settings[infinity][hero_brand_mark]" value="{{ $infSettings['hero_brand_mark'] ?? '∞' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Tagline Pulse</label>
+                            <input type="text" name="theme_settings[infinity][hero_tagline]" value="{{ $infSettings['hero_tagline'] ?? 'DETAILS WIN GAMES.' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Statement</label>
+                            <input type="text" name="theme_settings[infinity][hero_statement]" value="{{ $infSettings['hero_statement'] ?? '' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Upload Flagship Court Photo</label>
+                            <input type="file" name="infinity_hero_file" accept=".jpg,.jpeg,.png,.webp" class="w-full text-xs text-slate-600">
+                            <input type="hidden" name="theme_settings[infinity][hero_image]" value="{{ $infSettings['hero_image'] ?? '' }}">
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div><label class="block text-[11px] font-bold mb-1">Terracotta</label><input type="color" name="theme_settings[infinity][accent_terracotta]" value="{{ $infSettings['accent_terracotta'] ?? '#C15A37' }}" class="h-10 w-full rounded-lg border"></div>
+                            <div><label class="block text-[11px] font-bold mb-1">Court BG</label><input type="color" name="theme_settings[infinity][court_bg]" value="{{ $infSettings['court_bg'] ?? '#0B0A08' }}" class="h-10 w-full rounded-lg border"></div>
+                            <div><label class="block text-[11px] font-bold mb-1">Cream Ink</label><input type="color" name="theme_settings[infinity][cream_ink]" value="{{ $infSettings['cream_ink'] ?? '#F6EFE3' }}" class="h-10 w-full rounded-lg border"></div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Banner Line 1</label>
+                            <input type="text" name="theme_settings[infinity][banner_line_1]" value="{{ $infSettings['banner_line_1'] ?? 'NOW AVAILABLE' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Banner Line 2</label>
+                            <input type="text" name="theme_settings[infinity][banner_line_2]" value="{{ $infSettings['banner_line_2'] ?? 'FOR YOUR CREW' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
                         </div>
                     </div>
                 </div>
