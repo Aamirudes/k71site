@@ -109,12 +109,14 @@ class ThemeMarketplaceController extends Controller
             return redirect()->route('vendor.themes.index')->with('error', 'Theme not found.');
         }
 
-        // Open real storefront preview in new tab using vendor's own brand & catalog by default
-        if ($request->input('mode') !== 'demo') {
-            return redirect()->away($this->service->buildSignedPreviewUrl($vendor, $cleanId));
-        }
-
-        return redirect()->route('vendor.themes.preview_frame', ['themeId' => $cleanId, 'mode' => 'demo', 'demo' => 1]);
+        // Open real storefront preview in new tab directly on the authenticated dashboard origin
+        // so wildcard subdomain cookie/proxy differences can NEVER fall back to default Velora.
+        $mode = $request->input('mode') === 'demo' ? 'demo' : 'live';
+        return redirect()->route('vendor.themes.preview_frame', [
+            'themeId' => $cleanId,
+            'mode' => $mode,
+            'demo' => $mode === 'demo' ? 1 : 0,
+        ]);
     }
 
     public function previewFrame(Request $request, string $themeId)
@@ -131,9 +133,9 @@ class ThemeMarketplaceController extends Controller
         }
 
         $draft = VendorThemeDraft::where('vendor_id', $vendor->id)->where('theme_id', $cleanId)->first();
-        $config = $draft?->config_data ?: $this->registry->getDefaultConfig($cleanId, $vendor);
+        $config = $this->registry->resolveEffectiveConfig($cleanId, $draft?->config_data, $vendor);
 
-        $forceDemo = $request->boolean('demo', true);
+        $mode = $request->input('mode', 'live');
         $products = Product::with(['images', 'category', 'variants'])
             ->where('vendor_id', $vendor->id)
             ->where('status', 'active')
@@ -141,17 +143,24 @@ class ThemeMarketplaceController extends Controller
             ->take(24)
             ->get();
 
-        if ($products->isNotEmpty() && $request->input('mode') === 'live') {
-            $forceDemo = false;
-        }
+        $vendorCategories = \App\Models\Category::whereIn(
+            'id',
+            Product::where('vendor_id', $vendor->id)->where('status', 'active')->whereNotNull('category_id')->distinct()->pluck('category_id')
+        )->get();
 
-        return view('storefront.themes.preview_shell', [
+        $forceDemo = ($mode === 'demo') || $products->isEmpty();
+
+        return response()->view('storefront.themes.preview_shell', [
             'vendor' => $vendor,
+            'themeId' => $cleanId,
             'themeView' => $viewName,
             'config' => $config,
             'products' => $products,
+            'vendorCategories' => $vendorCategories,
             'forceDemo' => $forceDemo,
-        ]);
+            'previewMode' => $mode,
+        ])->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+          ->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     public function customize(Request $request, string $themeId)

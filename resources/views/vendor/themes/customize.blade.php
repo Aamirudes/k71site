@@ -13,7 +13,7 @@
     $smSettings = $config['theme_settings']['sole-motion'] ?? app(\App\Services\Storefront\Themes\SoleMotionThemeService::class)->getDefaultSettings();
     $odDemo = app(\App\Services\Storefront\Themes\OdalineLookbookService::class)->getDemoData();
     $odConfiguredLooks = is_array($odSettings['looks'] ?? null) ? $odSettings['looks'] : [];
-    $nextTabPreviewUrl = app(\App\Services\Storefront\ThemeMarketplaceService::class)->buildSignedPreviewUrl($vendor, $themeId);
+    $nextTabPreviewUrl = route('vendor.themes.preview_frame', ['themeId' => $themeId, 'mode' => 'live']);
 @endphp
 
 <x-layouts.vendor :title="'Customize · ' . ($manifest['name'] ?? $themeId)">

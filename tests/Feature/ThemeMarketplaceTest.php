@@ -118,20 +118,14 @@ class ThemeMarketplaceTest extends TestCase
             'status' => 'active',
         ]);
 
-        // Preview route redirects to vendor's own real storefront URL with signed preview flags
+        // Preview route redirects directly to same-origin preview-frame (immune to subdomain cookie/proxy fallbacks)
         $resp = $this->actingAs($vendorUser)
             ->get(route('vendor.themes.preview', 'scarf'));
-        $resp->assertRedirect();
-        $redirectUrl = (string) $resp->headers->get('Location');
-        $this->assertStringContainsString('preview=1', $redirectUrl);
-        $this->assertStringContainsString('preview_theme=scarf', $redirectUrl);
-        $this->assertStringContainsString('preview_sig=', $redirectUrl);
-        $this->assertStringContainsString('preview_exp=', $redirectUrl);
+        $resp->assertRedirect(route('vendor.themes.preview_frame', ['themeId' => 'scarf', 'mode' => 'live', 'demo' => 0]));
 
-        // Signed preview works even without a shared session cookie across subdomains
-        parse_str((string) parse_url($redirectUrl, PHP_URL_QUERY), $signedParams);
-        auth()->logout();
-        $this->get(route('storefront.show', array_merge(['slug' => $vendor->slug], $signedParams)))
+        // Follow redirect and verify Scarf renders vendor's real shop name & product
+        $this->actingAs($vendorUser)
+            ->get(route('vendor.themes.preview_frame', ['themeId' => 'scarf', 'mode' => 'live']))
             ->assertOk()
             ->assertSee('Maison Preview')
             ->assertSee('Monaco Leather Sneaker')
