@@ -84,17 +84,7 @@
 
         {{-- Right Illustrated / Product Artwork Panel --}}
         <div class="wf-hero-art-bg">
-            @if($heroArt !== '')
-                <img src="{{ $heroArt }}" alt="{{ $brandName }} hero artwork">
-            @elseif(!empty($catalog[0]['image']))
-                <img src="{{ $catalog[0]['image'] }}" alt="{{ $catalog[0]['title'] }}">
-            @else
-                <div class="wf-sticker-shoe">
-                    <div style="font-size:58px;line-height:1;margin-bottom:6px;">👟</div>
-                    <strong>NEW DROP</strong>
-                    <span style="font-size:12px;font-weight:800;letter-spacing:.08em;">LIMITED PAIRS · {{ strtoupper($brandName) }}</span>
-                </div>
-            @endif
+            <img src="{{ $heroArt ?: '/themes/walfredo/assets/hero-mural.webp' }}" alt="{{ $brandName }} illustrated footwear world">
         </div>
 
         {{-- Bottom scalloped cloud transition into starry night --}}
@@ -162,8 +152,9 @@
     {{-- 5. Framed Craftsmanship Story Card --}}
     <section class="wf-story-section" id="wf-story">
         <div class="wf-container">
-            <div class="wf-story-card">
-                <div>
+            <div class="wf-story-card wf-story-card--illustrated"
+                 style="background-image: linear-gradient(90deg, rgba(11,19,50,.96) 0%, rgba(11,19,50,.86) 38%, rgba(11,19,50,.18) 72%, rgba(11,19,50,.12) 100%), url('{{ $s['story_banner_image'] ?? '/themes/walfredo/assets/story-banner.webp' }}');">
+                <div class="wf-story-copy">
                     <h2>{{ $s['story_heading'] }}</h2>
                     <p>{{ $s['story_body'] }}</p>
                     <div class="wf-story-sig">{{ $s['story_signature'] }}</div>
@@ -174,16 +165,14 @@
                         <span></span>
                     </div>
                 </div>
-                <div class="wf-story-visual">
-                    @if($storyImg)
-                        <img src="{{ $storyImg }}" alt="{{ $brandName }} craftsmanship" loading="lazy">
-                    @else
-                        <div style="text-align:center;color:#fff;padding:24px;">
-                            <div style="font-size:74px;line-height:1;">👟</div>
-                            <div style="font-family:var(--wf-display);font-size:26px;margin-top:8px;letter-spacing:.04em;">{{ strtoupper($brandName) }}</div>
-                        </div>
-                    @endif
-                </div>
+                @if(!empty($catalog[0]))
+                    <a href="{{ $catalog[0]['url'] }}" class="wf-story-inset">
+                        @if(!empty($catalog[0]['image']))
+                            <img src="{{ $catalog[0]['image'] }}" alt="{{ $catalog[0]['title'] }}" loading="lazy">
+                        @endif
+                        <span>{{ $catalog[0]['title'] }}</span>
+                    </a>
+                @endif
             </div>
         </div>
     </section>
@@ -194,7 +183,34 @@
             <div class="wf-trust-grid">
                 @foreach($trustCards as $tc)
                     <div class="wf-trust-card" style="background: {{ $tc['bg'] }};">
-                        <div class="wf-trust-icon" aria-hidden="true">{{ $tc['icon'] }}</div>
+                        <div class="wf-trust-spot">
+                            @if(!empty($tc['img']))
+                                <img src="{{ $tc['img'] }}" alt="{{ $tc['title'] }}" loading="lazy">
+                            @elseif($tc['svg'] === 'brush')
+                                <svg viewBox="0 0 80 80" width="76" height="76" aria-hidden="true">
+                                    <path d="M16 54 C24 38, 44 26, 62 20 L66 30 C48 40, 34 52, 22 60 Z" fill="#FF5A4A" stroke="#101421" stroke-width="3.5" stroke-linejoin="round"/>
+                                    <path d="M14 56 L22 64 C16 70, 8 68, 8 62 C8 58, 11 56, 14 56 Z" fill="#FDC902" stroke="#101421" stroke-width="3.5"/>
+                                    <circle cx="58" cy="18" r="7" fill="#3BB2DE" stroke="#101421" stroke-width="3"/>
+                                    <circle cx="68" cy="48" r="5" fill="#FF5A4A" stroke="#101421" stroke-width="2.5"/>
+                                    <path d="M26 22 l3 6 6 1 -4 4 1 6 -6 -3 -6 3 1 -6 -4 -4 6 -1 z" fill="#FDC902" stroke="#101421" stroke-width="2.2"/>
+                                </svg>
+                            @elseif($tc['svg'] === 'box')
+                                <svg viewBox="0 0 80 80" width="76" height="76" aria-hidden="true">
+                                    <rect x="14" y="28" width="52" height="36" rx="6" fill="#FFFFFF" stroke="#101421" stroke-width="3.5"/>
+                                    <path d="M14 28 L26 16 H54 L66 28 Z" fill="#3BB2DE" stroke="#101421" stroke-width="3.5" stroke-linejoin="round"/>
+                                    <rect x="35" y="16" width="10" height="48" fill="#FF5A4A" stroke="#101421" stroke-width="3"/>
+                                    <circle cx="33" cy="14" r="6" fill="#FDC902" stroke="#101421" stroke-width="3"/>
+                                    <circle cx="47" cy="14" r="6" fill="#FDC902" stroke="#101421" stroke-width="3"/>
+                                </svg>
+                            @else
+                                <svg viewBox="0 0 80 80" width="76" height="76" aria-hidden="true">
+                                    <path d="M14 48 C14 34, 28 32, 34 38 L52 24 C56 20, 62 24, 62 30 L64 46 C64 52, 58 56, 50 56 H22 C16 56, 14 52, 14 48 Z" fill="#FFFFFF" stroke="#101421" stroke-width="3.5" stroke-linejoin="round"/>
+                                    <path d="M16 49 H62" stroke="#FF5A4A" stroke-width="5" stroke-linecap="round"/>
+                                    <path d="M24 16 l2.5 5 5.5 1 -4 3.5 1 5.5 -5 -3 -5 3 1 -5.5 -4 -3.5 5.5 -1 z" fill="#FDC902" stroke="#101421" stroke-width="2.2"/>
+                                    <circle cx="62" cy="14" r="4" fill="#3BB2DE" stroke="#101421" stroke-width="2.5"/>
+                                </svg>
+                            @endif
+                        </div>
                         <h3>{{ $tc['title'] }}</h3>
                         <p>{{ $tc['body'] }}</p>
                     </div>
@@ -253,7 +269,10 @@
         </div>
     </footer>
 
-    <div class="wf-footer-strip" aria-hidden="true"></div>
+    <div class="wf-footer-mural">
+        <img src="{{ $s['footer_mural_image'] ?? '/themes/walfredo/assets/footer-mural.webp' }}" alt="{{ $brandName }} illustrated footwear mural" loading="lazy">
+        <a href="#wf-drops" class="wf-footer-bubble">Find your pair ↓</a>
+    </div>
     <div class="wf-toast" id="wf-toast" role="status" aria-live="polite"></div>
 </div>
 

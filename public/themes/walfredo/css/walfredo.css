@@ -235,9 +235,12 @@
 }
 
 .wf-hero-art-bg img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
 }
 
 .wf-hero-cloud-edge {
@@ -799,6 +802,127 @@
     color: #fff;
     font-weight: 800;
     font-size: 16px;
+}
+
+.wf-story-card--illustrated {
+    position: relative;
+    background-size: cover;
+    background-position: right center;
+    background-repeat: no-repeat;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+@media (min-width: 900px) {
+    .wf-story-card--illustrated {
+        min-height: 430px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.wf-story-copy {
+    position: relative;
+    z-index: 2;
+    max-width: 470px;
+}
+
+.wf-story-inset {
+    position: relative;
+    z-index: 2;
+    width: 148px;
+    background: #fff;
+    color: var(--wf-ink) !important;
+    border: 3px solid var(--wf-ink);
+    border-radius: 16px;
+    padding: 8px;
+    box-shadow: 6px 6px 0 var(--wf-yellow);
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    align-self: flex-end;
+    transition: transform 0.2s ease;
+}
+
+.wf-story-inset:hover {
+    transform: translateY(-4px) rotate(-2deg);
+}
+
+.wf-story-inset img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 6px;
+}
+
+.wf-trust-spot {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 12px;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wf-trust-spot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 16px;
+}
+
+.wf-footer-mural {
+    position: relative;
+    width: 100%;
+    height: 190px;
+    overflow: hidden;
+    border-top: 4px solid var(--wf-white);
+    border-radius: 26px 26px 0 0;
+    background: #0a2166;
+}
+
+@media (min-width: 768px) {
+    .wf-footer-mural {
+        height: 240px;
+    }
+}
+
+.wf-footer-mural img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 48%;
+}
+
+.wf-footer-bubble {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-3deg);
+    background: #fff;
+    color: var(--wf-ink) !important;
+    border: 3.5px solid var(--wf-ink);
+    border-radius: 999px;
+    padding: 12px 26px;
+    font-family: var(--wf-script);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    box-shadow: 5px 5px 0 var(--wf-yellow);
+    white-space: nowrap;
+    transition: transform 0.18s ease;
+}
+
+.wf-footer-bubble:hover {
+    transform: translate(-50%, -54%) rotate(0deg);
+    background: var(--wf-yellow);
 }
 
 .wf-footer-strip {

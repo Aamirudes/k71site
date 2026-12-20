@@ -143,7 +143,16 @@
         <div class="wf-trust-grid" style="margin-top:44px;">
             @foreach($trustCards as $tc)
                 <div class="wf-trust-card" style="background: {{ $tc['bg'] }};">
-                    <div class="wf-trust-icon">{{ $tc['icon'] }}</div>
+                    <div class="wf-trust-spot">
+                        @if(!empty($tc['img']))
+                            <img src="{{ $tc['img'] }}" alt="{{ $tc['title'] }}" loading="lazy">
+                        @else
+                            <svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">
+                                <rect x="14" y="26" width="52" height="36" rx="8" fill="#FFFFFF" stroke="#101421" stroke-width="3.5"/>
+                                <path d="M24 44 L36 54 L56 34" fill="none" stroke="#FF5A4A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        @endif
+                    </div>
                     <h3>{{ $tc['title'] }}</h3>
                     <p>{{ $tc['body'] }}</p>
                 </div>
@@ -151,7 +160,10 @@
         </div>
     </main>
 
-    <div class="wf-footer-strip" aria-hidden="true"></div>
+    <div class="wf-footer-mural">
+        <img src="{{ $s['footer_mural_image'] ?? '/themes/walfredo/assets/footer-mural.webp' }}" alt="{{ $brandName }} mural" loading="lazy">
+        <a href="{{ $storeUrl }}" class="wf-footer-bubble">Explore all drops ↑</a>
+    </div>
     <div class="wf-toast" id="wf-toast" role="status" aria-live="polite"></div>
 </div>
 
