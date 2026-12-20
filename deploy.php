@@ -216,33 +216,6 @@ if ($syncRequested) {
                     }
                 }
 
-                // Remove obsolete marketplace theme files/folders while Theme Marketplace is under construction
-                $obsoletePaths = [
-                    $baseDir . '/app/Services/Storefront/ThemeDefinitions',
-                    $baseDir . '/app/Services/Storefront/ThemeArchitectureMap.php',
-                    $baseDir . '/app/Console/Commands/GenerateStorefrontThemeAssets.php',
-                    $baseDir . '/app/Console/Commands/GenerateThemeSampleArtworks.php',
-                    $baseDir . '/resources/views/storefront/themes',
-                    $baseDir . '/public/css/themes',
-                    $baseDir . '/public/css/k71-theme-engine.css',
-                    $baseDir . '/css/themes',
-                    $baseDir . '/css/k71-theme-engine.css',
-                    $baseDir . '/public/images/theme-previews',
-                    $baseDir . '/public/images/theme-editorial',
-                    $baseDir . '/images/theme-previews',
-                    $baseDir . '/images/theme-editorial',
-                    $baseDir . '/resources/js/k71-modules',
-                    $baseDir . '/resources/js/k71-bespoke-stage.js',
-                    $baseDir . '/resources/js/k71-theme-motion.js',
-                ];
-                foreach ($obsoletePaths as $obsPath) {
-                    if (is_dir($obsPath)) {
-                        $removeTree($obsPath);
-                    } elseif (is_file($obsPath)) {
-                        @unlink($obsPath);
-                    }
-                }
-
                 $removeTree($extractDir);
                 if (function_exists('opcache_reset')) {
                     @opcache_reset();
@@ -255,33 +228,6 @@ if ($syncRequested) {
                     echo "<pre class='error'>⚠️ Copied {$copiedFiles} files with " . count($copyErrors) . " error(s):\n" . htmlspecialchars($preview) . "</pre>";
                 }
             } else {
-                // Remove obsolete marketplace theme files/folders while Theme Marketplace is under construction
-                $obsoletePaths = [
-                    $baseDir . '/app/Services/Storefront/ThemeDefinitions',
-                    $baseDir . '/app/Services/Storefront/ThemeArchitectureMap.php',
-                    $baseDir . '/app/Console/Commands/GenerateStorefrontThemeAssets.php',
-                    $baseDir . '/app/Console/Commands/GenerateThemeSampleArtworks.php',
-                    $baseDir . '/resources/views/storefront/themes',
-                    $baseDir . '/public/css/themes',
-                    $baseDir . '/public/css/k71-theme-engine.css',
-                    $baseDir . '/css/themes',
-                    $baseDir . '/css/k71-theme-engine.css',
-                    $baseDir . '/public/images/theme-previews',
-                    $baseDir . '/public/images/theme-editorial',
-                    $baseDir . '/images/theme-previews',
-                    $baseDir . '/images/theme-editorial',
-                    $baseDir . '/resources/js/k71-modules',
-                    $baseDir . '/resources/js/k71-bespoke-stage.js',
-                    $baseDir . '/resources/js/k71-theme-motion.js',
-                ];
-                foreach ($obsoletePaths as $obsPath) {
-                    if (is_dir($obsPath)) {
-                        $removeTree($obsPath);
-                    } elseif (is_file($obsPath)) {
-                        @unlink($obsPath);
-                    }
-                }
-
                 $removeTree($extractDir);
                 echo "<pre class='error'>Error: Archive directory structure not recognized.</pre>";
             }
