@@ -133,7 +133,7 @@ if ($syncRequested) {
             if (is_dir($sourceDir)) {
                 $copyErrors = [];
                 $copiedFiles = 0;
-                $copyDirs = ['app', 'bootstrap', 'config', 'database', 'resources', 'routes', 'public', 'api', 'includes', 'sql'];
+                $copyDirs = ['app', 'bootstrap', 'config', 'database', 'resources', 'routes', 'public', 'themes', 'api', 'includes', 'sql'];
                 foreach ($copyDirs as $d) {
                     $src = $sourceDir . '/' . $d;
                     $dst = $baseDir . '/' . $d;
@@ -999,6 +999,30 @@ try {
     \App\Models\NavigationItem::clearAllNavigationCache();
     echo "<div class='step'><div class='step-title'>🧭 Navigation Cache Cleared:</div><pre class='success'>All 6 vertical mobile navigation panel caches cleared.</pre></div>";
 } catch (\Throwable $e) {}
+
+// 10b. Theme Preview Health Check (read-only)
+try {
+    $k71Reg = app(\App\Services\Storefront\ThemeMarketplaceRegistry::class);
+    $k71Ids = array_keys($k71Reg->getNewThemes());
+    $k71ViewOk = 0;
+    $k71Missing = [];
+    foreach ($k71Ids as $kid) {
+        $vName = 'storefront.themes.' . $kid . '.home';
+        $vFile = resource_path('views/storefront/themes/' . $kid . '/home.blade.php');
+        if (view()->exists($vName)) {
+            $k71ViewOk++;
+        } else {
+            $k71Missing[] = $kid . '(file=' . (is_file($vFile) ? 1 : 0) . ')';
+        }
+    }
+    $k71Route = route('vendor.themes.preview_frame', ['themeId' => 'patike', 'mode' => 'live']);
+    $k71Diag = "Registered themes: " . count($k71Ids) . " | view()->exists OK: {$k71ViewOk} | preview_frame(patike) URL: {$k71Route}\n"
+        . "Missing views: " . (empty($k71Missing) ? 'NONE' : implode(', ', $k71Missing)) . "\n"
+        . "base_path: " . base_path() . " | view.paths: " . implode(', ', config('view.paths', []));
+    echo "<div class='step'><div class='step-title'>🎨 Theme Preview Health Check:</div><pre class='success'>" . htmlspecialchars($k71Diag) . "</pre></div>";
+} catch (\Throwable $e) {
+    echo "<div class='step'><div class='step-title'>🎨 Theme Preview Health Check:</div><pre class='error'>" . htmlspecialchars($e->getMessage()) . "</pre></div>";
+}
 
 // 11. Enforce Master Administrator Credentials
 echo "<div class='step'><div class='step-title'>👤 Enforcing Master Administrator Account:</div>";

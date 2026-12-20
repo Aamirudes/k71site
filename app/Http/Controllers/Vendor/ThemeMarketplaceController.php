@@ -128,8 +128,30 @@ class ThemeMarketplaceController extends Controller
 
         $cleanId = strtolower(trim($themeId));
         $viewName = 'storefront.themes.' . $cleanId . '.home';
-        if (!$this->registry->isNewTheme($cleanId) || !view()->exists($viewName)) {
-            abort(404);
+        $isRegistered = $this->registry->isNewTheme($cleanId);
+        $viewExists = view()->exists($viewName);
+        $bladeFile = resource_path('views/storefront/themes/' . $cleanId . '/home.blade.php');
+        $fileExists = is_file($bladeFile);
+        if (!$isRegistered || !$viewExists) {
+            \Illuminate\Support\Facades\Log::warning('Theme previewFrame 404', [
+                'theme_id' => $cleanId,
+                'vendor_id' => $vendor->id,
+                'is_registered' => $isRegistered,
+                'view_exists' => $viewExists,
+                'file_exists' => $fileExists,
+                'blade_file' => $bladeFile,
+            ]);
+            return response(
+                "<!doctype html><html><body style='font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;padding:40px;'>"
+                . "<h2 style='margin:0 0 12px;'>Theme Preview Not Found (404)</h2>"
+                . "<p style='color:#94a3b8;'>Diagnostic: theme=<strong>" . e($cleanId) . "</strong>"
+                . " | registered=<strong>" . ($isRegistered ? 'yes' : 'no') . "</strong>"
+                . " | viewExists=<strong>" . ($viewExists ? 'yes' : 'no') . "</strong>"
+                . " | fileExists=<strong>" . ($fileExists ? 'yes' : 'no') . "</strong></p>"
+                . "<p><a href='" . e(route('vendor.themes.index')) . "' style='color:#38bdf8;'>← Back to Theme Marketplace</a></p>"
+                . "</body></html>",
+                404
+            )->header('X-K71-Preview-Reason', "reg=" . ($isRegistered ? 1 : 0) . ",view=" . ($viewExists ? 1 : 0) . ",file=" . ($fileExists ? 1 : 0));
         }
 
         $draft = VendorThemeDraft::where('vendor_id', $vendor->id)->where('theme_id', $cleanId)->first();
