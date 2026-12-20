@@ -1,117 +1,26 @@
-/* K71 3D Theme: Solstice Gold — 3D High Jewelry Atelier */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
-
-.t-solstice-gold {
-    --k-bg: #18110C;
-    --k-surface: #241A13;
-    --k-ink: #FDF6EC;
-    --k-muted: #B9A48B;
-    --k-accent: #E5B567;
-    --k-line: rgba(255,255,255,0.12);
-    --k-rad: 10px;
-    --k-hfont: 'Playfair Display', Georgia, serif;
-    --k-bfont: 'Inter', system-ui, sans-serif;
-
-    font-family: var(--k-bfont);
-    background: var(--k-bg);
-    color: var(--k-ink);
-    min-height: 100dvh;
-    overflow-x: clip;
-    position: relative;
-    -webkit-font-smoothing: antialiased;
-}
+.t-solstice-gold { --k-bg: #18110C; --k-surface: #241911; --k-ink: #FFF6E8; --k-muted: #C6AA8B; --k-accent: #E5B567; --k-line: rgba(229,181,103,0.28); --k-hfont: 'Italiana', Georgia, serif; --k-bfont: 'DM Sans', system-ui, sans-serif; font-family: var(--k-bfont); background: var(--k-bg); color: var(--k-ink); min-height: 100dvh; overflow-x: clip; position: relative; -webkit-font-smoothing: antialiased; }
 .t-solstice-gold *, .t-solstice-gold *::before, .t-solstice-gold *::after { box-sizing: border-box; }
 .t-solstice-gold a { color: inherit; text-decoration: none; }
 .t-solstice-gold button { font-family: inherit; cursor: pointer; }
 .t-solstice-gold img { display: block; max-width: 100%; }
-
 .t-solstice-gold .k3d-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.t-solstice-gold .k3d-canvas-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 65% 50% at 70% 42%, color-mix(in srgb, var(--k-accent) 16%, transparent) 0%, transparent 72%); }
+.t-solstice-gold .k3d-canvas-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 65% 50% at 30% 45%, rgba(229,181,103,.18) 0%, transparent 72%); }
 .t-solstice-gold .k3d-layer { position: relative; z-index: 2; }
-.t-solstice-gold .k3d-wrap { width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 20px; }
-@media (min-width: 768px) { .t-solstice-gold .k3d-wrap { padding: 0 40px; } }
-
-.t-solstice-gold .k3d-header {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: 68px;
-    padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 1px solid transparent; transition: background .25s ease, border-color .25s ease;
-}
-@media (min-width: 768px) { .t-solstice-gold .k3d-header { padding: 0 40px; } }
-.t-solstice-gold .k3d-header.is-scrolled {
-    background: color-mix(in srgb, var(--k-bg) 88%, transparent);
-    backdrop-filter: blur(14px); border-bottom-color: var(--k-line);
-}
-.t-solstice-gold .k3d-brand { font-family: var(--k-hfont); font-size: 22px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
-.t-solstice-gold .k3d-nav { display: none; gap: 26px; font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--k-muted); }
-@media (min-width: 900px) { .t-solstice-gold .k3d-nav { display: flex; } }
-.t-solstice-gold .k3d-bag { border: 1px solid var(--k-line); background: transparent; color: var(--k-ink); padding: 9px 16px; border-radius: var(--k-rad); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; }
-.t-solstice-gold .k3d-bag span { color: var(--k-accent); }
-
-.t-solstice-gold .k3d-hero { min-height: 100dvh; display: flex; align-items: center; padding: 98px 0 64px; }
-.t-solstice-gold .k3d-hero-grid { display: grid; grid-template-columns: 1fr; gap: 32px; align-items: center; }
-@media (min-width: 960px) { .t-solstice-gold .k3d-hero-grid { grid-template-columns: 1.05fr 0.95fr; gap: 48px; } }
-.t-solstice-gold .k3d-eye { font-size: 11px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--k-accent); display: inline-block; margin-bottom: 14px; }
-.t-solstice-gold .k3d-h1 { font-family: var(--k-hfont); font-size: clamp(46px, 8vw, 96px); font-weight: 700; line-height: 0.94; letter-spacing: -0.02em; margin: 0 0 18px; }
-.t-solstice-gold .k3d-sub { font-size: 16px; line-height: 1.65; color: var(--k-muted); max-width: 440px; margin: 0 0 28px; }
-.t-solstice-gold .k3d-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    background: var(--k-accent); color: #0B0B0C !important; border: 1px solid var(--k-accent);
-    padding: 14px 28px; border-radius: var(--k-rad); font-size: 12px; font-weight: 700;
-    letter-spacing: 0.14em; text-transform: uppercase; min-height: 46px;
-    transition: transform .18s ease, opacity .18s ease;
-}
-.t-solstice-gold .k3d-btn:hover { transform: translateY(-2px); opacity: 0.92; }
-.t-solstice-gold .k3d-btn-ghost {
-    display: inline-flex; align-items: center; justify-content: center;
-    background: transparent; color: var(--k-ink) !important; border: 1px solid var(--k-line);
-    padding: 14px 26px; border-radius: var(--k-rad); font-size: 12px; font-weight: 600;
-    letter-spacing: 0.14em; text-transform: uppercase; min-height: 46px;
-}
-
-.t-solstice-gold .k3d-stage {
-    aspect-ratio: 4 / 5; max-width: 430px; width: 100%; margin: 0 auto;
-    border: 1px solid var(--k-line); border-radius: var(--k-rad);
-    background: transparent;
-    backdrop-filter: none; overflow: hidden; display: flex; flex-direction: column;
-    align-items: center; justify-content: flex-end; position: relative;
-}
-.t-solstice-gold .k3d-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.t-solstice-gold .k3d-stage-cap {
-    position: relative; z-index: 2; width: 100%; padding: 18px 20px;
-    background: color-mix(in srgb, var(--k-bg) 82%, transparent);
-    border-top: 1px solid var(--k-line); display: flex; justify-content: space-between; align-items: center; font-size: 13px;
-}
-
-.t-solstice-gold .k3d-band { padding: 78px 0; border-top: 1px solid var(--k-line); }
-.t-solstice-gold .k3d-sec-h { font-family: var(--k-hfont); font-size: clamp(32px, 5vw, 54px); font-weight: 700; line-height: 1; margin: 8px 0 0; }
-.t-solstice-gold .k3d-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 28px 0; }
-.t-solstice-gold .k3d-search { background: var(--k-surface); border: 1px solid var(--k-line); color: var(--k-ink); padding: 11px 16px; border-radius: var(--k-rad); font-size: 13px; min-width: 220px; max-width: 340px; width: 100%; }
-
-.t-solstice-gold .k3d-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-@media (min-width: 768px) { .t-solstice-gold .k3d-grid { grid-template-columns: repeat(3, 1fr); gap: 22px; } }
-.t-solstice-gold .k3d-card { background: var(--k-surface); border: 1px solid var(--k-line); border-radius: var(--k-rad); overflow: hidden; display: flex; flex-direction: column; transition: border-color .2s ease; }
-.t-solstice-gold .k3d-card:hover { border-color: var(--k-accent); }
-.t-solstice-gold .k3d-media { aspect-ratio: 4 / 5; background: color-mix(in srgb, var(--k-accent) 12%, var(--k-surface)); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.t-solstice-gold .k3d-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
-.t-solstice-gold .k3d-card:hover .k3d-media img { transform: scale(1.04); }
-.t-solstice-gold .k3d-disc { position: absolute; top: 10px; left: 10px; background: var(--k-accent); color: #0B0B0C; font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: var(--k-rad); }
-.t-solstice-gold .k3d-cbody { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-.t-solstice-gold .k3d-ccat { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--k-muted); }
-.t-solstice-gold .k3d-ctitle { font-family: var(--k-hfont); font-size: 20px; font-weight: 600; line-height: 1.2; }
-.t-solstice-gold .k3d-cprice { display: flex; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 700; margin-top: auto; padding-top: 6px; }
-.t-solstice-gold .k3d-cprice s { font-size: 12px; color: var(--k-muted); font-weight: 400; }
-.t-solstice-gold .k3d-atc { margin-top: 10px; width: 100%; min-height: 40px; border: 1px solid var(--k-line); background: transparent; color: var(--k-ink); border-radius: var(--k-rad); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; transition: all .18s ease; }
-.t-solstice-gold .k3d-atc:hover:not(:disabled) { background: var(--k-accent); border-color: var(--k-accent); color: #0B0B0C; }
-
-.t-solstice-gold .k3d-story { background: var(--k-surface); border-top: 1px solid var(--k-line); border-bottom: 1px solid var(--k-line); padding: 84px 0; text-align: center; }
-.t-solstice-gold .k3d-footer { padding: 48px 0 36px; border-top: 1px solid var(--k-line); font-size: 12px; color: var(--k-muted); }
-.t-solstice-gold .k3d-pdp { max-width: 1280px; margin: 0 auto; padding: 108px 20px 72px; }
-.t-solstice-gold .k3d-pdp-grid { display: grid; grid-template-columns: 1fr; gap: 32px; align-items: start; }
-@media (min-width: 960px) { .t-solstice-gold .k3d-pdp-grid { grid-template-columns: 1.15fr 0.85fr; gap: 52px; } }
-.t-solstice-gold .k3d-pdp-img { aspect-ratio: 4 / 5; background: var(--k-surface); border: 1px solid var(--k-line); border-radius: var(--k-rad); overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.t-solstice-gold .k3d-pdp-img img { width: 100%; height: 100%; object-fit: cover; }
-.t-solstice-gold .k3d-vbtn { min-height: 42px; padding: 8px 16px; border: 1px solid var(--k-line); background: transparent; color: var(--k-ink); border-radius: var(--k-rad); font-size: 12px; font-weight: 600; }
-.t-solstice-gold .k3d-vbtn.is-on { background: var(--k-accent); border-color: var(--k-accent); color: #0B0B0C; }
-.t-solstice-gold .k3d-vbtn:disabled { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
-.t-solstice-gold .k3d-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(18px); background: var(--k-accent); color: #0B0B0C; padding: 11px 24px; border-radius: var(--k-rad); font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 120; }
-.t-solstice-gold .k3d-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.t-solstice-gold .k3d-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(18px); background: var(--k-accent); color: #fff; padding: 11px 24px; border-radius: 999px; font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 120; }
+.t-solstice-gold .k3d-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }.t-solstice-gold .k3d-header.sg-hdr { position: sticky; top: 0; z-index: 50; background: rgba(24,17,12,.92); border-bottom: 1px solid var(--k-line); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+.t-solstice-gold .sg-brand { font-family: var(--k-hfont); font-size: 28px; color: var(--k-accent); letter-spacing: .12em; }
+.t-solstice-gold .sg-bag { background: var(--k-accent); color: #18110C; border: 0; padding: 9px 20px; font-size: 11px; font-weight: 700; letter-spacing: .14em; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); }
+.t-solstice-gold .sg-hero { max-width: 1320px; margin: 0 auto; padding: 80px 24px 60px; }
+.t-solstice-gold .sg-h1 { font-family: var(--k-hfont); font-size: clamp(50px, 10vw, 128px); line-height: .9; color: #FFF6E8; margin: 10px 0 22px; }
+.t-solstice-gold .sg-grid { max-width: 1320px; margin: 0 auto; padding: 24px 24px 80px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+@media (min-width: 860px) { .t-solstice-gold .sg-grid { grid-template-columns: repeat(3, 1fr); gap: 28px; } }
+.t-solstice-gold .sg-card { background: #241911; border-top: 3px solid var(--k-accent); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.t-solstice-gold .sg-media { aspect-ratio: 4 / 5; background: #2F2117; overflow: hidden; display: flex; align-items: center; justify-content: center; font-family: var(--k-hfont); font-size: 46px; color: var(--k-accent); }
+.t-solstice-gold .sg-media img { width: 100%; height: 100%; object-fit: cover; }
+.t-solstice-gold .sg-footer { border-top: 1px solid var(--k-line); padding: 48px 24px; text-align: center; font-size: 11px; letter-spacing: .2em; color: var(--k-muted); }
+/* PDP: Reversed Espresso Card Left + Radiant Gold Gallery Right */
+.t-solstice-gold .sg-pdp-band { background: linear-gradient(120deg, #322114 0%, #18110C 100%); border-bottom: 1px solid var(--k-line); padding: 28px 24px; }
+.t-solstice-gold .sg-pdp { max-width: 1240px; margin: 0 auto; padding: 36px 24px 80px; display: grid; grid-template-columns: 1fr; gap: 36px; align-items: center; }
+@media (min-width: 900px) { .t-solstice-gold .sg-pdp { grid-template-columns: 0.85fr 1.15fr; } }
+.t-solstice-gold .sg-vbtn { padding: 8px 16px; border: 1px solid var(--k-line); background: #18110C; color: var(--k-ink); font-size: 12px; }
+.t-solstice-gold .sg-vbtn.is-on { background: var(--k-accent); color: #18110C; border-color: var(--k-accent); }

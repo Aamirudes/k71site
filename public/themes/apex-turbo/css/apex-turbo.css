@@ -1,117 +1,56 @@
-/* K71 3D Theme: Apex Turbo — 3D Motorsport Parts Flagship */
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
-
 .t-apex-turbo {
-    --k-bg: #07080A;
-    --k-surface: #111318;
-    --k-ink: #E8EAED;
-    --k-muted: #8A909A;
-    --k-accent: #E10600;
-    --k-line: rgba(255,255,255,0.12);
-    --k-rad: 2px;
-    --k-hfont: 'Barlow Condensed', Georgia, serif;
-    --k-bfont: 'Inter', system-ui, sans-serif;
-
-    font-family: var(--k-bfont);
-    background: var(--k-bg);
-    color: var(--k-ink);
-    min-height: 100dvh;
-    overflow-x: clip;
-    position: relative;
-    -webkit-font-smoothing: antialiased;
+    --k-bg: #07080A; --k-surface: #111318; --k-ink: #FFFFFF; --k-muted: #98A0AD;
+    --k-accent: #E10600; --k-line: rgba(255,255,255,0.14); --k-hfont: 'Barlow Condensed', sans-serif; --k-bfont: 'JetBrains Mono', monospace;
+    font-family: var(--k-bfont); background: var(--k-bg); color: var(--k-ink);
+    min-height: 100dvh; overflow-x: clip; position: relative; -webkit-font-smoothing: antialiased;
 }
 .t-apex-turbo *, .t-apex-turbo *::before, .t-apex-turbo *::after { box-sizing: border-box; }
 .t-apex-turbo a { color: inherit; text-decoration: none; }
 .t-apex-turbo button { font-family: inherit; cursor: pointer; }
 .t-apex-turbo img { display: block; max-width: 100%; }
-
 .t-apex-turbo .k3d-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.t-apex-turbo .k3d-canvas-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 65% 50% at 70% 42%, color-mix(in srgb, var(--k-accent) 16%, transparent) 0%, transparent 72%); }
+.t-apex-turbo .k3d-canvas-bg { position: absolute; inset: 0; background: linear-gradient(125deg, rgba(225,6,0,.14) 0%, transparent 48%); }
 .t-apex-turbo .k3d-layer { position: relative; z-index: 2; }
-.t-apex-turbo .k3d-wrap { width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 20px; }
-@media (min-width: 768px) { .t-apex-turbo .k3d-wrap { padding: 0 40px; } }
-
-.t-apex-turbo .k3d-header {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: 68px;
-    padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 1px solid transparent; transition: background .25s ease, border-color .25s ease;
-}
-@media (min-width: 768px) { .t-apex-turbo .k3d-header { padding: 0 40px; } }
-.t-apex-turbo .k3d-header.is-scrolled {
-    background: color-mix(in srgb, var(--k-bg) 88%, transparent);
-    backdrop-filter: blur(14px); border-bottom-color: var(--k-line);
-}
-.t-apex-turbo .k3d-brand { font-family: var(--k-hfont); font-size: 22px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
-.t-apex-turbo .k3d-nav { display: none; gap: 26px; font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--k-muted); }
-@media (min-width: 900px) { .t-apex-turbo .k3d-nav { display: flex; } }
-.t-apex-turbo .k3d-bag { border: 1px solid var(--k-line); background: transparent; color: var(--k-ink); padding: 9px 16px; border-radius: var(--k-rad); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; }
-.t-apex-turbo .k3d-bag span { color: var(--k-accent); }
-
-.t-apex-turbo .k3d-hero { min-height: 100dvh; display: flex; align-items: center; padding: 98px 0 64px; }
-.t-apex-turbo .k3d-hero-grid { display: grid; grid-template-columns: 1fr; gap: 32px; align-items: center; }
-@media (min-width: 960px) { .t-apex-turbo .k3d-hero-grid { grid-template-columns: 1.05fr 0.95fr; gap: 48px; } }
-.t-apex-turbo .k3d-eye { font-size: 11px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--k-accent); display: inline-block; margin-bottom: 14px; }
-.t-apex-turbo .k3d-h1 { font-family: var(--k-hfont); font-size: clamp(46px, 8vw, 96px); font-weight: 700; line-height: 0.94; letter-spacing: -0.02em; margin: 0 0 18px; }
-.t-apex-turbo .k3d-sub { font-size: 16px; line-height: 1.65; color: var(--k-muted); max-width: 440px; margin: 0 0 28px; }
-.t-apex-turbo .k3d-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    background: var(--k-accent); color: #FFFFFF !important; border: 1px solid var(--k-accent);
-    padding: 14px 28px; border-radius: var(--k-rad); font-size: 12px; font-weight: 700;
-    letter-spacing: 0.14em; text-transform: uppercase; min-height: 46px;
-    transition: transform .18s ease, opacity .18s ease;
-}
-.t-apex-turbo .k3d-btn:hover { transform: translateY(-2px); opacity: 0.92; }
-.t-apex-turbo .k3d-btn-ghost {
-    display: inline-flex; align-items: center; justify-content: center;
-    background: transparent; color: var(--k-ink) !important; border: 1px solid var(--k-line);
-    padding: 14px 26px; border-radius: var(--k-rad); font-size: 12px; font-weight: 600;
-    letter-spacing: 0.14em; text-transform: uppercase; min-height: 46px;
-}
-
-.t-apex-turbo .k3d-stage {
-    aspect-ratio: 4 / 5; max-width: 430px; width: 100%; margin: 0 auto;
-    border: 1px solid var(--k-line); border-radius: var(--k-rad);
-    background: transparent;
-    backdrop-filter: none; overflow: hidden; display: flex; flex-direction: column;
-    align-items: center; justify-content: flex-end; position: relative;
-}
-.t-apex-turbo .k3d-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.t-apex-turbo .k3d-stage-cap {
-    position: relative; z-index: 2; width: 100%; padding: 18px 20px;
-    background: color-mix(in srgb, var(--k-bg) 82%, transparent);
-    border-top: 1px solid var(--k-line); display: flex; justify-content: space-between; align-items: center; font-size: 13px;
-}
-
-.t-apex-turbo .k3d-band { padding: 78px 0; border-top: 1px solid var(--k-line); }
-.t-apex-turbo .k3d-sec-h { font-family: var(--k-hfont); font-size: clamp(32px, 5vw, 54px); font-weight: 700; line-height: 1; margin: 8px 0 0; }
-.t-apex-turbo .k3d-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 28px 0; }
-.t-apex-turbo .k3d-search { background: var(--k-surface); border: 1px solid var(--k-line); color: var(--k-ink); padding: 11px 16px; border-radius: var(--k-rad); font-size: 13px; min-width: 220px; max-width: 340px; width: 100%; }
-
-.t-apex-turbo .k3d-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-@media (min-width: 768px) { .t-apex-turbo .k3d-grid { grid-template-columns: repeat(4, 1fr); gap: 22px; } }
-.t-apex-turbo .k3d-card { background: var(--k-surface); border: 1px solid var(--k-line); border-radius: var(--k-rad); overflow: hidden; display: flex; flex-direction: column; transition: border-color .2s ease; }
-.t-apex-turbo .k3d-card:hover { border-color: var(--k-accent); }
-.t-apex-turbo .k3d-media { aspect-ratio: 4 / 5; background: color-mix(in srgb, var(--k-accent) 12%, var(--k-surface)); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.t-apex-turbo .k3d-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
-.t-apex-turbo .k3d-card:hover .k3d-media img { transform: scale(1.04); }
-.t-apex-turbo .k3d-disc { position: absolute; top: 10px; left: 10px; background: var(--k-accent); color: #FFFFFF; font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: var(--k-rad); }
-.t-apex-turbo .k3d-cbody { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-.t-apex-turbo .k3d-ccat { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--k-muted); }
-.t-apex-turbo .k3d-ctitle { font-family: var(--k-hfont); font-size: 20px; font-weight: 600; line-height: 1.2; }
-.t-apex-turbo .k3d-cprice { display: flex; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 700; margin-top: auto; padding-top: 6px; }
-.t-apex-turbo .k3d-cprice s { font-size: 12px; color: var(--k-muted); font-weight: 400; }
-.t-apex-turbo .k3d-atc { margin-top: 10px; width: 100%; min-height: 40px; border: 1px solid var(--k-line); background: transparent; color: var(--k-ink); border-radius: var(--k-rad); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; transition: all .18s ease; }
-.t-apex-turbo .k3d-atc:hover:not(:disabled) { background: var(--k-accent); border-color: var(--k-accent); color: #FFFFFF; }
-
-.t-apex-turbo .k3d-story { background: var(--k-surface); border-top: 1px solid var(--k-line); border-bottom: 1px solid var(--k-line); padding: 84px 0; text-align: center; }
-.t-apex-turbo .k3d-footer { padding: 48px 0 36px; border-top: 1px solid var(--k-line); font-size: 12px; color: var(--k-muted); }
-.t-apex-turbo .k3d-pdp { max-width: 1280px; margin: 0 auto; padding: 108px 20px 72px; }
-.t-apex-turbo .k3d-pdp-grid { display: grid; grid-template-columns: 1fr; gap: 32px; align-items: start; }
-@media (min-width: 960px) { .t-apex-turbo .k3d-pdp-grid { grid-template-columns: 1.15fr 0.85fr; gap: 52px; } }
-.t-apex-turbo .k3d-pdp-img { aspect-ratio: 4 / 5; background: var(--k-surface); border: 1px solid var(--k-line); border-radius: var(--k-rad); overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.t-apex-turbo .k3d-pdp-img img { width: 100%; height: 100%; object-fit: cover; }
-.t-apex-turbo .k3d-vbtn { min-height: 42px; padding: 8px 16px; border: 1px solid var(--k-line); background: transparent; color: var(--k-ink); border-radius: var(--k-rad); font-size: 12px; font-weight: 600; }
-.t-apex-turbo .k3d-vbtn.is-on { background: var(--k-accent); border-color: var(--k-accent); color: #FFFFFF; }
-.t-apex-turbo .k3d-vbtn:disabled { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
-.t-apex-turbo .k3d-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(18px); background: var(--k-accent); color: #FFFFFF; padding: 11px 24px; border-radius: var(--k-rad); font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 120; }
-.t-apex-turbo .k3d-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.t-apex-turbo .k3d-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(18px); background: var(--k-accent); color: #fff; padding: 11px 24px; border-radius: 999px; font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 120; }
+.t-apex-turbo .k3d-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }.t-apex-turbo .ap-ticker { background: var(--k-accent); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .24em; padding: 6px 20px; display: flex; justify-content: space-between; text-transform: uppercase; }
+.t-apex-turbo .k3d-header.ap-hdr { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; background: rgba(7,8,10,.9); border-bottom: 2px solid var(--k-accent); }
+.t-apex-turbo .ap-brand { font-family: var(--k-hfont); font-size: 28px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.t-apex-turbo .ap-bag { background: transparent; border: 1px solid var(--k-accent); color: #fff; padding: 8px 16px; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+.t-apex-turbo .ap-hero { max-width: 1360px; margin: 0 auto; padding: 54px 20px 36px; }
+.t-apex-turbo .ap-h1 { font-family: var(--k-hfont); font-size: clamp(54px, 11vw, 134px); font-weight: 800; line-height: .86; text-transform: uppercase; margin: 10px 0 18px; }
+.t-apex-turbo .ap-hud { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--k-line); margin-top: 36px; background: rgba(17,19,24,.72); }
+.t-apex-turbo .ap-hud div { padding: 18px 16px; border-right: 1px solid var(--k-line); }
+.t-apex-turbo .ap-hud div:last-child { border-right: 0; }
+.t-apex-turbo .ap-hud strong { display: block; font-family: var(--k-hfont); font-size: clamp(24px, 4vw, 38px); color: var(--k-accent); }
+.t-apex-turbo .ap-hud span { font-size: 10px; color: var(--k-muted); letter-spacing: .18em; text-transform: uppercase; }
+.t-apex-turbo .ap-cta { display: inline-flex; background: var(--k-accent); color: #fff; border: 0; padding: 14px 30px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); }
+.t-apex-turbo .ap-sec { max-width: 1360px; margin: 0 auto; padding: 48px 20px 80px; }
+.t-apex-turbo .ap-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--k-line); background: #111318; margin-bottom: 18px; }
+.t-apex-turbo .ap-search { background: #07080A; border: 1px solid var(--k-line); color: #fff; padding: 9px 14px; font-size: 12px; min-width: 220px; }
+.t-apex-turbo .ap-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 680px) { .t-apex-turbo .ap-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .t-apex-turbo .ap-grid { grid-template-columns: repeat(3, 1fr); } }
+.t-apex-turbo .ap-card { background: #111318; border: 1px solid var(--k-line); border-top: 3px solid var(--k-accent); display: flex; flex-direction: column; position: relative; }
+.t-apex-turbo .ap-code { position: absolute; top: 10px; left: 10px; z-index: 2; background: #07080A; border: 1px solid var(--k-accent); color: var(--k-accent); font-size: 10px; font-weight: 700; padding: 3px 8px; }
+.t-apex-turbo .ap-media { aspect-ratio: 16 / 10; background: #181B22; overflow: hidden; display: flex; align-items: center; justify-content: center; font-family: var(--k-hfont); font-size: 44px; color: var(--k-muted); }
+.t-apex-turbo .ap-media img { width: 100%; height: 100%; object-fit: cover; }
+.t-apex-turbo .ap-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.t-apex-turbo .ap-atc { margin-top: auto; width: 100%; padding: 11px; background: var(--k-accent); color: #fff; border: 0; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.t-apex-turbo .ap-footer { border-top: 2px solid var(--k-accent); padding: 36px 20px; text-align: center; font-size: 11px; color: var(--k-muted); letter-spacing: .14em; }
+/* PDP: Motorsport Spec Sheet with Vertical Left Thumbs */
+.t-apex-turbo .ap-pdp { max-width: 1320px; margin: 0 auto; padding: 36px 20px 80px; }
+.t-apex-turbo .ap-pdp-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+@media (min-width: 960px) { .t-apex-turbo .ap-pdp-grid { grid-template-columns: 76px 1.2fr 0.85fr; gap: 24px; } }
+.t-apex-turbo .ap-vthumbs { display: flex; flex-direction: row; gap: 8px; overflow-x: auto; }
+@media (min-width: 960px) { .t-apex-turbo .ap-vthumbs { flex-direction: column; } }
+.t-apex-turbo .ap-vt { width: 68px; height: 68px; padding: 0; border: 1px solid var(--k-line); background: #111318; opacity: .55; overflow: hidden; shrink: 0; }
+.t-apex-turbo .ap-vt.is-on { border-color: var(--k-accent); opacity: 1; }
+.t-apex-turbo .ap-vt img { width: 100%; height: 100%; object-fit: cover; }
+.t-apex-turbo .ap-pdp-img { aspect-ratio: 4 / 3; background: #111318; border: 1px solid var(--k-line); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.t-apex-turbo .ap-pdp-img img { width: 100%; height: 100%; object-fit: cover; }
+.t-apex-turbo .ap-spec-box { background: #111318; border: 1px solid var(--k-line); border-top: 3px solid var(--k-accent); padding: 24px; }
+.t-apex-turbo .ap-spec-tbl { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 12px; }
+.t-apex-turbo .ap-spec-tbl td { padding: 8px 0; border-bottom: 1px solid var(--k-line); }
+.t-apex-turbo .ap-spec-tbl td:last-child { text-align: right; color: var(--k-accent); font-weight: 700; }
+.t-apex-turbo .ap-vbtn { padding: 8px 14px; background: #07080A; border: 1px solid var(--k-line); color: #fff; font-size: 11px; font-weight: 700; }
+.t-apex-turbo .ap-vbtn.is-on { background: var(--k-accent); border-color: var(--k-accent); }

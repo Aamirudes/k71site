@@ -8,13 +8,15 @@
         ? (int) \App\Models\CartItem::whereHas('cart', fn ($q) => $q->where('user_id', auth()->id()))->sum('quantity')
         : (int) collect(session('guest_cart', []))->sum('quantity');
     $lead = $catalog[0] ?? null;
+    $second = $catalog[1] ?? null;
+    $third = $catalog[2] ?? null;
     $heroImg = $s['hero_image'] ?: ($lead['image'] ?? '');
+    $cats = collect($catalog)->pluck('category')->filter()->unique()->take(6)->values()->all();
 @endphp
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('themes/kairo-ember/css/kairo-ember.css') }}?v=1">
-
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('themes/kairo-ember/css/kairo-ember.css') }}?v=2">
 <div class="t-kairo-ember" id="k3d-top"
      style="--k-accent: {{ $s['accent_color'] }};"
      data-k71-3d-scene="ember"
@@ -24,114 +26,80 @@
      data-csrf="{{ csrf_token() }}"
      data-cart-url="{{ route('cart.add') }}"
      data-checkout-url="{{ route('checkout.index') }}">
-
-    <div class="k3d-canvas" aria-hidden="true">
-        <div class="k3d-canvas-bg"></div>
-        <div id="k3d-webgl"></div>
-    </div>
-
-    <div class="k3d-layer">
-        <header class="k3d-header">
-            <a href="{{ $storeUrl }}" class="k3d-brand">{{ $brandName }}</a>
-            <nav class="k3d-nav" aria-label="Primary">
-                <a href="#k3d-catalog">Collection</a>
-                <a href="#k3d-story">Craft</a>
-                <a href="{{ auth()->check() ? route('orders.index') : route('login') }}">Account</a>
-            </nav>
-            <button type="button" class="k3d-bag" onclick="if(typeof window.openK71Cart==='function'){window.openK71Cart();}else{window.location.href='{{ route('cart.index') }}';}">
-                BAG (<span data-k3d-bag>{{ $bagCount }}</span>)
-            </button>
+    <div class="k3d-canvas" aria-hidden="true"><div class="k3d-canvas-bg"></div><div id="k3d-webgl"></div></div>    <div class="k3d-layer">
+        <header class="k3d-header ke-hdr">
+            <div class="ke-hdr-top">
+                <nav class="ke-nav" aria-label="Primary"><a href="#k3d-catalog">Menu</a><a href="#ke-fire">Kitchen</a></nav>
+                <a href="{{ $storeUrl }}" class="ke-mark">{{ $brandName }}<small>Omakase &amp; Flame</small></a>
+                <button type="button" class="ke-bag" onclick="if(typeof window.openK71Cart==='function'){window.openK71Cart();}else{window.location.href='{{ route('cart.index') }}';}">ORDER (<span data-k3d-bag>{{ $bagCount }}</span>)</button>
+            </div>
         </header>
 
-        <section class="k3d-hero">
-            <div class="k3d-wrap k3d-hero-grid">
+        <section class="ke-hero">
+            <div>
+                <span class="ke-hero-eye">{{ $s['eyebrow'] }}</span>
+                <h1 class="ke-hero-h1">{{ $s['hero_headline'] }}</h1>
+                <p class="ke-hero-sub">{{ $s['hero_subtitle'] }}</p>
+                <a href="#k3d-catalog" class="ke-cta">{{ $s['hero_cta'] }} →</a>
+            </div>
+            <div class="ke-course-strip">
+                @foreach(array_slice($catalog, 0, 4) as $ci => $citem)
+                    <a href="{{ $citem['url'] }}" class="ke-course-pill">
+                        <span>COURSE 0{{ $ci + 1 }}</span>
+                        <strong>{{ $citem['title'] }}</strong>
+                        <small style="color:var(--k-muted);">{{ $citem['price_formatted'] }}</small>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+
+        <section class="ke-menu-sec" id="k3d-catalog">
+            <div class="ke-menu-head">
                 <div>
-                    <span class="k3d-eye">{{ $s['eyebrow'] }}</span>
-                    <h1 class="k3d-h1">{{ $s['hero_headline'] }}</h1>
-                    <p class="k3d-sub">{{ $s['hero_subtitle'] }}</p>
-                    <div style="display:flex;flex-wrap:wrap;gap:12px;">
-                        <a href="#k3d-catalog" class="k3d-btn">{{ $s['hero_cta'] }} →</a>
-                        <a href="#k3d-story" class="k3d-btn-ghost">Our Craft</a>
+                    <span class="ke-hero-eye">TONIGHT'S SELECTION</span>
+                    <h2>Tasting Menu</h2>
+                </div>
+                <input type="search" id="k3d-search" class="ke-search" placeholder="Find a course…" aria-label="Find a course">
+            </div>
+            @foreach($catalog as $idx => $item)
+                <article class="ke-row" data-k3d-card data-title="{{ $item['title'] }}">
+                    <a href="{{ $item['url'] }}" class="ke-thumb">
+                        @if(!empty($item['image']))<img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" loading="lazy">@else{{ sprintf('%02d', $idx + 1) }}@endif
+                    </a>
+                    <div class="ke-row-meta">
+                        <span class="ke-row-num">№ {{ sprintf('%02d', $idx + 1) }} · {{ $item['category'] }}</span>
+                        <a href="{{ $item['url'] }}" class="ke-row-title">{{ $item['title'] }}</a>
                     </div>
-                </div>
-                <div class="k3d-stage">
-                    @if(!empty($heroImg))
-                        <img src="{{ $heroImg }}" alt="{{ $lead['title'] ?? $brandName }}" loading="eager">
-                    @endif
-                    @if($lead)
-                        <div class="k3d-stage-cap">
-                            <strong>{{ $lead['title'] }}</strong>
-                            <span style="color:var(--k-accent);font-weight:700;">{{ $lead['price_formatted'] }}</span>
-                        </div>
-                    @endif
-                </div>
-            </div>
-        </section>
-
-        <section class="k3d-band" id="k3d-catalog">
-            <div class="k3d-wrap">
-                <div class="k3d-bar">
-                    <div>
-                        <span class="k3d-eye">CURATED EDITION</span>
-                        <h2 class="k3d-sec-h">Signature Pieces</h2>
+                    <div class="ke-row-price">
+                        {{ $item['price_formatted'] }}
+                        @if($item['has_sale'])<s>{{ $item['compare_formatted'] }}</s>@endif
                     </div>
-                    <input type="search" id="k3d-search" class="k3d-search" placeholder="Search collection…" aria-label="Search collection">
+                    <button type="button" class="ke-row-btn" data-k3d-atc data-demo="{{ $item['is_demo']?'1':'0' }}" data-product-id="{{ $item['numeric_id']??'' }}" data-variant-id="{{ $item['variant_id']??'' }}" @if(!$item['in_stock']) disabled @endif>{{ $item['in_stock']?'Order':'Sold Out' }}</button>
+                </article>
+            @endforeach
+        </section>
+
+        <section class="ke-fire" id="ke-fire">
+            <div class="ke-fire-grid">
+                <div>
+                    <span class="ke-hero-eye">OPEN-FIRE HEARTH</span>
+                    <h2 style="font-family:var(--k-hfont);font-size:clamp(30px,5vw,48px);margin:10px 0 14px;">{{ $m['story_title'] ?? 'Charred to Order' }}</h2>
+                    <p style="color:var(--k-muted);font-size:15px;line-height:1.75;margin:0;">{{ $m['story_body'] ?? '' }}</p>
                 </div>
-                <div class="k3d-grid">
-                    @foreach($catalog as $item)
-                        <article class="k3d-card" data-k3d-card data-title="{{ $item['title'] }}">
-                            <a href="{{ $item['url'] }}" class="k3d-media">
-                                @if(!empty($item['image']))
-                                    <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" loading="lazy">
-                                @else
-                                    <span style="font-family:var(--k-hfont);font-size:38px;opacity:.3;">{{ substr($item['title'], 0, 1) }}</span>
-                                @endif
-                                @if($item['has_sale'])
-                                    <span class="k3d-disc">-{{ $item['discount_pct'] }}%</span>
-                                @endif
-                            </a>
-                            <div class="k3d-cbody">
-                                <div class="k3d-ccat">{{ $item['category'] }}</div>
-                                <a href="{{ $item['url'] }}" class="k3d-ctitle">{{ $item['title'] }}</a>
-                                <div class="k3d-cprice">
-                                    <span>{{ $item['price_formatted'] }}</span>
-                                    @if($item['has_sale'])<s>{{ $item['compare_formatted'] }}</s>@endif
-                                </div>
-                                <button type="button" class="k3d-atc"
-                                        data-k3d-atc data-demo="{{ $item['is_demo'] ? '1' : '0' }}"
-                                        data-product-id="{{ $item['numeric_id'] ?? '' }}"
-                                        data-variant-id="{{ $item['variant_id'] ?? '' }}"
-                                        @if(!$item['in_stock']) disabled @endif>
-                                    {{ $item['in_stock'] ? 'Add to Bag' : 'Sold Out' }}
-                                </button>
-                            </div>
-                        </article>
-                    @endforeach
+                <div class="ke-stats">
+                    <div class="ke-stat"><strong>850°</strong><span>Binchotan</span></div>
+                    <div class="ke-stat"><strong>12</strong><span>Seats</span></div>
+                    <div class="ke-stat"><strong>24h</strong><span>Marinade</span></div>
                 </div>
             </div>
         </section>
 
-        <section class="k3d-story" id="k3d-story">
-            <div class="k3d-wrap" style="max-width:740px;">
-                <span class="k3d-eye">SIGNATURE CRAFT</span>
-                <h2 class="k3d-sec-h" style="margin-bottom:16px;">{{ $m['story_title'] ?? '' }}</h2>
-                <p style="font-size:16px;line-height:1.7;color:var(--k-muted);margin:0 auto 28px;">{{ $m['story_body'] ?? '' }}</p>
-                <a href="#k3d-catalog" class="k3d-btn">Shop Collection →</a>
-            </div>
-        </section>
-
-        <footer class="k3d-footer">
-            <div class="k3d-wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;">
-                <span>© {{ date('Y') }} {{ $brandName }}</span>
-                <div style="display:flex;gap:20px;">
-                    <a href="#k3d-catalog">Shop</a>
-                    <a href="{{ route('cart.index') }}">Bag</a>
-                    <a href="{{ route('pages.refund') }}">Returns</a>
-                </div>
-            </div>
+        <footer class="ke-footer">
+            <div style="font-family:var(--k-hfont);font-size:20px;color:var(--k-ink);margin-bottom:10px;letter-spacing:.14em;">{{ strtoupper($brandName) }}</div>
+            <div style="display:flex;justify-content:center;gap:22px;margin-bottom:14px;"><a href="#k3d-catalog">Menu</a><a href="{{ route('cart.index') }}">Order Bag</a><a href="{{ route('pages.refund') }}">Policy</a></div>
+            <div>© {{ date('Y') }} {{ $brandName }}</div>
         </footer>
-    </div>
-    <div class="k3d-toast" id="k71-3d-toast" role="status" aria-live="polite"></div>
+    </div>    <div class="k3d-toast" id="k71-3d-toast" role="status" aria-live="polite"></div>
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script defer src="{{ asset('themes/shared/studio-3d-engine.js') }}?v=1"></script>
+<script defer src="{{ asset('themes/shared/studio-3d-engine.js') }}?v=2"></script>

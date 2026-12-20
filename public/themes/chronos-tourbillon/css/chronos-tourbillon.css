@@ -1,117 +1,34 @@
-/* K71 3D Theme: Chronos Tourbillon — 3D Watch Maison */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
-
-.t-chronos-tourbillon {
-    --k-bg: #08090C;
-    --k-surface: #12141A;
-    --k-ink: #EEF0F3;
-    --k-muted: #8A92A0;
-    --k-accent: #D4AF37;
-    --k-line: rgba(255,255,255,0.12);
-    --k-rad: 2px;
-    --k-hfont: 'Cinzel', Georgia, serif;
-    --k-bfont: 'Inter', system-ui, sans-serif;
-
-    font-family: var(--k-bfont);
-    background: var(--k-bg);
-    color: var(--k-ink);
-    min-height: 100dvh;
-    overflow-x: clip;
-    position: relative;
-    -webkit-font-smoothing: antialiased;
-}
+.t-chronos-tourbillon { --k-bg: #08090C; --k-surface: #101218; --k-ink: #F6F3EC; --k-muted: #959084; --k-accent: #D4AF37; --k-line: rgba(212,175,55,0.28); --k-hfont: 'Cinzel', Georgia, serif; --k-bfont: 'Inter', system-ui, sans-serif; font-family: var(--k-bfont); background: var(--k-bg); color: var(--k-ink); min-height: 100dvh; overflow-x: clip; position: relative; -webkit-font-smoothing: antialiased; }
 .t-chronos-tourbillon *, .t-chronos-tourbillon *::before, .t-chronos-tourbillon *::after { box-sizing: border-box; }
 .t-chronos-tourbillon a { color: inherit; text-decoration: none; }
 .t-chronos-tourbillon button { font-family: inherit; cursor: pointer; }
 .t-chronos-tourbillon img { display: block; max-width: 100%; }
-
 .t-chronos-tourbillon .k3d-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.t-chronos-tourbillon .k3d-canvas-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 65% 50% at 70% 42%, color-mix(in srgb, var(--k-accent) 16%, transparent) 0%, transparent 72%); }
+.t-chronos-tourbillon .k3d-canvas-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 55% 45% at 50% 40%, rgba(212,175,55,.16) 0%, transparent 72%); }
 .t-chronos-tourbillon .k3d-layer { position: relative; z-index: 2; }
-.t-chronos-tourbillon .k3d-wrap { width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 20px; }
-@media (min-width: 768px) { .t-chronos-tourbillon .k3d-wrap { padding: 0 40px; } }
-
-.t-chronos-tourbillon .k3d-header {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: 68px;
-    padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 1px solid transparent; transition: background .25s ease, border-color .25s ease;
-}
-@media (min-width: 768px) { .t-chronos-tourbillon .k3d-header { padding: 0 40px; } }
-.t-chronos-tourbillon .k3d-header.is-scrolled {
-    background: color-mix(in srgb, var(--k-bg) 88%, transparent);
-    backdrop-filter: blur(14px); border-bottom-color: var(--k-line);
-}
-.t-chronos-tourbillon .k3d-brand { font-family: var(--k-hfont); font-size: 22px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
-.t-chronos-tourbillon .k3d-nav { display: none; gap: 26px; font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--k-muted); }
-@media (min-width: 900px) { .t-chronos-tourbillon .k3d-nav { display: flex; } }
-.t-chronos-tourbillon .k3d-bag { border: 1px solid var(--k-line); background: transparent; color: var(--k-ink); padding: 9px 16px; border-radius: var(--k-rad); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; }
-.t-chronos-tourbillon .k3d-bag span { color: var(--k-accent); }
-
-.t-chronos-tourbillon .k3d-hero { min-height: 100dvh; display: flex; align-items: center; padding: 98px 0 64px; }
-.t-chronos-tourbillon .k3d-hero-grid { display: grid; grid-template-columns: 1fr; gap: 32px; align-items: center; }
-@media (min-width: 960px) { .t-chronos-tourbillon .k3d-hero-grid { grid-template-columns: 1.05fr 0.95fr; gap: 48px; } }
-.t-chronos-tourbillon .k3d-eye { font-size: 11px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--k-accent); display: inline-block; margin-bottom: 14px; }
-.t-chronos-tourbillon .k3d-h1 { font-family: var(--k-hfont); font-size: clamp(46px, 8vw, 96px); font-weight: 700; line-height: 0.94; letter-spacing: -0.02em; margin: 0 0 18px; }
-.t-chronos-tourbillon .k3d-sub { font-size: 16px; line-height: 1.65; color: var(--k-muted); max-width: 440px; margin: 0 0 28px; }
-.t-chronos-tourbillon .k3d-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    background: var(--k-accent); color: #0B0B0C !important; border: 1px solid var(--k-accent);
-    padding: 14px 28px; border-radius: var(--k-rad); font-size: 12px; font-weight: 700;
-    letter-spacing: 0.14em; text-transform: uppercase; min-height: 46px;
-    transition: transform .18s ease, opacity .18s ease;
-}
-.t-chronos-tourbillon .k3d-btn:hover { transform: translateY(-2px); opacity: 0.92; }
-.t-chronos-tourbillon .k3d-btn-ghost {
-    display: inline-flex; align-items: center; justify-content: center;
-    background: transparent; color: var(--k-ink) !important; border: 1px solid var(--k-line);
-    padding: 14px 26px; border-radius: var(--k-rad); font-size: 12px; font-weight: 600;
-    letter-spacing: 0.14em; text-transform: uppercase; min-height: 46px;
-}
-
-.t-chronos-tourbillon .k3d-stage {
-    aspect-ratio: 4 / 5; max-width: 430px; width: 100%; margin: 0 auto;
-    border: 1px solid var(--k-line); border-radius: var(--k-rad);
-    background: transparent;
-    backdrop-filter: none; overflow: hidden; display: flex; flex-direction: column;
-    align-items: center; justify-content: flex-end; position: relative;
-}
-.t-chronos-tourbillon .k3d-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.t-chronos-tourbillon .k3d-stage-cap {
-    position: relative; z-index: 2; width: 100%; padding: 18px 20px;
-    background: color-mix(in srgb, var(--k-bg) 82%, transparent);
-    border-top: 1px solid var(--k-line); display: flex; justify-content: space-between; align-items: center; font-size: 13px;
-}
-
-.t-chronos-tourbillon .k3d-band { padding: 78px 0; border-top: 1px solid var(--k-line); }
-.t-chronos-tourbillon .k3d-sec-h { font-family: var(--k-hfont); font-size: clamp(32px, 5vw, 54px); font-weight: 700; line-height: 1; margin: 8px 0 0; }
-.t-chronos-tourbillon .k3d-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 28px 0; }
-.t-chronos-tourbillon .k3d-search { background: var(--k-surface); border: 1px solid var(--k-line); color: var(--k-ink); padding: 11px 16px; border-radius: var(--k-rad); font-size: 13px; min-width: 220px; max-width: 340px; width: 100%; }
-
-.t-chronos-tourbillon .k3d-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-@media (min-width: 768px) { .t-chronos-tourbillon .k3d-grid { grid-template-columns: repeat(3, 1fr); gap: 22px; } }
-.t-chronos-tourbillon .k3d-card { background: var(--k-surface); border: 1px solid var(--k-line); border-radius: var(--k-rad); overflow: hidden; display: flex; flex-direction: column; transition: border-color .2s ease; }
-.t-chronos-tourbillon .k3d-card:hover { border-color: var(--k-accent); }
-.t-chronos-tourbillon .k3d-media { aspect-ratio: 4 / 5; background: color-mix(in srgb, var(--k-accent) 12%, var(--k-surface)); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.t-chronos-tourbillon .k3d-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
-.t-chronos-tourbillon .k3d-card:hover .k3d-media img { transform: scale(1.04); }
-.t-chronos-tourbillon .k3d-disc { position: absolute; top: 10px; left: 10px; background: var(--k-accent); color: #0B0B0C; font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: var(--k-rad); }
-.t-chronos-tourbillon .k3d-cbody { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-.t-chronos-tourbillon .k3d-ccat { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--k-muted); }
-.t-chronos-tourbillon .k3d-ctitle { font-family: var(--k-hfont); font-size: 20px; font-weight: 600; line-height: 1.2; }
-.t-chronos-tourbillon .k3d-cprice { display: flex; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 700; margin-top: auto; padding-top: 6px; }
-.t-chronos-tourbillon .k3d-cprice s { font-size: 12px; color: var(--k-muted); font-weight: 400; }
-.t-chronos-tourbillon .k3d-atc { margin-top: 10px; width: 100%; min-height: 40px; border: 1px solid var(--k-line); background: transparent; color: var(--k-ink); border-radius: var(--k-rad); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; transition: all .18s ease; }
-.t-chronos-tourbillon .k3d-atc:hover:not(:disabled) { background: var(--k-accent); border-color: var(--k-accent); color: #0B0B0C; }
-
-.t-chronos-tourbillon .k3d-story { background: var(--k-surface); border-top: 1px solid var(--k-line); border-bottom: 1px solid var(--k-line); padding: 84px 0; text-align: center; }
-.t-chronos-tourbillon .k3d-footer { padding: 48px 0 36px; border-top: 1px solid var(--k-line); font-size: 12px; color: var(--k-muted); }
-.t-chronos-tourbillon .k3d-pdp { max-width: 1280px; margin: 0 auto; padding: 108px 20px 72px; }
-.t-chronos-tourbillon .k3d-pdp-grid { display: grid; grid-template-columns: 1fr; gap: 32px; align-items: start; }
-@media (min-width: 960px) { .t-chronos-tourbillon .k3d-pdp-grid { grid-template-columns: 1.15fr 0.85fr; gap: 52px; } }
-.t-chronos-tourbillon .k3d-pdp-img { aspect-ratio: 4 / 5; background: var(--k-surface); border: 1px solid var(--k-line); border-radius: var(--k-rad); overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.t-chronos-tourbillon .k3d-pdp-img img { width: 100%; height: 100%; object-fit: cover; }
-.t-chronos-tourbillon .k3d-vbtn { min-height: 42px; padding: 8px 16px; border: 1px solid var(--k-line); background: transparent; color: var(--k-ink); border-radius: var(--k-rad); font-size: 12px; font-weight: 600; }
-.t-chronos-tourbillon .k3d-vbtn.is-on { background: var(--k-accent); border-color: var(--k-accent); color: #0B0B0C; }
-.t-chronos-tourbillon .k3d-vbtn:disabled { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
-.t-chronos-tourbillon .k3d-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(18px); background: var(--k-accent); color: #0B0B0C; padding: 11px 24px; border-radius: var(--k-rad); font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 120; }
-.t-chronos-tourbillon .k3d-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.t-chronos-tourbillon .k3d-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(18px); background: var(--k-accent); color: #fff; padding: 11px 24px; border-radius: 999px; font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 120; }
+.t-chronos-tourbillon .k3d-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }.t-chronos-tourbillon .k3d-header.ct-hdr { position: sticky; top: 0; z-index: 50; padding: 14px 24px; background: rgba(8,9,12,.92); border-bottom: 1px solid var(--k-line); text-align: center; }
+.t-chronos-tourbillon .ct-hdr-in { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.t-chronos-tourbillon .ct-crest { font-family: var(--k-hfont); font-size: 18px; letter-spacing: .24em; }
+.t-chronos-tourbillon .ct-crest small { display: block; font-size: 9px; color: var(--k-accent); letter-spacing: .4em; }
+.t-chronos-tourbillon .ct-bag { justify-self: end; border: 1px solid var(--k-accent); background: transparent; color: var(--k-accent); padding: 7px 16px; font-size: 10px; letter-spacing: .2em; }
+.t-chronos-tourbillon .ct-hero { text-align: center; padding: 76px 20px 56px; display: flex; flex-direction: column; align-items: center; }
+.t-chronos-tourbillon .ct-stem { width: 1px; height: 54px; background: var(--k-accent); margin: 22px auto; opacity: .65; }
+.t-chronos-tourbillon .ct-h1 { font-family: var(--k-hfont); font-size: clamp(36px, 6.5vw, 76px); font-weight: 400; letter-spacing: .08em; line-height: 1.05; margin: 8px 0; }
+.t-chronos-tourbillon .ct-grid { max-width: 1240px; margin: 0 auto; padding: 24px 20px 72px; display: grid; grid-template-columns: 1fr; gap: 22px; }
+@media (min-width: 760px) { .t-chronos-tourbillon .ct-grid { grid-template-columns: repeat(3, 1fr); } }
+.t-chronos-tourbillon .ct-case { background: #101218; border: 1px solid var(--k-line); outline: 1px solid rgba(212,175,55,.16); outline-offset: -6px; padding: 18px; text-align: center; display: flex; flex-direction: column; gap: 10px; }
+.t-chronos-tourbillon .ct-media { aspect-ratio: 1 / 1; border-radius: 50%; border: 1px solid var(--k-line); background: #161922; overflow: hidden; display: flex; align-items: center; justify-content: center; font-family: var(--k-hfont); color: var(--k-accent); font-size: 28px; margin: 8px auto; width: 88%; }
+.t-chronos-tourbillon .ct-media img { width: 100%; height: 100%; object-fit: cover; }
+.t-chronos-tourbillon .ct-specs { max-width: 960px; margin: 0 auto 64px; padding: 0 20px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--k-line); border-bottom: 1px solid var(--k-line); text-align: center; }
+.t-chronos-tourbillon .ct-specs div { padding: 24px 10px; }
+.t-chronos-tourbillon .ct-specs strong { display: block; font-family: var(--k-hfont); font-size: 22px; color: var(--k-accent); }
+.t-chronos-tourbillon .ct-footer { text-align: center; padding: 40px 20px; font-size: 10px; letter-spacing: .24em; color: var(--k-muted); }
+/* PDP: Crosshair Dial Spotlight + Ref Dossier */
+.t-chronos-tourbillon .ct-pdp { max-width: 1120px; margin: 0 auto; padding: 48px 20px 80px; display: grid; grid-template-columns: 1fr; gap: 40px; align-items: center; }
+@media (min-width: 880px) { .t-chronos-tourbillon .ct-pdp { grid-template-columns: 1fr 1fr; } }
+.t-chronos-tourbillon .ct-dial { aspect-ratio: 1 / 1; max-width: 440px; width: 100%; margin: 0 auto; border-radius: 50%; border: 2px solid var(--k-accent); padding: 12px; background: #101218; }
+.t-chronos-tourbillon .ct-dial-in { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #161922; display: flex; align-items: center; justify-content: center; }
+.t-chronos-tourbillon .ct-dial-in img { width: 100%; height: 100%; object-fit: cover; }
+.t-chronos-tourbillon .ct-vbtn { padding: 8px 16px; border: 1px solid var(--k-line); background: transparent; color: var(--k-ink); font-size: 11px; letter-spacing: .14em; }
+.t-chronos-tourbillon .ct-vbtn.is-on { border-color: var(--k-accent); color: var(--k-accent); }
