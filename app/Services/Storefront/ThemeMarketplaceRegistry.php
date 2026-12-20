@@ -99,18 +99,7 @@ class ThemeMarketplaceRegistry
         $techGalaxyManifest = $this->loadThemeJson('tech-galaxy');
         $giftShopManifest = $this->loadThemeJson('giftshop');
         $libasManifest = $this->loadThemeJson('libas');
-
-        $inspiredDefs = [
-            ['id' => 'blonwe', 'name' => 'Blonwe Mega — Smart Marketplace & Electronics', 'cat' => 'electronics', 'slot' => 2, 'order' => 8, 'accent' => '#0047ba', 'bg' => '#f4f6fa', 'surface' => '#ffffff', 'text' => '#111827', 'hfont' => 'Inter', 'bfont' => 'Inter', 'arch' => 'blonwe-mega-marketplace', 'attrs' => ['Mega Search Header', 'Dept Sidebar', 'Flash Deal Meter', '5-Col Dense Grid', 'Royal Blue #0047BA']],
-            ['id' => 'ecomus', 'name' => 'Ecomus Edit — Minimalist Fashion & Lifestyle', 'cat' => 'clothing', 'slot' => 5, 'order' => 9, 'accent' => '#db1215', 'bg' => '#ffffff', 'surface' => '#f5f2ee', 'text' => '#000000', 'hfont' => 'Inter', 'bfont' => 'Inter', 'arch' => 'ecomus-minimal-edit', 'attrs' => ['Circle Story Strip', 'Promo Marquee', 'Swatch Cards', 'Quick-Add Bar', 'Sale Red #DB1215']],
-            ['id' => 'glozin', 'name' => 'Glozin Noir — Midnight Header Luxury Retail', 'cat' => 'clothing', 'slot' => 6, 'order' => 10, 'accent' => '#0c0427', 'bg' => '#ffffff', 'surface' => '#f7f7fa', 'text' => '#111111', 'hfont' => 'Instrument Sans', 'bfont' => 'Inter', 'arch' => 'glozin-midnight-luxury', 'attrs' => ['Midnight #0C0427 Nav', 'Pill Category Tabs', '3-Card Spotlight', 'Minimal Bordered Grid', 'Dark Footer']],
-            ['id' => 'ohio', 'name' => 'Ohio Studio — Editorial Design & Object Shop', 'cat' => 'furniture', 'slot' => 1, 'order' => 11, 'accent' => '#d90a2c', 'bg' => '#fafafa', 'surface' => '#ffffff', 'text' => '#111013', 'hfont' => 'Space Grotesk', 'bfont' => 'Space Grotesk', 'arch' => 'ohio-studio-index', 'attrs' => ['Rotated Index Rail', 'Numbered 01/02/03', 'Crimson #D90A2C', 'Museum Object Cards', 'Architectural PDP']],
-            ['id' => 'arolax', 'name' => 'Arolax Kinetic — Dark Studio & Techwear', 'cat' => 'electronics', 'slot' => 3, 'order' => 12, 'accent' => '#c8ff00', 'bg' => '#0d0d0f', 'surface' => '#151519', 'text' => '#f5f5f0', 'hfont' => 'Syne', 'bfont' => 'Space Grotesk', 'arch' => 'arolax-kinetic-dark', 'attrs' => ['Electric Lime #C8FF00', 'Syne Display Type', 'Infinite Marquee', 'Dark Drop Cards', 'Kinetic Studio PDP']],
-            ['id' => 'redox', 'name' => 'Redox Poster — Brutalist Red & Noir Footwear', 'cat' => 'footwear', 'slot' => 2, 'order' => 13, 'accent' => '#e6392e', 'bg' => '#0a0a0a', 'surface' => '#141414', 'text' => '#ffffff', 'hfont' => 'Barlow Condensed', 'bfont' => 'Inter', 'arch' => 'redox-brutalist-poster', 'attrs' => ['Barlow Condensed', 'Vermilion #E6392E', 'Noir & White Bands', 'Hairline Rules', 'Poster PDP']],
-            ['id' => 'uncode', 'name' => 'Uncode Gallery — Monochrome Fine Luxury', 'cat' => 'watches_jewelry', 'slot' => 1, 'order' => 14, 'accent' => '#181818', 'bg' => '#ffffff', 'surface' => '#f3f0eb', 'text' => '#181818', 'hfont' => 'Instrument Serif', 'bfont' => 'Inter', 'arch' => 'uncode-museum-gallery', 'attrs' => ['Instrument Serif', 'Asymmetric Masonry', 'Warm Stone Canvas', 'Quiet Luxury Cards', 'Gallery PDP']],
-            ['id' => 'outgrid', 'name' => 'Outgrid Smooth — Soft Bento Beauty & Care', 'cat' => 'beauty', 'slot' => 1, 'order' => 15, 'accent' => '#5b4fe9', 'bg' => '#f6f6f9', 'surface' => '#ffffff', 'text' => '#14141f', 'hfont' => 'Plus Jakarta Sans', 'bfont' => 'Plus Jakarta Sans', 'arch' => 'outgrid-soft-bento', 'attrs' => ['Glass Pill Header', 'Soft Bento Hero', 'Indigo #5B4FE9', 'Circular + Add', 'Rounded PDP']],
-            ['id' => 'thegem', 'name' => 'TheGem Flagship — Multipurpose Brand Store', 'cat' => 'furniture', 'slot' => 2, 'order' => 16, 'accent' => '#00bcd4', 'bg' => '#ffffff', 'surface' => '#f3f6fa', 'text' => '#1e2433', 'hfont' => 'Outfit', 'bfont' => 'Outfit', 'arch' => 'thegem-flagship', 'attrs' => ['Slate Navy #1E2433', 'Teal #00BCD4 CTA', 'Split Stat Hero', 'Feature Strip', 'Flagship PDP']],
-        ];
+        $walfredoManifest = $this->loadThemeJson('walfredo');
 
         $themes = [
             'odaline' => [
@@ -533,64 +522,68 @@ class ThemeMarketplaceRegistry
                 ],
                 'manifest_data' => $libasManifest,
             ],
-        ];
-
-        foreach ($inspiredDefs as $def) {
-            $id = $def['id'];
-            $manifest = $this->loadThemeJson($id);
-            $themes[$id] = [
-                'id' => $id,
-                'slug' => $id,
-                'name' => $manifest['name'] ?? $def['name'],
-                'category' => $def['cat'],
-                'category_slot' => $def['slot'],
-                'compatible_categories' => $manifest['compatible_categories'] ?? [$def['cat'], 'general'],
-                'design_attributes' => $def['attrs'],
-                'tagline' => $manifest['tagline'] ?? $def['name'],
-                'description' => $manifest['description'] ?? $def['name'],
-                'version' => $manifest['version'] ?? '1.0.0',
-                'is_free' => (bool) ($manifest['is_free_by_default'] ?? true),
-                'price_paise' => (int) ($manifest['default_price_paise'] ?? 299900),
+            'walfredo' => [
+                'id' => 'walfredo',
+                'slug' => 'walfredo',
+                'name' => $walfredoManifest['name'] ?? 'Walfredo Cloud — Comic Pop Footwear Store',
+                'category' => 'footwear',
+                'category_slot' => 2,
+                'compatible_categories' => $walfredoManifest['compatible_categories'] ?? ['footwear', 'sneakers', 'shoes', 'streetwear', 'general'],
+                'design_attributes' => [
+                    'Cloud-Split Hero',
+                    'Starry Night #080E28',
+                    'Tilted Comic Cards',
+                    'Slanted Sky-Blue Band',
+                    'Full Copy & Color Editor',
+                ],
+                'tagline' => $walfredoManifest['tagline'] ?? 'Cloud-split comic pop footwear storefront with starry night canvas, thick-framed product cards, slanted sky-blue band, and full customizer.',
+                'description' => $walfredoManifest['description'] ?? 'Footwear storefront inspired by whereswalfredo.com with scalloped cloud hero, coral-red & marigold accents, pastel trust cards, and comic-pop PDP.',
+                'version' => $walfredoManifest['version'] ?? '1.0.0',
+                'is_free' => (bool) ($walfredoManifest['is_free_by_default'] ?? true),
+                'price_paise' => (int) ($walfredoManifest['default_price_paise'] ?? 299900),
                 'implementation_status' => 'ready',
                 'qa_verified' => true,
                 'is_featured' => true,
-                'sort_order' => $def['order'],
-                'preview_thumbnail' => "/themes/{$id}/preview-desktop.webp",
-                'preview_mobile' => "/themes/{$id}/preview-mobile.webp",
+                'sort_order' => 8,
+                'preview_thumbnail' => '/themes/walfredo/preview-desktop.webp',
+                'preview_mobile' => '/themes/walfredo/preview-mobile.webp',
                 'palette' => [
-                    'accent' => $def['accent'],
-                    'bg' => $def['bg'],
-                    'surface' => $def['surface'],
-                    'text' => $def['text'],
+                    'accent' => '#ff5a4a',
+                    'bg' => '#080e28',
+                    'surface' => '#aee5f6',
+                    'text' => '#101421',
                 ],
                 'typography' => [
-                    'heading_font' => $def['hfont'],
-                    'body_font' => $def['bfont'],
+                    'heading_font' => 'Tilt Warp',
+                    'body_font' => 'Inter',
                 ],
                 'layout' => [
-                    'page_architecture' => $def['arch'],
-                    'structural_variant' => $id . '-wp-inspired',
-                    'header_template' => $id . '-header',
-                    'hero_template' => $id . '-hero',
-                    'card_template' => $id . '-card',
-                    'pdp_template' => $id . '-pdp',
-                    'pdp_architecture' => $id . '-pdp',
-                    'footer_template' => $id . '-footer',
+                    'page_architecture' => 'walfredo-cloud-comic',
+                    'structural_variant' => 'walfredo-night-pop',
+                    'header_template' => 'walfredo-badge-float',
+                    'hero_template' => 'walfredo-cloud-split',
+                    'card_template' => 'walfredo-tilted-frame',
+                    'pdp_template' => 'walfredo-comic-pdp',
+                    'pdp_architecture' => 'walfredo-comic-pdp',
+                    'footer_template' => 'walfredo-starry-stripe',
                     'default_columns' => 4,
-                    'card_aspect' => '4/5',
+                    'card_aspect' => '4/3',
                 ],
                 'motion' => [
-                    'profile' => 'smooth-studio',
-                    'choreography' => 'subtle-hover',
+                    'profile' => 'comic-pop-tilt',
+                    'choreography' => 'sticker-hover-lift',
                     'depth_3d' => 'none',
                 ],
                 'default_sections' => [
-                    ['type' => 'hero', 'enabled' => true, 'title' => 'Hero Showcase', 'style' => $id],
-                    ['type' => 'product_grid', 'enabled' => true, 'title' => 'Collection', 'style' => $id],
+                    ['type' => 'hero', 'enabled' => true, 'title' => 'Cloud-Split Drop Hero', 'style' => 'comic-cloud'],
+                    ['type' => 'product_grid', 'enabled' => true, 'title' => 'Starry Drop Grid', 'style' => 'tilted-4col'],
+                    ['type' => 'category_nav', 'enabled' => true, 'title' => 'Shop By UK Size', 'style' => 'slanted-sky'],
+                    ['type' => 'editorial_feature', 'enabled' => true, 'title' => 'Craftsmanship Story', 'style' => 'framed-navy'],
+                    ['type' => 'trust_policies', 'enabled' => true, 'title' => 'Guarantee Cards', 'style' => 'pastel-4col'],
                 ],
-                'manifest_data' => $manifest,
-            ];
-        }
+                'manifest_data' => $walfredoManifest,
+            ],
+        ];
 
         return $this->cachedNewThemes = $themes;
     }
@@ -1120,13 +1113,36 @@ class ThemeMarketplaceRegistry
             ];
         }
 
-        if (in_array($themeId, ['blonwe', 'ecomus', 'glozin', 'ohio', 'arolax', 'redox', 'uncode', 'outgrid', 'thegem'], true)) {
-            $raw = is_array($rawSettings[$themeId] ?? null) ? $rawSettings[$themeId] : [];
+        if ($themeId === 'walfredo') {
+            $raw = is_array($rawSettings['walfredo'] ?? null) ? $rawSettings['walfredo'] : [];
+            $color = fn (string $k, string $def) => preg_match('/^#[0-9a-fA-F]{6}$/', trim((string) ($raw[$k] ?? ''))) ? strtoupper(trim((string) $raw[$k])) : $def;
+            $str = fn (string $k, string $def, int $max = 80) => mb_substr(trim(strip_tags((string) ($raw[$k] ?? $def))), 0, $max);
+
             return [
-                $themeId => [
-                    'headline' => mb_substr(trim(strip_tags((string) ($raw['headline'] ?? ''))), 0, 90),
-                    'subheadline' => mb_substr(trim(strip_tags((string) ($raw['subheadline'] ?? ''))), 0, 180),
-                    'cta' => mb_substr(trim(strip_tags((string) ($raw['cta'] ?? ''))), 0, 40),
+                'walfredo' => [
+                    'hero_kicker' => $str('hero_kicker', 'Street-inspired', 40) ?: 'Street-inspired',
+                    'hero_line_1' => $str('hero_line_1', 'HAND-CRAFTED', 40) ?: 'HAND-CRAFTED',
+                    'hero_pop_word' => $str('hero_pop_word', 'KICKS', 24) ?: 'KICKS',
+                    'hero_subtitle' => $str('hero_subtitle', 'Sneakers from ₹1,499 & boots from ₹2,999, built for everyday miles and bold silhouettes.', 180),
+                    'hero_cta_primary' => $str('hero_cta_primary', 'Shop the drops', 28) ?: 'Shop the drops',
+                    'hero_cta_secondary' => $str('hero_cta_secondary', 'Explore sizes', 28) ?: 'Explore sizes',
+                    'hero_artwork_image' => $this->sanitizeSafeMediaUrl((string) ($raw['hero_artwork_image'] ?? '')),
+                    'accent_coral' => $color('accent_coral', '#FF5A4A'),
+                    'accent_yellow' => $color('accent_yellow', '#FDC902'),
+                    'night_bg' => $color('night_bg', '#080E28'),
+                    'sky_band' => $color('sky_band', '#AEE5F6'),
+                    'sky_heading' => $str('sky_heading', 'Get the drop, in your size & colorway', 80),
+                    'sky_subtitle' => $str('sky_subtitle', 'Limited-batch silhouettes released weekly with cushioned soles and stitched uppers.', 160),
+                    'story_heading' => $str('story_heading', 'Every sole, built by hand.', 60),
+                    'story_body' => $str('story_body', 'Each pair is pattern-cut, lasted, and test-worn across city pavement before it ever reaches the shelf.', 220),
+                    'story_signature' => $str('story_signature', 'K71 Sole Lab', 40),
+                    'trust_1_title' => $str('trust_1_title', 'Picked by hand.', 40),
+                    'trust_2_title' => $str('trust_2_title', 'Built by our crew.', 40),
+                    'trust_3_title' => $str('trust_3_title', 'Out the door fast. →', 40),
+                    'trust_4_title' => $str('trust_4_title', 'We want you happy. →', 40),
+                    'newsletter_heading' => $str('newsletter_heading', 'New drops and offers.', 50),
+                    'footer_tagline' => $str('footer_tagline', 'Bold illustrated footwear drops, engineered for daily comfort.', 140),
+                    'instagram_handle' => $str('instagram_handle', '@k71footwear', 40),
                 ],
             ];
         }

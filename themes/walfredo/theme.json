@@ -1,0 +1,30 @@
+{
+  "id": "walfredo",
+  "name": "Walfredo Cloud — Comic Pop Footwear Store",
+  "version": "1.0.0",
+  "author": "K71 Footwear Studio",
+  "category": "footwear",
+  "category_slot": 2,
+  "category_target_count": 3,
+  "compatible_categories": ["footwear", "sneakers", "shoes", "streetwear", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 299900,
+  "tagline": "Cloud-split comic pop footwear storefront with starry night #080E28 canvas, thick-framed product cards, slanted sky-blue band, pastel trust cards, and full color/copy customizer.",
+  "description": "Inspired by whereswalfredo.com and rebuilt as a high-converting shoe & footwear flagship: scalloped SVG cloud hero split, chunky Luckiest Guy/Tilt Warp display typography, coral-red #FF5A4A & marigold #FDC902 accents, starry midnight #080E28 grid of white-framed comic sneaker cards, slanted #AEE5F6 sky-blue feature band, framed craftsmanship story card, 4 pastel assurance cards, and a bespoke comic-pop footwear Product Detail Page.",
+  "preview_images": {
+    "desktop": "/themes/walfredo/preview-desktop.webp",
+    "mobile": "/themes/walfredo/preview-mobile.webp"
+  },
+  "design_tokens": {
+    "night_bg": "#080E28",
+    "ink": "#101421",
+    "accent_coral": "#FF5A4A",
+    "accent_yellow": "#FDC902",
+    "sky_band": "#AEE5F6",
+    "white": "#FFFFFF",
+    "font_display": "Luckiest Guy",
+    "font_script": "Caveat",
+    "font_body": "Inter"
+  }
+}

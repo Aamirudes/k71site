@@ -205,7 +205,7 @@ class ThemeMarketplaceController extends Controller
         }
 
         $cleanId = strtolower(trim($themeId));
-        $payload = $request->except(['_token', 'publish_now', 'look_files', 'aurora_hero_file', 'scarf_hero_file', 'tech_galaxy_hero_file', 'giftshop_hero_file', 'libas_hero_file']);
+        $payload = $request->except(['_token', 'publish_now', 'look_files', 'aurora_hero_file', 'scarf_hero_file', 'tech_galaxy_hero_file', 'giftshop_hero_file', 'libas_hero_file', 'walfredo_hero_file']);
 
         // Handle optional transparent PNG/WebP model cutout uploads per Odaline look slot (0..7)
         if ($cleanId === 'odaline' && $request->hasFile('look_files')) {
@@ -288,6 +288,20 @@ class ThemeMarketplaceController extends Controller
                     $storedPath = $file->store("vendors/{$vendor->id}/themes/libas", 'public');
                     if ($storedPath) {
                         $payload['theme_settings']['libas']['hero_banner_image'] = '/storage/' . ltrim($storedPath, '/');
+                    }
+                }
+            }
+        }
+
+        // Handle Walfredo Cloud hero artwork upload
+        if ($cleanId === 'walfredo' && $request->hasFile('walfredo_hero_file')) {
+            $file = $request->file('walfredo_hero_file');
+            if ($file && $file->isValid()) {
+                $ext = strtolower($file->getClientOriginalExtension() ?: 'webp');
+                if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
+                    $storedPath = $file->store("vendors/{$vendor->id}/themes/walfredo", 'public');
+                    if ($storedPath) {
+                        $payload['theme_settings']['walfredo']['hero_artwork_image'] = '/storage/' . ltrim($storedPath, '/');
                     }
                 }
             }

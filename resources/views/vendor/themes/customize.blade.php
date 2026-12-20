@@ -6,6 +6,7 @@
     $tgSettings = $config['theme_settings']['tech-galaxy'] ?? app(\App\Services\Storefront\Themes\TechGalaxyThemeService::class)->getDefaultSettings();
     $gsSettings = $config['theme_settings']['giftshop'] ?? app(\App\Services\Storefront\Themes\GiftShopThemeService::class)->getDefaultSettings();
     $lbSettings = $config['theme_settings']['libas'] ?? app(\App\Services\Storefront\Themes\LibasThemeService::class)->getDefaultSettings();
+    $wfSettings = $config['theme_settings']['walfredo'] ?? app(\App\Services\Storefront\Themes\WalfredoThemeService::class)->getDefaultSettings();
     $odDemo = app(\App\Services\Storefront\Themes\OdalineLookbookService::class)->getDemoData();
     $odConfiguredLooks = is_array($odSettings['looks'] ?? null) ? $odSettings['looks'] : [];
     $nextTabPreviewUrl = $vendor->storefrontUrl(['preview' => 1, 'preview_theme' => $themeId]);
@@ -651,28 +652,101 @@
                     </label>
                 </div>
 
-            @elseif(in_array($themeId, ['blonwe', 'ecomus', 'glozin', 'ohio', 'arolax', 'redox', 'uncode', 'outgrid', 'thegem'], true))
-                @php $spSettings = $config['theme_settings'][$themeId] ?? []; @endphp
+            @elseif($themeId === 'walfredo')
+                {{-- Walfredo Cloud Comic Pop Footwear Full Customizer --}}
                 <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-5">
                     <div class="border-b border-slate-100 pb-3">
-                        <h2 class="text-base font-extrabold text-slate-900">{{ $manifest['name'] ?? ucfirst($themeId) }} · Hero Copy</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Customize your storefront headline, supporting tagline, and primary call-to-action button.</p>
+                        <h2 class="text-base font-extrabold text-slate-900">Walfredo Cloud · Full Footwear Theme Customizer</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Customize hero artwork, comic headlines, all 4 theme colors, sky-blue size band, craftsmanship story card, trust cards, and footer.</p>
                     </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Headline</label>
-                            <input type="text" name="theme_settings[{{ $themeId }}][headline]" value="{{ $spSettings['headline'] ?? '' }}" placeholder="Leave blank for theme default"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Subheadline</label>
-                            <input type="text" name="theme_settings[{{ $themeId }}][subheadline]" value="{{ $spSettings['subheadline'] ?? '' }}" placeholder="Short editorial description"
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Script Kicker</label>
+                            <input type="text" name="theme_settings[walfredo][hero_kicker]" value="{{ $wfSettings['hero_kicker'] ?? 'Street-inspired' }}"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Primary CTA Button Text</label>
-                            <input type="text" name="theme_settings[{{ $themeId }}][cta]" value="{{ $spSettings['cta'] ?? '' }}" placeholder="Shop Collection"
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Headline Line 1</label>
+                            <input type="text" name="theme_settings[walfredo][hero_line_1]" value="{{ $wfSettings['hero_line_1'] ?? 'HAND-CRAFTED' }}"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Giant Pop Word</label>
+                            <input type="text" name="theme_settings[walfredo][hero_pop_word]" value="{{ $wfSettings['hero_pop_word'] ?? 'KICKS' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Upload Hero Artwork (JPG/PNG/WebP/GIF)</label>
+                            <input type="file" name="walfredo_hero_file" accept=".jpg,.jpeg,.png,.webp,.gif"
+                                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-[#FF5A4A] file:text-white file:text-xs file:font-bold">
+                            <input type="hidden" name="theme_settings[walfredo][hero_artwork_image]" value="{{ $wfSettings['hero_artwork_image'] ?? '' }}">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Subtitle</label>
+                            <input type="text" name="theme_settings[walfredo][hero_subtitle]" value="{{ $wfSettings['hero_subtitle'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Primary CTA Button</label>
+                            <input type="text" name="theme_settings[walfredo][hero_cta_primary]" value="{{ $wfSettings['hero_cta_primary'] ?? 'Shop the drops' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Secondary CTA Button</label>
+                            <input type="text" name="theme_settings[walfredo][hero_cta_secondary]" value="{{ $wfSettings['hero_cta_secondary'] ?? 'Explore sizes' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2 border-t border-slate-100">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Coral Pop Accent</label>
+                            <input type="color" name="theme_settings[walfredo][accent_coral]" value="{{ $wfSettings['accent_coral'] ?? '#FF5A4A' }}"
+                                   class="h-11 w-full p-1 rounded-xl border border-slate-200 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Marigold Highlight</label>
+                            <input type="color" name="theme_settings[walfredo][accent_yellow]" value="{{ $wfSettings['accent_yellow'] ?? '#FDC902' }}"
+                                   class="h-11 w-full p-1 rounded-xl border border-slate-200 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Starry Night BG</label>
+                            <input type="color" name="theme_settings[walfredo][night_bg]" value="{{ $wfSettings['night_bg'] ?? '#080E28' }}"
+                                   class="h-11 w-full p-1 rounded-xl border border-slate-200 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Sky Band Color</label>
+                            <input type="color" name="theme_settings[walfredo][sky_band]" value="{{ $wfSettings['sky_band'] ?? '#AEE5F6' }}"
+                                   class="h-11 w-full p-1 rounded-xl border border-slate-200 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Sky Band Heading</label>
+                            <input type="text" name="theme_settings[walfredo][sky_heading]" value="{{ $wfSettings['sky_heading'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Story Card Heading</label>
+                            <input type="text" name="theme_settings[walfredo][story_heading]" value="{{ $wfSettings['story_heading'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Story Signature Text</label>
+                            <input type="text" name="theme_settings[walfredo][story_signature]" value="{{ $wfSettings['story_signature'] ?? '' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Instagram Handle</label>
+                            <input type="text" name="theme_settings[walfredo][instagram_handle]" value="{{ $wfSettings['instagram_handle'] ?? '@k71footwear' }}"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Story Body Copy</label>
+                            <textarea name="theme_settings[walfredo][story_body]" rows="2"
+                                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">{{ $wfSettings['story_body'] ?? '' }}</textarea>
                         </div>
                     </div>
                 </div>
