@@ -1,0 +1,66 @@
+{
+    "id": "saffron-table",
+    "name": "Saffron Table — 3D Artisan Spice & Feast",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "food",
+    "category_slot": 2,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "food",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Warm parchment culinary house with 3D rotating ceramic spice turntable.",
+    "description": "Warm parchment culinary house with 3D rotating ceramic spice turntable. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "SMALL-BATCH PANTRY & DINING",
+    "hero_headline": "WARM SPICE. FRESH TABLE.",
+    "hero_cta": "EXPLORE FEASTS",
+    "story_title": "Harvested Fresh, Shared Warm.",
+    "story_body": "Slow-roasted blends, regional mains, and celebratory hampers crafted daily.",
+    "preview_images": {
+        "desktop": "/themes/saffron-table/preview-desktop.webp",
+        "mobile": "/themes/saffron-table/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#FAF3E8",
+        "surface": "#FFFFFF",
+        "ink": "#2A1F18",
+        "muted": "#6E5A4C",
+        "accent": "#C85A17",
+        "mode": "light",
+        "scene": "turntable",
+        "heading_font": "Fraunces",
+        "body_font": "Plus Jakarta Sans",
+        "radius": "20px",
+        "cols": 4
+    },
+    "demo_items": [
+        {
+            "title": "Royal Saffron Biryani Tin",
+            "cat": "Mains",
+            "price": 89000,
+            "compare": 109000
+        },
+        {
+            "title": "Hand-Pounded Chai Blend",
+            "cat": "Pantry",
+            "price": 49000,
+            "compare": 0
+        },
+        {
+            "title": "Artisan Pickled Mango",
+            "cat": "Jars",
+            "price": 36000,
+            "compare": 45000
+        },
+        {
+            "title": "Cardamom Ghee Cookies",
+            "cat": "Bakery",
+            "price": 54000,
+            "compare": 0
+        }
+    ]
+}

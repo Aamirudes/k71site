@@ -1,0 +1,78 @@
+{
+    "id": "matcha-atelier",
+    "name": "Matcha Atelier — 3D Tea & Patisserie",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "food",
+    "category_slot": 3,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "food",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Serene matcha-green patisserie with 3D floating zen ceramic rings.",
+    "description": "Serene matcha-green patisserie with 3D floating zen ceramic rings. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "BOTANICAL TEA HOUSE",
+    "hero_headline": "STEEPED IN CALM.",
+    "hero_cta": "SHOP TEA & BAKES",
+    "story_title": "Quiet Rituals, Everyday.",
+    "story_body": "Stone-milled teas paired with airy seasonal cakes and ceramic teaware.",
+    "preview_images": {
+        "desktop": "/themes/matcha-atelier/preview-desktop.webp",
+        "mobile": "/themes/matcha-atelier/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#EEF1EA",
+        "surface": "#F8FAF5",
+        "ink": "#1A1F18",
+        "muted": "#5C6657",
+        "accent": "#3B5233",
+        "mode": "light",
+        "scene": "zenrings",
+        "heading_font": "Playfair Display",
+        "body_font": "Inter",
+        "radius": "28px",
+        "cols": 3
+    },
+    "demo_items": [
+        {
+            "title": "First-Harvest Ceremonial Matcha",
+            "cat": "Tea",
+            "price": 119000,
+            "compare": 149000
+        },
+        {
+            "title": "Matcha Basque Cheesecake",
+            "cat": "Patisserie",
+            "price": 76000,
+            "compare": 0
+        },
+        {
+            "title": "Bamboo Whisk Gift Set",
+            "cat": "Teaware",
+            "price": 165000,
+            "compare": 0
+        },
+        {
+            "title": "Hojicha Oat Latte Tin",
+            "cat": "Tea",
+            "price": 68000,
+            "compare": 82000
+        },
+        {
+            "title": "Pistachio Financers (6pc)",
+            "cat": "Patisserie",
+            "price": 64000,
+            "compare": 0
+        },
+        {
+            "title": "Stoneware Tasting Cup",
+            "cat": "Teaware",
+            "price": 89000,
+            "compare": 0
+        }
+    ]
+}

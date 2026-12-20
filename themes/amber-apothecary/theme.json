@@ -1,0 +1,60 @@
+{
+    "id": "amber-apothecary",
+    "name": "Amber Apothecary — 3D Botanical Goods",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "beauty",
+    "category_slot": 3,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "beauty",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Warm amber & olive apothecary storefront with 3D backlit glass cylinders.",
+    "description": "Warm amber & olive apothecary storefront with 3D backlit glass cylinders. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "APOTHECARY FORMULATIONS",
+    "hero_headline": "BOTANICAL ORDER.",
+    "hero_cta": "SHOP APOTHECARY",
+    "story_title": "Amber Glass. Honest Craft.",
+    "story_body": "Hand-poured oils, aromatic washes, and calming bath rituals.",
+    "preview_images": {
+        "desktop": "/themes/amber-apothecary/preview-desktop.webp",
+        "mobile": "/themes/amber-apothecary/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#F5F0E6",
+        "surface": "#FFFDF9",
+        "ink": "#1F241D",
+        "muted": "#666A5E",
+        "accent": "#8A5A2B",
+        "mode": "light",
+        "scene": "apothecary",
+        "heading_font": "Libre Baskerville",
+        "body_font": "Inter",
+        "radius": "6px",
+        "cols": 3
+    },
+    "demo_items": [
+        {
+            "title": "Cedar & Bergamot Body Wash",
+            "cat": "Bath",
+            "price": 129900,
+            "compare": 159900
+        },
+        {
+            "title": "Cold-Pressed Argan Elixir",
+            "cat": "Hair",
+            "price": 189900,
+            "compare": 0
+        },
+        {
+            "title": "Hinoki Room Mist — 100ml",
+            "cat": "Home",
+            "price": 149900,
+            "compare": 0
+        }
+    ]
+}

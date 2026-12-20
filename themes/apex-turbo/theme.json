@@ -1,0 +1,66 @@
+{
+    "id": "apex-turbo",
+    "name": "Apex Turbo — 3D Motorsport Parts Flagship",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "automotive",
+    "category_slot": 1,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "automotive",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Carbon-black & racing-red motorsport storefront with 3D wind-tunnel aero streams.",
+    "description": "Carbon-black & racing-red motorsport storefront with 3D wind-tunnel aero streams. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "TRACK-SPEC HARDWARE",
+    "hero_headline": "BUILT FOR SPEED.",
+    "hero_cta": "SHOP PARTS",
+    "story_title": "Aero. Rigidity. Response.",
+    "story_body": "Performance accessories engineered for crisp throttle feel and clean fitment.",
+    "preview_images": {
+        "desktop": "/themes/apex-turbo/preview-desktop.webp",
+        "mobile": "/themes/apex-turbo/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#07080A",
+        "surface": "#111318",
+        "ink": "#E8EAED",
+        "muted": "#8A909A",
+        "accent": "#E10600",
+        "mode": "dark",
+        "scene": "windtunnel",
+        "heading_font": "Barlow Condensed",
+        "body_font": "Inter",
+        "radius": "2px",
+        "cols": 4
+    },
+    "demo_items": [
+        {
+            "title": "Carbon Mirror Cap Pair",
+            "cat": "Exterior",
+            "price": 849900,
+            "compare": 999900
+        },
+        {
+            "title": "Forged Shift Knob — Matte",
+            "cat": "Interior",
+            "price": 329900,
+            "compare": 0
+        },
+        {
+            "title": "High-Flow Intake Filter",
+            "cat": "Engine",
+            "price": 459900,
+            "compare": 549900
+        },
+        {
+            "title": "Track Tow Strap — Red",
+            "cat": "Motorsport",
+            "price": 149900,
+            "compare": 0
+        }
+    ]
+}

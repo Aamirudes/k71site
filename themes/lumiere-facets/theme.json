@@ -1,0 +1,66 @@
+{
+    "id": "lumiere-facets",
+    "name": "Lumiere Facets — 3D Fine Diamond Jewelry",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "watches_jewelry",
+    "category_slot": 2,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "watches_jewelry",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Pure ivory & platinum diamond house with 3D rotating faceted octahedron gem.",
+    "description": "Pure ivory & platinum diamond house with 3D rotating faceted octahedron gem. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "PLATINUM & DIAMONDS",
+    "hero_headline": "PURE BRILLIANCE.",
+    "hero_cta": "DISCOVER JEWELRY",
+    "story_title": "Cut for Eternal Light.",
+    "story_body": "Minimal solitaire rings, fine chains, and luminous studio earrings.",
+    "preview_images": {
+        "desktop": "/themes/lumiere-facets/preview-desktop.webp",
+        "mobile": "/themes/lumiere-facets/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#FAF9F7",
+        "surface": "#FFFFFF",
+        "ink": "#141416",
+        "muted": "#6E727B",
+        "accent": "#9AA3B2",
+        "mode": "light",
+        "scene": "diamond",
+        "heading_font": "Bodoni Moda",
+        "body_font": "Inter",
+        "radius": "0px",
+        "cols": 4
+    },
+    "demo_items": [
+        {
+            "title": "Solitaire Platinum Band",
+            "cat": "Rings",
+            "price": 5499900,
+            "compare": 6299900
+        },
+        {
+            "title": "Marquise Drop Earrings",
+            "cat": "Earrings",
+            "price": 2899900,
+            "compare": 0
+        },
+        {
+            "title": "Floating Pendant Chain",
+            "cat": "Necklaces",
+            "price": 2199900,
+            "compare": 0
+        },
+        {
+            "title": "Pavé Eternity Stacker",
+            "cat": "Rings",
+            "price": 3299900,
+            "compare": 3799900
+        }
+    ]
+}

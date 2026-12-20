@@ -1,0 +1,60 @@
+{
+    "id": "starlight-keepsake",
+    "name": "Starlight Keepsake — 3D Personalized Gifts",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "gifts",
+    "category_slot": 3,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "gifts",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Midnight-sapphire & starlight-gold gift boutique with 3D glowing crystal lantern.",
+    "description": "Midnight-sapphire & starlight-gold gift boutique with 3D glowing crystal lantern. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "ENGRAVED & ILLUMINATED",
+    "hero_headline": "GIFT THE MOMENT.",
+    "hero_cta": "PERSONALIZE NOW",
+    "story_title": "Made Personal, Kept Forever.",
+    "story_body": "Custom engraved lamps, memory frames, and luminous gifts crafted to order.",
+    "preview_images": {
+        "desktop": "/themes/starlight-keepsake/preview-desktop.webp",
+        "mobile": "/themes/starlight-keepsake/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#0A1024",
+        "surface": "#131C3A",
+        "ink": "#E6ECFA",
+        "muted": "#95A5C8",
+        "accent": "#F6C453",
+        "mode": "dark",
+        "scene": "lantern",
+        "heading_font": "Playfair Display",
+        "body_font": "Plus Jakarta Sans",
+        "radius": "18px",
+        "cols": 3
+    },
+    "demo_items": [
+        {
+            "title": "Engraved Crystal Moon Lamp",
+            "cat": "Lamps",
+            "price": 149900,
+            "compare": 219900
+        },
+        {
+            "title": "Custom Star-Map Frame",
+            "cat": "Frames",
+            "price": 129900,
+            "compare": 0
+        },
+        {
+            "title": "Monogrammed Brass Keyring",
+            "cat": "Keepsakes",
+            "price": 69900,
+            "compare": 0
+        }
+    ]
+}

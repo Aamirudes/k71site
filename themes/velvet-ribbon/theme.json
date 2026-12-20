@@ -1,0 +1,66 @@
+{
+    "id": "velvet-ribbon",
+    "name": "Velvet Ribbon — 3D Luxury Hamper House",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "gifts",
+    "category_slot": 2,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "gifts",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Burgundy & champagne-gold gifting house with 3D satin-ribbon floating gift box.",
+    "description": "Burgundy & champagne-gold gifting house with 3D satin-ribbon floating gift box. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "CURATED LUXURY GIFTING",
+    "hero_headline": "WRAPPED IN VELVET.",
+    "hero_cta": "SHOP HAMPERS",
+    "story_title": "Unbox Something Unforgettable.",
+    "story_body": "Weighted keepsake boxes, hand-tied satin ribbons, and personalized notes.",
+    "preview_images": {
+        "desktop": "/themes/velvet-ribbon/preview-desktop.webp",
+        "mobile": "/themes/velvet-ribbon/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#1E0E14",
+        "surface": "#2B161E",
+        "ink": "#FBF5EE",
+        "muted": "#C5ABB3",
+        "accent": "#E0B870",
+        "mode": "dark",
+        "scene": "ribbonbox",
+        "heading_font": "Cormorant Garamond",
+        "body_font": "Inter",
+        "radius": "12px",
+        "cols": 4
+    },
+    "demo_items": [
+        {
+            "title": "Royal Velvet Keepsake Box",
+            "cat": "Hampers",
+            "price": 349900,
+            "compare": 449900
+        },
+        {
+            "title": "Gold-Foil Greeting Trio",
+            "cat": "Stationery",
+            "price": 59900,
+            "compare": 0
+        },
+        {
+            "title": "Celebration Candle Duo",
+            "cat": "Home",
+            "price": 189900,
+            "compare": 249900
+        },
+        {
+            "title": "Midnight Truffle Hamper",
+            "cat": "Gourmet",
+            "price": 219900,
+            "compare": 0
+        }
+    ]
+}

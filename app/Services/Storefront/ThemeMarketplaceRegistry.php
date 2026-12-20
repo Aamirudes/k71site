@@ -830,6 +830,80 @@ class ThemeMarketplaceRegistry
             ],
         ];
 
+        $studio3dIds = [
+            'kairo-ember', 'saffron-table', 'matcha-atelier',
+            'apex-turbo', 'aero-foundry', 'chrome-garage',
+            'monolith-audio', 'prism-optics',
+            'velvet-ribbon', 'starlight-keepsake',
+            'obsidian-scent', 'petal-serum', 'amber-apothecary',
+            'brutalist-loft', 'nordic-timber', 'sculpt-form',
+            'chronos-tourbillon', 'lumiere-facets', 'solstice-gold',
+        ];
+        foreach ($studio3dIds as $idx => $sid) {
+            $m = $this->loadThemeJson($sid);
+            if (empty($m)) continue;
+            $tok = $m['design_tokens'] ?? [];
+            $themes[$sid] = [
+                'id' => $sid,
+                'slug' => $sid,
+                'name' => $m['name'] ?? ucfirst($sid),
+                'category' => $m['category'] ?? 'general',
+                'category_slot' => (int) ($m['category_slot'] ?? 1),
+                'compatible_categories' => $m['compatible_categories'] ?? ['general'],
+                'design_attributes' => [
+                    'Three.js 3D Scene',
+                    ucfirst((string) ($tok['mode'] ?? 'dark')) . ' Studio',
+                    (string) ($tok['heading_font'] ?? 'Display Type'),
+                    'Custom PDP',
+                    'Full Customizer',
+                ],
+                'tagline' => $m['tagline'] ?? '',
+                'description' => $m['description'] ?? '',
+                'version' => $m['version'] ?? '1.0.0',
+                'is_free' => (bool) ($m['is_free_by_default'] ?? true),
+                'price_paise' => (int) ($m['default_price_paise'] ?? 349900),
+                'implementation_status' => 'ready',
+                'qa_verified' => true,
+                'is_featured' => true,
+                'sort_order' => 13 + $idx,
+                'preview_thumbnail' => "/themes/{$sid}/preview-desktop.webp",
+                'preview_mobile' => "/themes/{$sid}/preview-mobile.webp",
+                'palette' => [
+                    'accent' => strtolower((string) ($tok['accent'] ?? '#d4af37')),
+                    'bg' => strtolower((string) ($tok['bg'] ?? '#0b0b0d')),
+                    'surface' => strtolower((string) ($tok['surface'] ?? '#16161a')),
+                    'text' => strtolower((string) ($tok['ink'] ?? '#ffffff')),
+                ],
+                'typography' => [
+                    'heading_font' => $tok['heading_font'] ?? 'Cormorant Garamond',
+                    'body_font' => $tok['body_font'] ?? 'Inter',
+                ],
+                'layout' => [
+                    'page_architecture' => "{$sid}-3d-studio",
+                    'structural_variant' => $tok['scene'] ?? 'torus',
+                    'header_template' => 'k3d-glass-header',
+                    'hero_template' => 'k3d-hero-stage',
+                    'card_template' => 'k3d-card',
+                    'pdp_template' => 'k3d-pdp',
+                    'pdp_architecture' => 'k3d-pdp',
+                    'footer_template' => 'k3d-footer',
+                    'default_columns' => (int) ($tok['cols'] ?? 4),
+                    'card_aspect' => '4/5',
+                ],
+                'motion' => [
+                    'profile' => 'threejs-procedural-scene',
+                    'choreography' => 'k3d-studio-reveal',
+                    'depth_3d' => 'threejs-' . ($tok['scene'] ?? 'torus'),
+                ],
+                'default_sections' => [
+                    ['type' => 'hero', 'enabled' => true, 'title' => $m['hero_headline'] ?? '3D Hero', 'style' => 'k3d-hero'],
+                    ['type' => 'product_grid', 'enabled' => true, 'title' => 'Signature Pieces', 'style' => 'k3d-grid'],
+                    ['type' => 'editorial_feature', 'enabled' => true, 'title' => $m['story_title'] ?? 'Craft', 'style' => 'k3d-story'],
+                ],
+                'manifest_data' => $m,
+            ];
+        }
+
         return $this->cachedNewThemes = $themes;
     }
 
@@ -1486,6 +1560,35 @@ class ThemeMarketplaceRegistry
                     'final_subtitle' => $str('final_subtitle', 'Find the pair that moves with you.', 120),
                     'final_cta' => $str('final_cta', 'SHOP ALL FOOTWEAR', 32),
                     'accent_lime' => preg_match('/^#[0-9a-fA-F]{6}$/', $lime) ? strtoupper($lime) : '#D4FF2B',
+                    'animation_intensity' => in_array($intensity, ['cinematic', 'subtle', 'minimal'], true) ? $intensity : 'cinematic',
+                ],
+            ];
+        }
+
+        $studio3dIds = [
+            'kairo-ember', 'saffron-table', 'matcha-atelier',
+            'apex-turbo', 'aero-foundry', 'chrome-garage',
+            'monolith-audio', 'prism-optics',
+            'velvet-ribbon', 'starlight-keepsake',
+            'obsidian-scent', 'petal-serum', 'amber-apothecary',
+            'brutalist-loft', 'nordic-timber', 'sculpt-form',
+            'chronos-tourbillon', 'lumiere-facets', 'solstice-gold',
+        ];
+        if (in_array($themeId, $studio3dIds, true)) {
+            $raw = is_array($rawSettings[$themeId] ?? null) ? $rawSettings[$themeId] : [];
+            $m = $this->loadThemeJson($themeId);
+            $defAccent = (string) ($m['design_tokens']['accent'] ?? '#D4AF37');
+            $accent = trim((string) ($raw['accent_color'] ?? $defAccent));
+            $intensity = trim((string) ($raw['animation_intensity'] ?? 'cinematic'));
+            $str = fn (string $k, string $def, int $max = 140) => mb_substr(trim(strip_tags((string) ($raw[$k] ?? $def))), 0, $max);
+            return [
+                $themeId => [
+                    'eyebrow' => $str('eyebrow', (string) ($m['eyebrow'] ?? 'FLAGSHIP 3D'), 50),
+                    'hero_headline' => $str('hero_headline', (string) ($m['hero_headline'] ?? strtoupper($themeId)), 60),
+                    'hero_subtitle' => $str('hero_subtitle', (string) ($m['tagline'] ?? ''), 180),
+                    'hero_cta' => $str('hero_cta', (string) ($m['hero_cta'] ?? 'EXPLORE'), 32),
+                    'hero_image' => $this->sanitizeSafeMediaUrl((string) ($raw['hero_image'] ?? '')),
+                    'accent_color' => preg_match('/^#[0-9a-fA-F]{6}$/', $accent) ? strtoupper($accent) : $defAccent,
                     'animation_intensity' => in_array($intensity, ['cinematic', 'subtle', 'minimal'], true) ? $intensity : 'cinematic',
                 ],
             ];

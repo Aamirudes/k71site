@@ -1,0 +1,60 @@
+{
+    "id": "obsidian-scent",
+    "name": "Obsidian Scent — 3D Haute Parfumerie",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "beauty",
+    "category_slot": 1,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "beauty",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Monochrome haute parfumerie with 3D floating sculptural glass flacon.",
+    "description": "Monochrome haute parfumerie with 3D floating sculptural glass flacon. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "EXTRAIT DE PARFUM",
+    "hero_headline": "SKIN & SHADOW.",
+    "hero_cta": "DISCOVER SCENTS",
+    "story_title": "Rare Notes. Slow Maceration.",
+    "story_body": "Concentrated botanical extracts bottled in weighted smoked architectural glass.",
+    "preview_images": {
+        "desktop": "/themes/obsidian-scent/preview-desktop.webp",
+        "mobile": "/themes/obsidian-scent/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#0A0909",
+        "surface": "#151312",
+        "ink": "#FAF8F5",
+        "muted": "#9D968D",
+        "accent": "#D8C7B2",
+        "mode": "dark",
+        "scene": "flacon",
+        "heading_font": "Bodoni Moda",
+        "body_font": "Inter",
+        "radius": "0px",
+        "cols": 3
+    },
+    "demo_items": [
+        {
+            "title": "No. 01 Smoked Oud — 100ml",
+            "cat": "Extrait",
+            "price": 799900,
+            "compare": 949900
+        },
+        {
+            "title": "No. 04 White Vetiver — 50ml",
+            "cat": "Parfum",
+            "price": 489900,
+            "compare": 0
+        },
+        {
+            "title": "Discovery Vial Archive",
+            "cat": "Sets",
+            "price": 149900,
+            "compare": 0
+        }
+    ]
+}

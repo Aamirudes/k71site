@@ -202,7 +202,7 @@ class ThemeMarketplaceController extends Controller
         }
 
         $cleanId = strtolower(trim($themeId));
-        $payload = $request->except(['_token', 'publish_now', 'look_files', 'aurora_hero_file', 'scarf_hero_file', 'tech_galaxy_hero_file', 'giftshop_hero_file', 'libas_hero_file', 'walfredo_hero_file', 'patike_hero_file', 'infinity_hero_file', 'atelier_motion_hero_file', 'atelier_motion_campaign_file', 'sole_motion_hero_file']);
+        $payload = $request->except(['_token', 'publish_now', 'look_files', 'aurora_hero_file', 'scarf_hero_file', 'tech_galaxy_hero_file', 'giftshop_hero_file', 'libas_hero_file', 'walfredo_hero_file', 'patike_hero_file', 'infinity_hero_file', 'atelier_motion_hero_file', 'atelier_motion_campaign_file', 'sole_motion_hero_file', 'studio_hero_file']);
 
         // Handle optional transparent PNG/WebP model cutout uploads per Odaline look slot (0..7)
         if ($cleanId === 'odaline' && $request->hasFile('look_files')) {
@@ -347,6 +347,20 @@ class ThemeMarketplaceController extends Controller
                     $storedPath = $file->store("vendors/{$vendor->id}/themes/sole-motion", 'public');
                     if ($storedPath) {
                         $payload['theme_settings']['sole-motion']['hero_image'] = '/storage/' . ltrim($storedPath, '/');
+                    }
+                }
+            }
+        }
+
+        // Handle Studio 3D hero photo upload for all 19 category-completing themes
+        if ($request->hasFile('studio_hero_file') && preg_match('/^[a-z0-9-]+$/', $cleanId)) {
+            $file = $request->file('studio_hero_file');
+            if ($file && $file->isValid()) {
+                $ext = strtolower($file->getClientOriginalExtension() ?: 'webp');
+                if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                    $storedPath = $file->store("vendors/{$vendor->id}/themes/{$cleanId}", 'public');
+                    if ($storedPath) {
+                        $payload['theme_settings'][$cleanId]['hero_image'] = '/storage/' . ltrim($storedPath, '/');
                     }
                 }
             }

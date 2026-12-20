@@ -1,0 +1,60 @@
+{
+    "id": "solstice-gold",
+    "name": "Solstice Gold — 3D High Jewelry Atelier",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "watches_jewelry",
+    "category_slot": 3,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "watches_jewelry",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Warm espresso & solstice-gold jewelry atelier with 3D orbital golden halos.",
+    "description": "Warm espresso & solstice-gold jewelry atelier with 3D orbital golden halos. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "WARM GOLD ATELIER",
+    "hero_headline": "CAST IN RADIANCE.",
+    "hero_cta": "SHOP GOLD",
+    "story_title": "Sculpted Warmth in Metal.",
+    "story_body": "Hand-burnished cuffs, signet rings, and heirloom pendants crafted in warm gold tones.",
+    "preview_images": {
+        "desktop": "/themes/solstice-gold/preview-desktop.webp",
+        "mobile": "/themes/solstice-gold/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#18110C",
+        "surface": "#241A13",
+        "ink": "#FDF6EC",
+        "muted": "#B9A48B",
+        "accent": "#E5B567",
+        "mode": "dark",
+        "scene": "solstice",
+        "heading_font": "Playfair Display",
+        "body_font": "Inter",
+        "radius": "10px",
+        "cols": 3
+    },
+    "demo_items": [
+        {
+            "title": "Solstice Hammered Cuff",
+            "cat": "Bracelets",
+            "price": 1899900,
+            "compare": 2299900
+        },
+        {
+            "title": "Heirloom Signet Ring",
+            "cat": "Rings",
+            "price": 1499900,
+            "compare": 0
+        },
+        {
+            "title": "Sunburst Medallion Chain",
+            "cat": "Necklaces",
+            "price": 2499900,
+            "compare": 0
+        }
+    ]
+}

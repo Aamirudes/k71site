@@ -1,0 +1,60 @@
+{
+    "id": "sculpt-form",
+    "name": "Sculpt Form — 3D Gallery Objects Store",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "furniture",
+    "category_slot": 3,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "furniture",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Dark museum design-object gallery with 3D travertine torus on pedestal.",
+    "description": "Dark museum design-object gallery with 3D travertine torus on pedestal. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "COLLECTIBLE DESIGN",
+    "hero_headline": "OBJECT AS ART.",
+    "hero_cta": "VIEW GALLERY",
+    "story_title": "Curated Spatial Anchors.",
+    "story_body": "Limited ceramic vessels, marble bookends, and sculpted gallery editions.",
+    "preview_images": {
+        "desktop": "/themes/sculpt-form/preview-desktop.webp",
+        "mobile": "/themes/sculpt-form/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#121211",
+        "surface": "#1C1B19",
+        "ink": "#F5F3EF",
+        "muted": "#9E9990",
+        "accent": "#C9B79C",
+        "mode": "dark",
+        "scene": "museumtorus",
+        "heading_font": "Cormorant Garamond",
+        "body_font": "Inter",
+        "radius": "4px",
+        "cols": 3
+    },
+    "demo_items": [
+        {
+            "title": "Ribbed Ceramic Vessel",
+            "cat": "Vessels",
+            "price": 649900,
+            "compare": 799900
+        },
+        {
+            "title": "Travertine Arch Bookends",
+            "cat": "Objects",
+            "price": 429900,
+            "compare": 0
+        },
+        {
+            "title": "Brushed Bronze Bowl",
+            "cat": "Tabletop",
+            "price": 899900,
+            "compare": 0
+        }
+    ]
+}

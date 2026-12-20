@@ -1,0 +1,60 @@
+{
+    "id": "chronos-tourbillon",
+    "name": "Chronos Tourbillon — 3D Watch Maison",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "watches_jewelry",
+    "category_slot": 1,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "watches_jewelry",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Gunmetal & 24k gold watch maison with 3D interlocking horology tourbillon rings.",
+    "description": "Gunmetal & 24k gold watch maison with 3D interlocking horology tourbillon rings. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "FINE HOROLOGY",
+    "hero_headline": "TIMELESS PRECISION.",
+    "hero_cta": "EXPLORE TIMEPIECES",
+    "story_title": "Every Second Calibrated.",
+    "story_body": "Sapphire crystals, automatic calibres, and hand-stitched alligator-grain straps.",
+    "preview_images": {
+        "desktop": "/themes/chronos-tourbillon/preview-desktop.webp",
+        "mobile": "/themes/chronos-tourbillon/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#08090C",
+        "surface": "#12141A",
+        "ink": "#EEF0F3",
+        "muted": "#8A92A0",
+        "accent": "#D4AF37",
+        "mode": "dark",
+        "scene": "tourbillon",
+        "heading_font": "Cinzel",
+        "body_font": "Inter",
+        "radius": "2px",
+        "cols": 3
+    },
+    "demo_items": [
+        {
+            "title": "Calibre 09 Skeleton Auto",
+            "cat": "Automatic",
+            "price": 6499900,
+            "compare": 7499900
+        },
+        {
+            "title": "Midnight Chronograph 40mm",
+            "cat": "Chrono",
+            "price": 4299900,
+            "compare": 0
+        },
+        {
+            "title": "Saffiano Watch Travel Roll",
+            "cat": "Straps",
+            "price": 599900,
+            "compare": 0
+        }
+    ]
+}

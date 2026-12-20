@@ -1,0 +1,66 @@
+{
+    "id": "nordic-timber",
+    "name": "Nordic Timber — 3D Oak & Sage Living",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "furniture",
+    "category_slot": 2,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "furniture",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Birch & sage Nordic home storefront with 3D floating oak slat pavilion.",
+    "description": "Birch & sage Nordic home storefront with 3D floating oak slat pavilion. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "WARM SCANDINAVIAN HOME",
+    "hero_headline": "QUIET TIMBER.",
+    "hero_cta": "SHOP LIVING",
+    "story_title": "Crafted for Slow Mornings.",
+    "story_body": "Natural oak joinery, woven linen cushions, and soft ambient fixtures.",
+    "preview_images": {
+        "desktop": "/themes/nordic-timber/preview-desktop.webp",
+        "mobile": "/themes/nordic-timber/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#F6F3EE",
+        "surface": "#FFFFFF",
+        "ink": "#2B251F",
+        "muted": "#736A60",
+        "accent": "#6A7B63",
+        "mode": "light",
+        "scene": "slats",
+        "heading_font": "Fraunces",
+        "body_font": "DM Sans",
+        "radius": "16px",
+        "cols": 4
+    },
+    "demo_items": [
+        {
+            "title": "Solid Oak Slatted Bench",
+            "cat": "Seating",
+            "price": 1899900,
+            "compare": 2299900
+        },
+        {
+            "title": "Bouclé Accent Cushion",
+            "cat": "Textiles",
+            "price": 249900,
+            "compare": 0
+        },
+        {
+            "title": "Ash Wood Dining Chair",
+            "cat": "Dining",
+            "price": 1299900,
+            "compare": 0
+        },
+        {
+            "title": "Paper Lantern Pendant",
+            "cat": "Lighting",
+            "price": 549900,
+            "compare": 699900
+        }
+    ]
+}

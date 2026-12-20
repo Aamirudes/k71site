@@ -1,0 +1,60 @@
+{
+    "id": "prism-optics",
+    "name": "Prism Optics — 3D Camera & Optics Lab",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "electronics",
+    "category_slot": 3,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "electronics",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Crisp silver-cobalt camera & optics store with 3D refractive glass octahedron prism.",
+    "description": "Crisp silver-cobalt camera & optics store with 3D refractive glass octahedron prism. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "IMAGING & OPTICS",
+    "hero_headline": "LIGHT, REFRACTED.",
+    "hero_cta": "EXPLORE GEAR",
+    "story_title": "Optical Clarity First.",
+    "story_body": "Prime glass, precision tripods, and protective carry systems for creators.",
+    "preview_images": {
+        "desktop": "/themes/prism-optics/preview-desktop.webp",
+        "mobile": "/themes/prism-optics/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#F4F6FA",
+        "surface": "#FFFFFF",
+        "ink": "#0F172A",
+        "muted": "#5C6B82",
+        "accent": "#2563EB",
+        "mode": "light",
+        "scene": "prism",
+        "heading_font": "Outfit",
+        "body_font": "Inter",
+        "radius": "14px",
+        "cols": 3
+    },
+    "demo_items": [
+        {
+            "title": "35mm f/1.8 Prime Lens",
+            "cat": "Lenses",
+            "price": 2899900,
+            "compare": 3399900
+        },
+        {
+            "title": "Carbon Travel Tripod",
+            "cat": "Supports",
+            "price": 1199900,
+            "compare": 0
+        },
+        {
+            "title": "Weatherproof Camera Sling",
+            "cat": "Bags",
+            "price": 649900,
+            "compare": 0
+        }
+    ]
+}

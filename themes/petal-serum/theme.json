@@ -1,0 +1,66 @@
+{
+    "id": "petal-serum",
+    "name": "Petal Serum — 3D Botanical Skincare",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "beauty",
+    "category_slot": 2,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "beauty",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Blush-porcelain skincare boutique with 3D translucent floating serum droplets.",
+    "description": "Blush-porcelain skincare boutique with 3D translucent floating serum droplets. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "CLEAN SKINCARE LAB",
+    "hero_headline": "GLOW IN STILLNESS.",
+    "hero_cta": "SHOP ROUTINE",
+    "story_title": "Barrier-First Formulations.",
+    "story_body": "Minimalist serums, soft emulsions, and soothing daily cleansers.",
+    "preview_images": {
+        "desktop": "/themes/petal-serum/preview-desktop.webp",
+        "mobile": "/themes/petal-serum/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#FBF4F2",
+        "surface": "#FFFFFF",
+        "ink": "#2A1F1F",
+        "muted": "#7C6867",
+        "accent": "#C87D7B",
+        "mode": "light",
+        "scene": "droplets",
+        "heading_font": "Instrument Serif",
+        "body_font": "Plus Jakarta Sans",
+        "radius": "24px",
+        "cols": 4
+    },
+    "demo_items": [
+        {
+            "title": "Rosehip Dew Serum",
+            "cat": "Serums",
+            "price": 169900,
+            "compare": 219900
+        },
+        {
+            "title": "Silk Ceramide Cloud Cream",
+            "cat": "Moisturizer",
+            "price": 149900,
+            "compare": 0
+        },
+        {
+            "title": "Chamomile Balm Cleanser",
+            "cat": "Cleansers",
+            "price": 99900,
+            "compare": 0
+        },
+        {
+            "title": "Peptide Lip Treatment",
+            "cat": "Lips",
+            "price": 69900,
+            "compare": 89900
+        }
+    ]
+}

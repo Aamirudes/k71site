@@ -1,0 +1,78 @@
+{
+    "id": "kairo-ember",
+    "name": "Kairo Ember — 3D Omakase & Flame Kitchen",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "food",
+    "category_slot": 1,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "food",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Obsidian omakase & open-fire dining storefront with 3D ember torus-knot particles.",
+    "description": "Obsidian omakase & open-fire dining storefront with 3D ember torus-knot particles. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "FIRE · WOOD · CRAFT",
+    "hero_headline": "CHARRED TO PERFECTION.",
+    "hero_cta": "ORDER THE MENU",
+    "story_title": "Smoke, Heat & Precision.",
+    "story_body": "Every course is timed over live embers and served straight from our kitchen counter.",
+    "preview_images": {
+        "desktop": "/themes/kairo-ember/preview-desktop.webp",
+        "mobile": "/themes/kairo-ember/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#0C0806",
+        "surface": "#17100C",
+        "ink": "#F3E7D4",
+        "muted": "#B09D87",
+        "accent": "#FF6A1A",
+        "mode": "dark",
+        "scene": "ember",
+        "heading_font": "Cormorant Garamond",
+        "body_font": "Inter",
+        "radius": "4px",
+        "cols": 3
+    },
+    "demo_items": [
+        {
+            "title": "Smoked Wagyu Bao Box",
+            "cat": "Signature",
+            "price": 129000,
+            "compare": 159000
+        },
+        {
+            "title": "Charcoal Ramen Bowl",
+            "cat": "Hot Bowls",
+            "price": 69000,
+            "compare": 0
+        },
+        {
+            "title": "Yuzu Glazed Skewers",
+            "cat": "Grill",
+            "price": 84000,
+            "compare": 0
+        },
+        {
+            "title": "Black Sesame Mochi Set",
+            "cat": "Dessert",
+            "price": 52000,
+            "compare": 68000
+        },
+        {
+            "title": "Miso Butter Corn",
+            "cat": "Sides",
+            "price": 42000,
+            "compare": 0
+        },
+        {
+            "title": "Ember Feast for Two",
+            "cat": "Combos",
+            "price": 249000,
+            "compare": 299000
+        }
+    ]
+}

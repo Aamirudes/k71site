@@ -938,6 +938,54 @@
                         </div>
                     </div>
                 </div>
+
+            @else
+                @php
+                    $k3dManifest = app(\App\Services\Storefront\ThemeMarketplaceRegistry::class)->getManifest($themeId) ?? [];
+                    $k3dSaved = $config['theme_settings'][$themeId] ?? [];
+                    $k3dDefAccent = $k3dManifest['design_tokens']['accent'] ?? '#D4AF37';
+                @endphp
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-base font-extrabold text-slate-900">{{ $k3dManifest['name'] ?? $themeId }} · 3D Studio Customizer</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Customize your hero headline, featured image, accent color, and Three.js 3D motion intensity.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Eyebrow Label</label>
+                            <input type="text" name="theme_settings[{{ $themeId }}][eyebrow]" value="{{ $k3dSaved['eyebrow'] ?? ($k3dManifest['eyebrow'] ?? 'FLAGSHIP 3D') }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Headline</label>
+                            <input type="text" name="theme_settings[{{ $themeId }}][hero_headline]" value="{{ $k3dSaved['hero_headline'] ?? ($k3dManifest['hero_headline'] ?? '') }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Subtitle</label>
+                            <input type="text" name="theme_settings[{{ $themeId }}][hero_subtitle]" value="{{ $k3dSaved['hero_subtitle'] ?? ($k3dManifest['tagline'] ?? '') }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero CTA Button</label>
+                            <input type="text" name="theme_settings[{{ $themeId }}][hero_cta]" value="{{ $k3dSaved['hero_cta'] ?? ($k3dManifest['hero_cta'] ?? 'EXPLORE') }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Upload Featured Hero Photo</label>
+                            <input type="file" name="studio_hero_file" accept=".jpg,.jpeg,.png,.webp" class="w-full text-xs text-slate-600">
+                            <input type="hidden" name="theme_settings[{{ $themeId }}][hero_image]" value="{{ $k3dSaved['hero_image'] ?? '' }}">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Accent Color</label>
+                            <input type="color" name="theme_settings[{{ $themeId }}][accent_color]" value="{{ $k3dSaved['accent_color'] ?? $k3dDefAccent }}" class="h-11 w-24 p-1 rounded-xl border border-slate-200 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">3D Motion Intensity</label>
+                            <select name="theme_settings[{{ $themeId }}][animation_intensity]" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                                <option value="cinematic" {{ ($k3dSaved['animation_intensity'] ?? 'cinematic') === 'cinematic' ? 'selected' : '' }}>Cinematic</option>
+                                <option value="subtle" {{ ($k3dSaved['animation_intensity'] ?? 'cinematic') === 'subtle' ? 'selected' : '' }}>Subtle</option>
+                                <option value="minimal" {{ ($k3dSaved['animation_intensity'] ?? 'cinematic') === 'minimal' ? 'selected' : '' }}>Minimal (No 3D)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
             @endif
 
             {{-- Sticky Save / Publish Bar --}}

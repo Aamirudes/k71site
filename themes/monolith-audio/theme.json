@@ -1,0 +1,66 @@
+{
+    "id": "monolith-audio",
+    "name": "Monolith Audio — 3D Studio Hi-Fi Store",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "electronics",
+    "category_slot": 2,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "electronics",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Braun-inspired matte studio hi-fi storefront with 3D live equalizer waveform bars.",
+    "description": "Braun-inspired matte studio hi-fi storefront with 3D live equalizer waveform bars. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "ACOUSTIC ARCHITECTURE",
+    "hero_headline": "PURE SIGNAL.",
+    "hero_cta": "SHOP AUDIO",
+    "story_title": "Zero Noise. Full Presence.",
+    "story_body": "Reference monitors, tactile rotary amps, and wireless studio headphones.",
+    "preview_images": {
+        "desktop": "/themes/monolith-audio/preview-desktop.webp",
+        "mobile": "/themes/monolith-audio/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#0B0B0D",
+        "surface": "#16161A",
+        "ink": "#ECEEF0",
+        "muted": "#8E929B",
+        "accent": "#FF5A1F",
+        "mode": "dark",
+        "scene": "waveform",
+        "heading_font": "Space Grotesk",
+        "body_font": "Inter",
+        "radius": "6px",
+        "cols": 4
+    },
+    "demo_items": [
+        {
+            "title": "Studio Reference Headset",
+            "cat": "Headphones",
+            "price": 1899900,
+            "compare": 2299900
+        },
+        {
+            "title": "Desktop DAC Amplifier",
+            "cat": "Amps",
+            "price": 1249900,
+            "compare": 0
+        },
+        {
+            "title": "Braided Balanced Cable",
+            "cat": "Cables",
+            "price": 219900,
+            "compare": 0
+        },
+        {
+            "title": "Bookshelf Monitor Pair",
+            "cat": "Speakers",
+            "price": 3499900,
+            "compare": 3999900
+        }
+    ]
+}

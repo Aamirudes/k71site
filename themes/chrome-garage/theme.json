@@ -1,0 +1,66 @@
+{
+    "id": "chrome-garage",
+    "name": "Chrome Garage — 3D Custom Moto House",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "automotive",
+    "category_slot": 3,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "automotive",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Brushed-brass custom motorcycle & gear shop with 3D perspective horizon grid.",
+    "description": "Brushed-brass custom motorcycle & gear shop with 3D perspective horizon grid. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "BESPOKE MOTO WORKSHOP",
+    "hero_headline": "CHROME & GRIT.",
+    "hero_cta": "SHOP GARAGE",
+    "story_title": "Forged for the Open Road.",
+    "story_body": "Heavyweight riding gear, leather tool rolls, and polished billet components.",
+    "preview_images": {
+        "desktop": "/themes/chrome-garage/preview-desktop.webp",
+        "mobile": "/themes/chrome-garage/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#11100E",
+        "surface": "#1C1915",
+        "ink": "#F4EFE6",
+        "muted": "#9E9384",
+        "accent": "#D4A14B",
+        "mode": "dark",
+        "scene": "chromehorizon",
+        "heading_font": "Cinzel",
+        "body_font": "Inter",
+        "radius": "4px",
+        "cols": 4
+    },
+    "demo_items": [
+        {
+            "title": "Waxed Canvas Tool Roll",
+            "cat": "Luggage",
+            "price": 389900,
+            "compare": 489900
+        },
+        {
+            "title": "Brass Bar-End Mirrors",
+            "cat": "Hardware",
+            "price": 429900,
+            "compare": 0
+        },
+        {
+            "title": "Full-Grain Riding Gloves",
+            "cat": "Gear",
+            "price": 299900,
+            "compare": 0
+        },
+        {
+            "title": "Matte Open-Face Helmet",
+            "cat": "Helmets",
+            "price": 699900,
+            "compare": 849900
+        }
+    ]
+}

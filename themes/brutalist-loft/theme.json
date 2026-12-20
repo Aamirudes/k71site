@@ -1,0 +1,60 @@
+{
+    "id": "brutalist-loft",
+    "name": "Brutalist Loft — 3D Architectural Furniture",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "furniture",
+    "category_slot": 1,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "furniture",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Swiss travertine & clay furniture showroom with 3D stacked concrete monoliths.",
+    "description": "Swiss travertine & clay furniture showroom with 3D stacked concrete monoliths. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "ARCHITECTURAL LIVING",
+    "hero_headline": "MASS & LIGHT.",
+    "hero_cta": "EXPLORE OBJECTS",
+    "story_title": "Form Follows Permanence.",
+    "story_body": "Solid stone tables, sculptural seating, and gallery lighting for bold interiors.",
+    "preview_images": {
+        "desktop": "/themes/brutalist-loft/preview-desktop.webp",
+        "mobile": "/themes/brutalist-loft/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#EAE6DF",
+        "surface": "#F4F1EC",
+        "ink": "#1D1D1B",
+        "muted": "#65625A",
+        "accent": "#B85C38",
+        "mode": "light",
+        "scene": "monoliths",
+        "heading_font": "Syne",
+        "body_font": "Inter",
+        "radius": "0px",
+        "cols": 3
+    },
+    "demo_items": [
+        {
+            "title": "Cast Concrete Plinth Table",
+            "cat": "Tables",
+            "price": 2499900,
+            "compare": 2999900
+        },
+        {
+            "title": "Low Steel Lounge Chair",
+            "cat": "Seating",
+            "price": 3899900,
+            "compare": 0
+        },
+        {
+            "title": "Travertine Cylinder Lamp",
+            "cat": "Lighting",
+            "price": 1199900,
+            "compare": 0
+        }
+    ]
+}

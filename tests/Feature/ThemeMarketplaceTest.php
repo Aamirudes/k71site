@@ -75,9 +75,13 @@ class ThemeMarketplaceTest extends TestCase
         $this->assertArrayHasKey('infinity', $all);
         $this->assertArrayHasKey('atelier-motion', $all);
         $this->assertArrayHasKey('sole-motion', $all);
-        $this->assertEquals(12, StorefrontTheme::count());
+        $this->assertEquals(31, StorefrontTheme::count());
 
         $shelves = $registry->getCategoryShelves();
+        foreach ($shelves as $slug => $shelf) {
+            $this->assertEquals(0, $shelf['remaining_slots'], "Category {$slug} still has empty slots");
+            $this->assertGreaterThanOrEqual(3, $shelf['active_count'], "Category {$slug} below target");
+        }
         $this->assertEquals(3, $shelves['clothing']['target_count']);
         $this->assertEquals(6, $shelves['clothing']['active_count']);
         $clothingIds = array_column($shelves['clothing']['themes'], 'id');
@@ -89,11 +93,11 @@ class ThemeMarketplaceTest extends TestCase
         $this->assertEquals(['scarf', 'walfredo', 'infinity', 'sole-motion'], $footwearIds);
 
         $this->assertEquals(3, $shelves['electronics']['target_count']);
-        $this->assertEquals(1, $shelves['electronics']['active_count']);
+        $this->assertEquals(3, $shelves['electronics']['active_count']);
         $this->assertEquals('tech-galaxy', $shelves['electronics']['themes'][0]['id']);
 
         $this->assertEquals(3, $shelves['gifts']['target_count']);
-        $this->assertEquals(1, $shelves['gifts']['active_count']);
+        $this->assertEquals(3, $shelves['gifts']['active_count']);
         $this->assertEquals('giftshop', $shelves['gifts']['themes'][0]['id']);
     }
 

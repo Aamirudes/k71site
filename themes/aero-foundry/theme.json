@@ -1,0 +1,60 @@
+{
+    "id": "aero-foundry",
+    "name": "Aero Foundry — 3D EV & Precision Auto",
+    "version": "1.0.0",
+    "author": "K71 3D Studio",
+    "category": "automotive",
+    "category_slot": 2,
+    "category_target_count": 3,
+    "compatible_categories": [
+        "automotive",
+        "general"
+    ],
+    "price_tier": "Premium",
+    "is_free_by_default": true,
+    "default_price_paise": 349900,
+    "tagline": "Titanium-cyan EV & automotive lab with 3D rotating machined brake rotor.",
+    "description": "Titanium-cyan EV & automotive lab with 3D rotating machined brake rotor. Complete Three.js 3D hero scene, custom typography, responsive catalog, and dedicated PDP.",
+    "eyebrow": "PRECISION MOBILITY",
+    "hero_headline": "ENGINEERED FORWARD.",
+    "hero_cta": "BROWSE HARDWARE",
+    "story_title": "Silent Power, Sharp Lines.",
+    "story_body": "Upgrades machined to tight tolerances for modern electric and touring vehicles.",
+    "preview_images": {
+        "desktop": "/themes/aero-foundry/preview-desktop.webp",
+        "mobile": "/themes/aero-foundry/preview-mobile.webp"
+    },
+    "design_tokens": {
+        "bg": "#0D1117",
+        "surface": "#151B24",
+        "ink": "#F8FAFC",
+        "muted": "#8B9BB0",
+        "accent": "#38BDF8",
+        "mode": "dark",
+        "scene": "rotor",
+        "heading_font": "Space Grotesk",
+        "body_font": "Inter",
+        "radius": "8px",
+        "cols": 3
+    },
+    "demo_items": [
+        {
+            "title": "CNC Wheel Spacer Kit",
+            "cat": "Chassis",
+            "price": 749900,
+            "compare": 899900
+        },
+        {
+            "title": "MagSafe Dash Console Mount",
+            "cat": "Cockpit",
+            "price": 269900,
+            "compare": 0
+        },
+        {
+            "title": "Ceramic Coating Studio Kit",
+            "cat": "Care",
+            "price": 419900,
+            "compare": 529900
+        }
+    ]
+}
