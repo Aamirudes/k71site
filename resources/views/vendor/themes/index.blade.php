@@ -132,7 +132,7 @@
                                 {{-- Actions Footer --}}
                                 <div class="px-5 pb-5 pt-3 border-t border-slate-100 space-y-2.5">
                                     <div class="grid grid-cols-2 gap-2">
-                                        <a href="{{ $vendor->storefrontUrl(['preview' => 1, 'preview_theme' => $tid]) }}"
+                                        <a href="{{ app(\App\Services\Storefront\ThemeMarketplaceService::class)->buildSignedPreviewUrl($vendor, $tid) }}"
                                            target="_blank"
                                            rel="noopener"
                                            class="inline-flex items-center justify-center px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition">

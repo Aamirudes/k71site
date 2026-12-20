@@ -145,8 +145,18 @@ class StorefrontController extends Controller
             abort(404);
         }
 
-        // Check if viewing draft preview (permitted if owner is logged in or admin)
-        $isPreview = $request->boolean('preview') && auth()->check() && (auth()->user()->vendor?->id === $vendor->id || auth()->user()->hasRole('admin'));
+        // Check if viewing draft preview (permitted if owner/admin is logged in OR signed preview token matches)
+        $hasAuthPreview = $request->boolean('preview') && auth()->check() && (auth()->user()->vendor?->id === $vendor->id || auth()->user()->hasRole('admin'));
+        $hasSignedPreview = false;
+        if ($request->boolean('preview') && $request->filled('preview_theme') && $request->filled('preview_sig')) {
+            $hasSignedPreview = app(\App\Services\Storefront\ThemeMarketplaceService::class)->isValidPreviewSignature(
+                $vendor,
+                (string) $request->input('preview_theme'),
+                $request->input('preview_exp'),
+                $request->input('preview_sig')
+            );
+        }
+        $isPreview = $hasAuthPreview || $hasSignedPreview;
         $isServiceWebsite = $vendor->isServices();
 
         if ($isServiceWebsite && $vendor->website_status === 'draft' && !in_array($vendor->status, ['suspended', 'closed'], true) && $vendor->verification_status !== 'rejected' && !$isPreview) {

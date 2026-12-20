@@ -9,7 +9,7 @@
     $wfSettings = $config['theme_settings']['walfredo'] ?? app(\App\Services\Storefront\Themes\WalfredoThemeService::class)->getDefaultSettings();
     $odDemo = app(\App\Services\Storefront\Themes\OdalineLookbookService::class)->getDemoData();
     $odConfiguredLooks = is_array($odSettings['looks'] ?? null) ? $odSettings['looks'] : [];
-    $nextTabPreviewUrl = $vendor->storefrontUrl(['preview' => 1, 'preview_theme' => $themeId]);
+    $nextTabPreviewUrl = app(\App\Services\Storefront\ThemeMarketplaceService::class)->buildSignedPreviewUrl($vendor, $themeId);
 @endphp
 
 <x-layouts.vendor :title="'Customize · ' . ($manifest['name'] ?? $themeId)">

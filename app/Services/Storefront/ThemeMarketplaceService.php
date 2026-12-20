@@ -335,6 +335,37 @@ class ThemeMarketplaceService
     }
 
     /**
+     * Build a short-lived HMAC-signed preview URL so next-tab previews always render
+     * on wildcard vendor subdomains even when session cookies differ across hosts.
+     */
+    public function buildSignedPreviewUrl(Vendor $vendor, string $themeId, int $ttlSeconds = 7200): string
+    {
+        $cleanId = strtolower(trim($themeId));
+        $exp = (string) (time() + max(300, $ttlSeconds));
+        $sig = hash_hmac('sha256', "{$vendor->id}|{$cleanId}|{$exp}", (string) config('app.key'));
+
+        return $vendor->storefrontUrl([
+            'preview' => 1,
+            'preview_theme' => $cleanId,
+            'preview_exp' => $exp,
+            'preview_sig' => $sig,
+        ]);
+    }
+
+    public function isValidPreviewSignature(Vendor $vendor, string $themeId, ?string $exp, ?string $sig): bool
+    {
+        $cleanId = strtolower(trim($themeId));
+        if ($cleanId === '' || !$exp || !$sig || !ctype_digit($exp)) {
+            return false;
+        }
+        if ((int) $exp < time()) {
+            return false;
+        }
+        $expected = hash_hmac('sha256', "{$vendor->id}|{$cleanId}|{$exp}", (string) config('app.key'));
+        return hash_equals($expected, $sig);
+    }
+
+    /**
      * Build URL-encoded WhatsApp coordination link for a theme request.
      * Never fabricates a phone number; returns null if admin has not configured one.
      */

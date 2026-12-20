@@ -111,10 +111,7 @@ class ThemeMarketplaceController extends Controller
 
         // Open real storefront preview in new tab using vendor's own brand & catalog by default
         if ($request->input('mode') !== 'demo') {
-            return redirect()->away($vendor->storefrontUrl([
-                'preview' => 1,
-                'preview_theme' => $cleanId,
-            ]));
+            return redirect()->away($this->service->buildSignedPreviewUrl($vendor, $cleanId));
         }
 
         return redirect()->route('vendor.themes.preview_frame', ['themeId' => $cleanId, 'mode' => 'demo', 'demo' => 1]);

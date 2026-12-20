@@ -708,14 +708,17 @@ try {
         if (Schema::hasTable('vendors')) {
             $taj = \App\Models\Vendor::where('slug', 'taj-empire')->first();
             if ($taj) {
-                $taj->update([
+                $tajUpdates = [
                     'vendor_type' => 'gift_store',
-                    'layout_preset' => 'velora',
                     'operating_sectors' => ['products'],
-                ]);
+                ];
+                if (empty($taj->layout_preset)) {
+                    $tajUpdates['layout_preset'] = 'velora';
+                }
+                $taj->update($tajUpdates);
 
                 if (Schema::hasTable('vendor_storefront_configs')) {
-                    \App\Models\VendorStorefrontConfig::updateOrCreate(
+                    \App\Models\VendorStorefrontConfig::firstOrCreate(
                         ['vendor_id' => $taj->id],
                         [
                             'published_theme_id' => null,
