@@ -103,6 +103,7 @@ class ThemeMarketplaceRegistry
         $patikeManifest = $this->loadThemeJson('patike');
         $infinityManifest = $this->loadThemeJson('infinity');
         $atelierMotionManifest = $this->loadThemeJson('atelier-motion');
+        $soleMotionManifest = $this->loadThemeJson('sole-motion');
 
         $themes = [
             'odaline' => [
@@ -767,6 +768,66 @@ class ThemeMarketplaceRegistry
                 ],
                 'manifest_data' => $atelierMotionManifest,
             ],
+            'sole-motion' => [
+                'id' => 'sole-motion',
+                'slug' => 'sole-motion',
+                'name' => $soleMotionManifest['name'] ?? 'Sole Motion — 3D Footwear Lab Store',
+                'category' => 'footwear',
+                'category_slot' => 4,
+                'compatible_categories' => $soleMotionManifest['compatible_categories'] ?? ['footwear', 'sneakers', 'shoes', 'boots', 'sportswear', 'general'],
+                'design_attributes' => [
+                    '3D Plinth & Tread Ribs',
+                    'Acid Lime #D4FF2B Lab',
+                    'One-Hand Size Filters',
+                    'Sneaker Wall Grid',
+                    'Showroom PDP',
+                ],
+                'tagline' => $soleMotionManifest['tagline'] ?? 'Obsidian & acid-lime footwear exhibition with procedural Three.js tread-pattern stage and one-hand size filters.',
+                'description' => $soleMotionManifest['description'] ?? 'K71 Theme 03: Footwear laboratory and sneaker showroom with Three.js chevron tread geometry, GSAP choreography, and explicit size validation.',
+                'version' => $soleMotionManifest['version'] ?? '1.0.0',
+                'is_free' => (bool) ($soleMotionManifest['is_free_by_default'] ?? true),
+                'price_paise' => (int) ($soleMotionManifest['default_price_paise'] ?? 399900),
+                'implementation_status' => 'ready',
+                'qa_verified' => true,
+                'is_featured' => true,
+                'sort_order' => 12,
+                'preview_thumbnail' => '/themes/sole-motion/preview-desktop.webp',
+                'preview_mobile' => '/themes/sole-motion/preview-mobile.webp',
+                'palette' => [
+                    'accent' => '#d4ff2b',
+                    'bg' => '#090a0b',
+                    'surface' => '#141618',
+                    'text' => '#f4f5f6',
+                ],
+                'typography' => [
+                    'heading_font' => 'Barlow Condensed',
+                    'body_font' => 'Inter',
+                ],
+                'layout' => [
+                    'page_architecture' => 'sole-motion-lab',
+                    'structural_variant' => 'sole-obsidian-lime',
+                    'header_template' => 'sole-compact-lab',
+                    'hero_template' => 'sole-plinth-stage',
+                    'card_template' => 'sole-sku-wall',
+                    'pdp_template' => 'sole-showroom-pdp',
+                    'pdp_architecture' => 'sole-showroom-pdp',
+                    'footer_template' => 'sole-mono-footer',
+                    'default_columns' => 4,
+                    'card_aspect' => '4/3',
+                ],
+                'motion' => [
+                    'profile' => 'three-tread-plinth',
+                    'choreography' => 'gsap-sole-lab',
+                    'depth_3d' => 'threejs-webgl-tread',
+                ],
+                'default_sections' => [
+                    ['type' => 'hero', 'enabled' => true, 'title' => 'The Shoe Emerges', 'style' => 'plinth-hero'],
+                    ['type' => 'category_nav', 'enabled' => true, 'title' => 'Choose Your Terrain', 'style' => 'terrain-4col'],
+                    ['type' => 'editorial_feature', 'enabled' => true, 'title' => 'The Sole Lab', 'style' => 'chevron-lab'],
+                    ['type' => 'product_grid', 'enabled' => true, 'title' => 'The Sneaker Wall', 'style' => 'size-filter-4col'],
+                ],
+                'manifest_data' => $soleMotionManifest,
+            ],
         ];
 
         return $this->cachedNewThemes = $themes;
@@ -1400,6 +1461,31 @@ class ThemeMarketplaceRegistry
                     'final_cta' => $str('final_cta', 'SHOP THE COLLECTION', 36),
                     'accent_oxblood' => preg_match('/^#[0-9a-fA-F]{6}$/', $oxblood) ? strtoupper($oxblood) : '#6E1F2A',
                     'default_mode' => in_array($mode, ['light', 'dark'], true) ? $mode : 'light',
+                    'animation_intensity' => in_array($intensity, ['cinematic', 'subtle', 'minimal'], true) ? $intensity : 'cinematic',
+                ],
+            ];
+        }
+
+        if ($themeId === 'sole-motion') {
+            $raw = is_array($rawSettings['sole-motion'] ?? null) ? $rawSettings['sole-motion'] : [];
+            $lime = trim((string) ($raw['accent_lime'] ?? '#D4FF2B'));
+            $intensity = trim((string) ($raw['animation_intensity'] ?? 'cinematic'));
+            $str = fn (string $k, string $def, int $max = 120) => mb_substr(trim(strip_tags((string) ($raw[$k] ?? $def))), 0, $max);
+            return [
+                'sole-motion' => [
+                    'eyebrow' => $str('eyebrow', 'LAB 03 · FOOTWEAR EXHIBITION', 50),
+                    'hero_headline' => $str('hero_headline', 'BUILT TO MOVE.', 40),
+                    'hero_subtitle' => $str('hero_subtitle', 'Discover your next step.', 140),
+                    'hero_cta_primary' => $str('hero_cta_primary', 'EXPLORE FOOTWEAR', 32),
+                    'hero_cta_secondary' => $str('hero_cta_secondary', 'SHOP NEW ARRIVALS', 32),
+                    'hero_image' => $this->sanitizeSafeMediaUrl((string) ($raw['hero_image'] ?? '')),
+                    'anatomy_headline' => $str('anatomy_headline', 'EVERY DETAIL HAS A PURPOSE.', 60),
+                    'sole_lab_headline' => $str('sole_lab_headline', 'THE SOLE LAB.', 40),
+                    'drop_headline' => $str('drop_headline', 'THE NEXT DROP STARTS HERE.', 60),
+                    'final_headline' => $str('final_headline', 'MAKE EVERY STEP COUNT.', 60),
+                    'final_subtitle' => $str('final_subtitle', 'Find the pair that moves with you.', 120),
+                    'final_cta' => $str('final_cta', 'SHOP ALL FOOTWEAR', 32),
+                    'accent_lime' => preg_match('/^#[0-9a-fA-F]{6}$/', $lime) ? strtoupper($lime) : '#D4FF2B',
                     'animation_intensity' => in_array($intensity, ['cinematic', 'subtle', 'minimal'], true) ? $intensity : 'cinematic',
                 ],
             ];

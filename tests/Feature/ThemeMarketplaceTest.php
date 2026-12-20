@@ -44,7 +44,7 @@ class ThemeMarketplaceTest extends TestCase
         ]);
         $this->grantVendorTestSubscription($vendor, 'all');
 
-        foreach (['odaline', 'aurora', 'scarf', 'thejealous', 'tech-galaxy', 'giftshop', 'libas', 'walfredo', 'patike', 'infinity', 'atelier-motion'] as $tid) {
+        foreach (['odaline', 'aurora', 'scarf', 'thejealous', 'tech-galaxy', 'giftshop', 'libas', 'walfredo', 'patike', 'infinity', 'atelier-motion', 'sole-motion'] as $tid) {
             VendorThemeEntitlement::updateOrCreate(
                 ['vendor_id' => $vendor->id, 'theme_id' => $tid],
                 ['status' => VendorThemeEntitlement::STATUS_GRANTED, 'granted_at' => now()]
@@ -74,7 +74,8 @@ class ThemeMarketplaceTest extends TestCase
         $this->assertArrayHasKey('patike', $all);
         $this->assertArrayHasKey('infinity', $all);
         $this->assertArrayHasKey('atelier-motion', $all);
-        $this->assertEquals(11, StorefrontTheme::count());
+        $this->assertArrayHasKey('sole-motion', $all);
+        $this->assertEquals(12, StorefrontTheme::count());
 
         $shelves = $registry->getCategoryShelves();
         $this->assertEquals(3, $shelves['clothing']['target_count']);
@@ -83,9 +84,9 @@ class ThemeMarketplaceTest extends TestCase
         $this->assertEquals(['odaline', 'aurora', 'thejealous', 'libas', 'patike', 'atelier-motion'], $clothingIds);
 
         $this->assertEquals(3, $shelves['footwear']['target_count']);
-        $this->assertEquals(3, $shelves['footwear']['active_count']);
+        $this->assertEquals(4, $shelves['footwear']['active_count']);
         $footwearIds = array_column($shelves['footwear']['themes'], 'id');
-        $this->assertEquals(['scarf', 'walfredo', 'infinity'], $footwearIds);
+        $this->assertEquals(['scarf', 'walfredo', 'infinity', 'sole-motion'], $footwearIds);
 
         $this->assertEquals(3, $shelves['electronics']['target_count']);
         $this->assertEquals(1, $shelves['electronics']['active_count']);
@@ -432,7 +433,31 @@ class ThemeMarketplaceTest extends TestCase
             ->assertSee('Add to Bag')
             ->assertSee('Buy Now');
 
-        // Admin governance view loads all 11 themes cleanly
+        // 12. Customize & publish Sole Motion (K71 Theme 03: 3D Footwear Lab)
+        $this->actingAs($vendorUser)
+            ->post(route('vendor.themes.draft.save', 'sole-motion'), [
+                'theme_settings' => [
+                    'sole-motion' => [
+                        'hero_headline' => 'ENGINEERED GRIP.',
+                        'sole_lab_headline' => 'TRACTION LAB 03.',
+                    ],
+                ],
+                'publish_now' => '1',
+            ])
+            ->assertRedirect(route('vendor.themes.customize', 'sole-motion'));
+
+        $this->get(route('storefront.show', $vendor->slug))
+            ->assertOk()
+            ->assertSee('ENGINEERED GRIP.')
+            ->assertSee('TRACTION LAB 03.')
+            ->assertSee('Palladio Cashmere Trench');
+
+        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
+            ->assertOk()
+            ->assertSee('ADD TO BAG')
+            ->assertSee('BUY NOW');
+
+        // Admin governance view loads all 12 themes cleanly
         $this->actingAs($admin)
             ->withSession(['admin_2fa_verified' => true])
             ->get(route('admin.themes.index'))
@@ -447,7 +472,8 @@ class ThemeMarketplaceTest extends TestCase
             ->assertSee('Walfredo Cloud')
             ->assertSee('Patike Atelier')
             ->assertSee('Infinity Court')
-            ->assertSee('Atelier Motion');
+            ->assertSee('Atelier Motion')
+            ->assertSee('Sole Motion');
     }
 
     public function test_default_10_storefront_presets_are_never_overridden_by_marketplace_themes(): void

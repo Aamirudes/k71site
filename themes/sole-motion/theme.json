@@ -1,0 +1,29 @@
+{
+  "id": "sole-motion",
+  "name": "Sole Motion — 3D Footwear Lab Store",
+  "version": "1.0.0",
+  "author": "K71 Footwear Lab",
+  "category": "footwear",
+  "category_slot": 4,
+  "category_target_count": 3,
+  "compatible_categories": ["footwear", "sneakers", "shoes", "boots", "sportswear", "general"],
+  "price_tier": "Premium",
+  "is_free_by_default": true,
+  "default_price_paise": 399900,
+  "tagline": "Obsidian & acid-lime footwear exhibition with procedural Three.js tread-pattern stage, GSAP scroll choreography, honest 3D rules, one-hand size filters, and showroom PDP.",
+  "description": "K71 Theme 03: A cinematic mobile-first footwear laboratory and sneaker showroom featuring a unified Three.js sculptural platform and chevron outsole tread ribs, GSAP ScrollTrigger choreography, obsidian/concrete/titanium/acid-lime palette, asymmetric Sneaker Wall, Find Your Fit filter toolbar, real variant validation, and a dedicated footwear showroom Product Detail Page.",
+  "preview_images": {
+    "desktop": "/themes/sole-motion/preview-desktop.webp",
+    "mobile": "/themes/sole-motion/preview-mobile.webp"
+  },
+  "design_tokens": {
+    "obsidian": "#090A0B",
+    "concrete": "#141618",
+    "titanium": "#A6ACB4",
+    "chalk": "#F4F5F6",
+    "lime": "#D4FF2B",
+    "font_display": "Barlow Condensed",
+    "font_body": "Inter",
+    "font_mono": "JetBrains Mono"
+  }
+}

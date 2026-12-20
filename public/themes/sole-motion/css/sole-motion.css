@@ -1,0 +1,573 @@
+/* K71 Theme 03: SOLE MOTION — 3D Footwear Lab Store
+ * Obsidian / Concrete / Titanium / Acid Lime (#D4FF2B).
+ * Strictly isolated under .sm-root.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+.sm-root {
+    --sm-obsidian: #090A0B;
+    --sm-concrete: #141618;
+    --sm-panel: #1A1D21;
+    --sm-titanium: #A6ACB4;
+    --sm-chalk: #F4F5F6;
+    --sm-lime: #D4FF2B;
+    --sm-line: rgba(244, 245, 246, 0.11);
+    --sm-display: 'Barlow Condensed', Impact, sans-serif;
+    --sm-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --sm-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    font-family: var(--sm-body);
+    background: var(--sm-obsidian);
+    color: var(--sm-chalk);
+    min-height: 100dvh;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+}
+
+.sm-root *, .sm-root *::before, .sm-root *::after { box-sizing: border-box; }
+.sm-root a { color: inherit; text-decoration: none; }
+.sm-root button { font-family: inherit; cursor: pointer; }
+.sm-root img { display: block; max-width: 100%; }
+
+/* ── Unified Reusable Three.js Footwear Lab Stage ── */
+.sm-canvas-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.sm-canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.sm-fallback-grid {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 60% 45% at 68% 44%, rgba(212, 255, 43, 0.08) 0%, transparent 70%),
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 28px);
+}
+
+.sm-layer {
+    position: relative;
+    z-index: 2;
+}
+
+.sm-wrap {
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+@media (min-width: 768px) { .sm-wrap { padding: 0 40px; } }
+
+/* ── Compact Lab Header ── */
+.sm-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    height: 64px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid transparent;
+    transition: background-color 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease;
+}
+
+@media (min-width: 768px) { .sm-header { height: 72px; padding: 0 38px; } }
+
+.sm-header.is-scrolled {
+    background: rgba(9, 10, 11, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom-color: var(--sm-line);
+}
+
+.sm-brand {
+    font-family: var(--sm-display);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sm-chalk) !important;
+    white-space: nowrap;
+}
+
+.sm-nav-links {
+    display: none;
+    align-items: center;
+    gap: 26px;
+    font-family: var(--sm-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sm-titanium);
+}
+
+@media (min-width: 960px) { .sm-nav-links { display: flex; } }
+.sm-nav-links a:hover { color: var(--sm-lime); }
+
+.sm-h-actions { display: flex; align-items: center; gap: 8px; }
+
+.sm-icon-btn {
+    background: transparent;
+    border: 1px solid var(--sm-line);
+    color: var(--sm-chalk);
+    min-height: 40px;
+    min-width: 40px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--sm-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+}
+
+.sm-icon-btn:hover { border-color: var(--sm-lime); color: var(--sm-lime); }
+.sm-menu-trigger { display: inline-flex; }
+@media (min-width: 960px) { .sm-menu-trigger { display: none; } }
+
+.sm-bag-num { color: var(--sm-lime); font-weight: 600; }
+
+/* Mobile Drawer */
+.sm-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: var(--sm-obsidian);
+    display: none;
+    flex-direction: column;
+    padding: 28px 24px;
+}
+.sm-drawer.is-open { display: flex; }
+.sm-drawer-nav { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
+.sm-drawer-nav a {
+    font-family: var(--sm-display);
+    font-size: 36px;
+    font-weight: 700;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--sm-line);
+    padding: 8px 0;
+}
+
+/* ── Shared Typography & Controls ── */
+.sm-mono-label {
+    font-family: var(--sm-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--sm-lime);
+}
+
+.sm-btn-lime {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--sm-lime);
+    color: #090A0B !important;
+    border: 1px solid var(--sm-lime);
+    padding: 13px 28px;
+    min-height: 46px;
+    font-family: var(--sm-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+}
+.sm-btn-lime:hover { transform: translateY(-2px); opacity: 0.92; }
+
+.sm-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: var(--sm-chalk) !important;
+    border: 1px solid rgba(244, 245, 246, 0.28);
+    padding: 13px 26px;
+    min-height: 46px;
+    font-family: var(--sm-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+.sm-btn-outline:hover { border-color: var(--sm-lime); color: var(--sm-lime) !important; }
+
+/* ── SCENE 01: The Shoe Emerges ── */
+.sm-hero {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    padding: 96px 0 60px;
+    position: relative;
+}
+
+.sm-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    align-items: center;
+}
+
+@media (min-width: 960px) {
+    .sm-hero-grid { grid-template-columns: 1fr 1fr; gap: 48px; }
+}
+
+.sm-hero-title {
+    font-family: var(--sm-display);
+    font-size: clamp(58px, 11vw, 136px);
+    font-weight: 800;
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    margin: 14px 0 18px;
+    color: var(--sm-chalk);
+}
+
+.sm-hero-sub {
+    font-size: 16px;
+    color: var(--sm-titanium);
+    margin: 0 0 28px;
+    max-width: 380px;
+}
+
+.sm-hero-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.sm-hero-stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--sm-line);
+    background: linear-gradient(155deg, rgba(26, 29, 33, 0.72) 0%, rgba(9, 10, 11, 0.88) 100%);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sm-hero-stage img { width: 100%; height: 100%; object-fit: cover; }
+
+.sm-plinth-info {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: rgba(9, 10, 11, 0.82);
+    border: 1px solid var(--sm-line);
+    font-family: var(--sm-mono);
+    font-size: 11px;
+}
+
+/* ── Shared Section Bands ── */
+.sm-band {
+    padding: 72px 0;
+    border-top: 1px solid var(--sm-line);
+}
+@media (min-width: 768px) { .sm-band { padding: 96px 0; } }
+
+.sm-sec-title {
+    font-family: var(--sm-display);
+    font-size: clamp(40px, 6.2vw, 76px);
+    font-weight: 800;
+    line-height: 0.92;
+    text-transform: uppercase;
+    margin: 10px 0 0;
+}
+
+/* ── SCENE 03: Choose Your Terrain ── */
+.sm-terrain-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 32px;
+}
+@media (min-width: 900px) { .sm-terrain-grid { grid-template-columns: repeat(4, 1fr); gap: 18px; } }
+
+.sm-terrain-card {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    background: var(--sm-panel);
+    border: 1px solid var(--sm-line);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 20px;
+    transition: border-color 0.2s ease;
+}
+.sm-terrain-card:hover { border-color: var(--sm-lime); }
+.sm-terrain-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.72; }
+.sm-terrain-label {
+    position: relative;
+    z-index: 2;
+    font-family: var(--sm-display);
+    font-size: 30px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+/* ── SCENE 05: The Sole Lab Band ── */
+.sm-lab-band {
+    background: rgba(20, 22, 24, 0.86);
+    border-top: 1px solid var(--sm-line);
+    border-bottom: 1px solid var(--sm-line);
+    padding: 86px 0;
+}
+
+.sm-lab-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-items: center;
+}
+@media (min-width: 960px) { .sm-lab-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
+
+.sm-tread-preview {
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--sm-line);
+    background:
+        repeating-linear-gradient(
+            -32deg,
+            rgba(212, 255, 43, 0.14) 0 8px,
+            transparent 8px 24px
+        ),
+        #0B0C0E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+}
+
+.sm-spec-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 24px;
+}
+.sm-spec-box {
+    border: 1px solid var(--sm-line);
+    padding: 14px;
+    background: rgba(9, 10, 11, 0.65);
+}
+.sm-spec-box strong {
+    display: block;
+    font-family: var(--sm-display);
+    font-size: 28px;
+    color: var(--sm-lime);
+}
+.sm-spec-box span {
+    font-family: var(--sm-mono);
+    font-size: 10px;
+    color: var(--sm-titanium);
+    letter-spacing: 0.12em;
+}
+
+/* ── SCENE 06 & 07: Sneaker Wall & Find Your Fit Toolbar ── */
+.sm-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-top: 1px solid var(--sm-line);
+    border-bottom: 1px solid var(--sm-line);
+    margin: 26px 0 30px;
+}
+
+.sm-search {
+    background: var(--sm-concrete);
+    border: 1px solid var(--sm-line);
+    color: var(--sm-chalk);
+    padding: 10px 14px;
+    min-height: 44px;
+    font-size: 13px;
+    flex: 1;
+    min-width: 200px;
+    max-width: 340px;
+}
+
+.sm-size-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.sm-size-chip {
+    background: transparent;
+    border: 1px solid var(--sm-line);
+    color: var(--sm-titanium);
+    min-height: 40px;
+    padding: 0 12px;
+    font-family: var(--sm-mono);
+    font-size: 11px;
+}
+.sm-size-chip.is-on {
+    background: var(--sm-lime);
+    border-color: var(--sm-lime);
+    color: #090A0B;
+    font-weight: 700;
+}
+
+.sm-wall-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+@media (min-width: 768px) { .sm-wall-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+@media (min-width: 1120px) { .sm-wall-grid { grid-template-columns: repeat(4, 1fr); gap: 22px; } }
+
+.sm-pcard {
+    background: var(--sm-concrete);
+    border: 1px solid var(--sm-line);
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.2s ease;
+}
+.sm-pcard:hover { border-color: var(--sm-lime); }
+
+.sm-pmedia {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: #0D0E10;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.sm-pmedia img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s ease; }
+.sm-pcard:hover .sm-pmedia img { transform: scale(1.05); }
+
+.sm-psku {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    font-family: var(--sm-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--sm-titanium);
+    background: rgba(9, 10, 11, 0.8);
+    padding: 3px 7px;
+    border: 1px solid var(--sm-line);
+}
+
+.sm-psale {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--sm-lime);
+    color: #090A0B;
+    font-family: var(--sm-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+}
+
+.sm-pbody { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.sm-pcat { font-family: var(--sm-mono); font-size: 10px; letter-spacing: 0.14em; color: var(--sm-titanium); text-transform: uppercase; }
+.sm-ptitle { font-family: var(--sm-display); font-size: 23px; font-weight: 700; line-height: 1.05; text-transform: uppercase; color: var(--sm-chalk); }
+.sm-pprice { display: flex; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 700; margin-top: auto; padding-top: 6px; }
+.sm-pprice s { color: var(--sm-titanium); font-size: 12px; font-weight: 400; }
+.sm-psizes { font-family: var(--sm-mono); font-size: 10px; color: var(--sm-titanium); margin: 4px 0 8px; }
+
+.sm-patc {
+    width: 100%;
+    min-height: 42px;
+    background: transparent;
+    border: 1px solid rgba(244, 245, 246, 0.25);
+    color: var(--sm-chalk);
+    font-family: var(--sm-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: all 0.18s ease;
+}
+.sm-patc:hover:not(:disabled) { background: var(--sm-lime); border-color: var(--sm-lime); color: #090A0B; }
+.sm-patc:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── SCENE 12: Final Step & Footer ── */
+.sm-final {
+    padding: 104px 20px;
+    text-align: center;
+    border-top: 1px solid var(--sm-line);
+    background: radial-gradient(ellipse 60% 50% at 50% 55%, rgba(212, 255, 43, 0.08) 0%, transparent 72%);
+}
+
+.sm-footer {
+    border-top: 1px solid var(--sm-line);
+    padding: 46px 0 36px;
+    font-family: var(--sm-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sm-titanium);
+}
+
+.sm-footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 28px; }
+.sm-footer-row a:hover { color: var(--sm-lime); }
+
+/* ── PDP Showroom ── */
+.sm-pdp { max-width: 1320px; margin: 0 auto; padding: 102px 20px 72px; }
+@media (min-width: 768px) { .sm-pdp { padding: 116px 40px 84px; } }
+.sm-pdp-grid { display: grid; grid-template-columns: 1fr; gap: 32px; align-items: start; }
+@media (min-width: 960px) { .sm-pdp-grid { grid-template-columns: 1.15fr 0.85fr; gap: 52px; } }
+.sm-pdp-frame {
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--sm-line);
+    background: var(--sm-concrete);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.sm-pdp-frame img { width: 100%; height: 100%; object-fit: cover; }
+.sm-pdp-thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; }
+.sm-pdp-thumb { width: 76px; height: 60px; padding: 0; border: 1px solid var(--sm-line); background: #000; flex-shrink: 0; overflow: hidden; }
+.sm-pdp-thumb.is-on { border: 2px solid var(--sm-lime); }
+.sm-pdp-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.sm-pdp-title { font-family: var(--sm-display); font-size: clamp(38px, 5.2vw, 64px); font-weight: 800; line-height: 0.94; text-transform: uppercase; margin: 8px 0 14px; }
+.sm-vlist { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 22px; }
+.sm-vbtn { min-width: 64px; min-height: 44px; padding: 8px 14px; background: transparent; color: var(--sm-chalk); border: 1px solid var(--sm-line); font-family: var(--sm-mono); font-size: 12px; }
+.sm-vbtn.is-on { background: var(--sm-lime); border-color: var(--sm-lime); color: #090A0B; font-weight: 700; }
+.sm-vbtn:disabled { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
+
+.sm-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(18px);
+    background: var(--sm-lime);
+    color: #090A0B;
+    padding: 11px 22px;
+    font-family: var(--sm-mono);
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 120;
+}
+.sm-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+    .sm-canvas-wrap canvas { display: none; }
+}

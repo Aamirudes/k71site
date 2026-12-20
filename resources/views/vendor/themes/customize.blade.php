@@ -10,6 +10,7 @@
     $ptSettings = $config['theme_settings']['patike'] ?? app(\App\Services\Storefront\Themes\PatikeThemeService::class)->getDefaultSettings();
     $infSettings = $config['theme_settings']['infinity'] ?? app(\App\Services\Storefront\Themes\InfinityThemeService::class)->getDefaultSettings();
     $amSettings = $config['theme_settings']['atelier-motion'] ?? app(\App\Services\Storefront\Themes\AtelierMotionThemeService::class)->getDefaultSettings();
+    $smSettings = $config['theme_settings']['sole-motion'] ?? app(\App\Services\Storefront\Themes\SoleMotionThemeService::class)->getDefaultSettings();
     $odDemo = app(\App\Services\Storefront\Themes\OdalineLookbookService::class)->getDemoData();
     $odConfiguredLooks = is_array($odSettings['looks'] ?? null) ? $odSettings['looks'] : [];
     $nextTabPreviewUrl = app(\App\Services\Storefront\ThemeMarketplaceService::class)->buildSignedPreviewUrl($vendor, $themeId);
@@ -887,6 +888,53 @@
                                     <option value="minimal" {{ ($amSettings['animation_intensity'] ?? 'cinematic') === 'minimal' ? 'selected' : '' }}>Minimal (No 3D)</option>
                                 </select>
                             </div>
+                        </div>
+                    </div>
+                </div>
+
+            @elseif($themeId === 'sole-motion')
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-base font-extrabold text-slate-900">Sole Motion · 3D Footwear Lab &amp; Stage Controls</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Configure your hero sneaker photo, lab headlines, electric lime accent, and 3D plinth/tread motion intensity.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Eyebrow Label</label>
+                            <input type="text" name="theme_settings[sole-motion][eyebrow]" value="{{ $smSettings['eyebrow'] ?? 'LAB 03 · FOOTWEAR EXHIBITION' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Headline</label>
+                            <input type="text" name="theme_settings[sole-motion][hero_headline]" value="{{ $smSettings['hero_headline'] ?? 'BUILT TO MOVE.' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hero Subtitle</label>
+                            <input type="text" name="theme_settings[sole-motion][hero_subtitle]" value="{{ $smSettings['hero_subtitle'] ?? 'Discover your next step.' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Upload Featured Hero Shoe Photo</label>
+                            <input type="file" name="sole_motion_hero_file" accept=".jpg,.jpeg,.png,.webp" class="w-full text-xs text-slate-600">
+                            <input type="hidden" name="theme_settings[sole-motion][hero_image]" value="{{ $smSettings['hero_image'] ?? '' }}">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Sole Lab Headline</label>
+                            <input type="text" name="theme_settings[sole-motion][sole_lab_headline]" value="{{ $smSettings['sole_lab_headline'] ?? 'THE SOLE LAB.' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Final Step Headline</label>
+                            <input type="text" name="theme_settings[sole-motion][final_headline]" value="{{ $smSettings['final_headline'] ?? 'MAKE EVERY STEP COUNT.' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Electric Accent Color</label>
+                            <input type="color" name="theme_settings[sole-motion][accent_lime]" value="{{ $smSettings['accent_lime'] ?? '#D4FF2B' }}" class="h-11 w-24 p-1 rounded-xl border border-slate-200 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">3D Motion Intensity</label>
+                            <select name="theme_settings[sole-motion][animation_intensity]" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                                <option value="cinematic" {{ ($smSettings['animation_intensity'] ?? 'cinematic') === 'cinematic' ? 'selected' : '' }}>Cinematic</option>
+                                <option value="subtle" {{ ($smSettings['animation_intensity'] ?? 'cinematic') === 'subtle' ? 'selected' : '' }}>Subtle</option>
+                                <option value="minimal" {{ ($smSettings['animation_intensity'] ?? 'cinematic') === 'minimal' ? 'selected' : '' }}>Minimal (No 3D)</option>
+                            </select>
                         </div>
                     </div>
                 </div>
