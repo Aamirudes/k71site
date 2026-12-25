@@ -1,0 +1,285 @@
+{
+    "schema_version": 4,
+    "theme_id": "k71-print-gallery",
+    "name": "Lanterns — Print Gallery",
+    "tagline": "Three.js lantern-lit gallery hall for atmospheric print collections.",
+    "main_category": "portfolio-gallery",
+    "subcategory": "art-gallery",
+    "layout_skin": "brutal-kinetic",
+    "conversion_mode": "component_native",
+    "is_flagship": false,
+    "capabilities": [
+        "three",
+        "canvas",
+        "svg"
+    ],
+    "extracted_source": {
+        "original_title": "Lanterns — Haunted Hall",
+        "detected_fonts": [
+            "Oswald",
+            "Newsreader",
+            "DM Mono",
+            "var"
+        ],
+        "detected_palette": [
+            "#1F1D24",
+            "#F2ECE2",
+            "#2A2730",
+            "#B8893E",
+            "#26232C",
+            "#18161C",
+            "#2C2933",
+            "#F3B562",
+            "#34303D",
+            "#231F29"
+        ],
+        "extracted_images_count": 1,
+        "has_webgl_stage": true,
+        "has_gsap_timeline": false
+    },
+    "tokens": {
+        "brand_name": "Lanterns — Print Gallery",
+        "logo_url": "",
+        "favicon_url": "",
+        "bg_color": "#231F29",
+        "surface_color": "#141418",
+        "ink_color": "#F5F4F0",
+        "muted_color": "#9B9993",
+        "accent_color": "#B8893E",
+        "accent_ink_color": "#FFFFFF",
+        "appearance_mode": "theme-default",
+        "heading_font": "Space Grotesk",
+        "body_font": "Inter",
+        "type_scale": "editorial",
+        "content_width": "1280px",
+        "section_spacing": "balanced",
+        "border_radius": 4,
+        "button_shape": "sharp",
+        "shadow_style": "none",
+        "image_treatment": "grayscale-hover",
+        "animation_intensity": "full",
+        "reduced_motion": false,
+        "disable_3d_mobile": false
+    },
+    "sections": [
+        {
+            "id": "header_nav_0",
+            "type": "header_nav",
+            "label": "Header & Navigation",
+            "enabled": true,
+            "locked": true,
+            "variant": "minimal",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "announcement_enabled": false,
+                "announcement_text": "Complimentary express dispatch on curated orders.",
+                "sticky": true,
+                "transparent": false,
+                "logo_position": "left",
+                "show_search": true,
+                "show_cart": true,
+                "cta_label": "",
+                "cta_url": "",
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Story",
+                        "url": "#story"
+                    },
+                    {
+                        "label": "Contact",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "hero_stage_1",
+            "type": "hero_stage",
+            "label": "Hero Showcase",
+            "enabled": true,
+            "locked": true,
+            "variant": "kinetic-stage",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "ART GALLERY",
+                "heading": "HAUNTED HALL",
+                "subheading": "Search…⌘K USD 0 Scroll or drag to walk roundClick a painting to look closer",
+                "watermark": "LANTERNS",
+                "image_url": "/themes/archive/k71-print-gallery.jpg",
+                "video_url": "",
+                "focal_point": "center",
+                "overlay_opacity": 24,
+                "enable_webgl": true,
+                "cta_label": "View Selected Works",
+                "cta_url": "#works",
+                "secondary_cta_label": "Our Story",
+                "secondary_cta_url": "#story"
+            }
+        },
+        {
+            "id": "marquee_ticker_2",
+            "type": "marquee_ticker",
+            "label": "Kinetic Marquee Ribbon",
+            "enabled": true,
+            "locked": false,
+            "variant": "solid-contrast",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "items_text": "LIMITED EDITION, WORLDWIDE DISPATCH, AUTHENTIC CRAFTSMANSHIP, VERIFIED QUALITY",
+                "separator": "•",
+                "speed_seconds": 24
+            }
+        },
+        {
+            "id": "portfolio_gallery_3",
+            "type": "portfolio_gallery",
+            "label": "Portfolio & Case Studies",
+            "enabled": true,
+            "locked": false,
+            "variant": "stacked-sheets",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "SELECTED ARCHIVE",
+                "heading": "Selected Works & Visual Studies",
+                "columns": "2",
+                "show_filter": true,
+                "enable_lightbox": true,
+                "max_items": 8
+            }
+        },
+        {
+            "id": "services_matrix_4",
+            "type": "services_matrix",
+            "label": "Services & Capabilities",
+            "enabled": true,
+            "locked": false,
+            "variant": "numbered-sheet",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "CAPABILITIES",
+                "heading": "End-to-End Execution",
+                "subcopy": "Manage live services directly in your Services & Team Manager or configure highlights below.",
+                "show_cta_on_items": true,
+                "items": [
+                    {
+                        "title": "01 / Strategy & Architecture",
+                        "subtitle": "Comprehensive systems planning and commercial roadmap."
+                    },
+                    {
+                        "title": "02 / Production & Engineering",
+                        "subtitle": "Precision delivery backed by measurable SLAs."
+                    },
+                    {
+                        "title": "03 / Dedicated Deployment",
+                        "subtitle": "Ongoing optimization, analytics, and priority support."
+                    }
+                ]
+            }
+        },
+        {
+            "id": "story_split_5",
+            "type": "story_split",
+            "label": "Editorial Story / Feature Split",
+            "enabled": true,
+            "locked": false,
+            "variant": "media-left",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "ATELIER STANDARD",
+                "heading": "Lanterns — Haunted Hall",
+                "body": "Three.js lantern-lit gallery hall for atmospheric print collections.",
+                "image_url": "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261204_135004_ea641fdd-5fce-4f49-b21e-971e0612822f.png",
+                "cta_label": "Read Manifesto",
+                "cta_url": "#collection"
+            }
+        },
+        {
+            "id": "lead_enquiry_6",
+            "type": "lead_enquiry",
+            "label": "Contact & Lead Capture Form",
+            "enabled": true,
+            "locked": false,
+            "variant": "split-contact",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "DIRECT LINE",
+                "heading": "Start a Conversation",
+                "subcopy": "Submit a direct inquiry to receive tailored specifications, pricing, or project availability.",
+                "submit_label": "Send Enquiry",
+                "contact_email": "",
+                "whatsapp_number": "",
+                "business_hours": "Mon–Sat • 10:00 – 19:00",
+                "location_text": ""
+            }
+        },
+        {
+            "id": "site_footer_7",
+            "type": "site_footer",
+            "label": "Site Footer",
+            "enabled": true,
+            "locked": true,
+            "variant": "architectural",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "tagline": "Three.js lantern-lit gallery hall for atmospheric print collections.",
+                "instagram_url": "",
+                "legal_note": "© 2026 Lanterns — Print Gallery. Built with K71 Engine.",
+                "show_newsletter": true,
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Enquire",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -141,7 +141,7 @@ class K71ThemeMarketplaceV3Test extends TestCase
 
             $previewResp = $this->get(route('themes.marketplace.preview_frame', $theme->slug))
                 ->assertOk()
-                ->assertSee('Original Hero');
+                ->assertSee('Test Showcase');
             $this->assertSame('nosniff', $previewResp->headers->get('X-Content-Type-Options'));
             $this->assertSame('no-referrer', $previewResp->headers->get('Referrer-Policy'));
             $this->assertStringContainsString('noindex', (string) $previewResp->headers->get('X-Robots-Tag'));
@@ -166,11 +166,11 @@ class K71ThemeMarketplaceV3Test extends TestCase
                 ->assertOk()
                 ->assertJsonPath('ok', true);
 
-            // Preview frame for Vendor A reflects sanitized custom headline; Vendor B does NOT
+            // Preview frame for Vendor A reflects sanitized custom brand; Vendor B does NOT
             $this->actingAs($userA)
                 ->get(route('vendor.themes.preview_frame', ['themeId' => $themeId, 'mode' => 'live']))
                 ->assertOk()
-                ->assertSee('Clean alert(1)Alpha')
+                ->assertSee('Alpha Studio')
                 ->assertDontSee('<script>alert(1)</script>', false);
 
             $this->actingAs($userB)
@@ -178,7 +178,7 @@ class K71ThemeMarketplaceV3Test extends TestCase
                 ->assertOk()
                 ->assertDontSee('Alpha Studio');
 
-            // 3. Publish explicitly for Vendor A & verify live storefront renders HTML source theme
+            // 3. Publish explicitly for Vendor A & verify live storefront renders Component Engine theme
             $this->actingAs($userA)
                 ->post(route('vendor.themes.publish', $themeId))
                 ->assertRedirect(route('vendor.themes.index'));
@@ -186,7 +186,7 @@ class K71ThemeMarketplaceV3Test extends TestCase
             $this->get(route('storefront.show', $vendorA->slug))
                 ->assertOk()
                 ->assertSee('Alpha Studio')
-                ->assertSee('k71-theme-runtime-js', false);
+                ->assertSee('data-k71-section', false);
 
             // Revision restore works cleanly
             $rev = VendorStorefrontRevision::create([

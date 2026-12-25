@@ -1,0 +1,317 @@
+{
+    "schema_version": 4,
+    "theme_id": "k71-outfit-carousel",
+    "name": "Try the Look — Outfit Carousel",
+    "tagline": "Interactive runway outfit carousel allowing shoppers to mix full looks.",
+    "main_category": "ecommerce-stores",
+    "subcategory": "fashion-lookbooks",
+    "layout_skin": "oval-editorial",
+    "conversion_mode": "component_native",
+    "is_flagship": false,
+    "capabilities": [
+        "svg",
+        "configurator",
+        "missing_assets"
+    ],
+    "extracted_source": {
+        "original_title": "Try the Look — Runway",
+        "detected_fonts": [
+            "Inter",
+            "Helvetica",
+            "var"
+        ],
+        "detected_palette": [
+            "#151413",
+            "#FFFFFF",
+            "#E4E4E4",
+            "#D9D9D9",
+            "#ECEAE6",
+            "#FAF9F7",
+            "#7A2230",
+            "#66625C",
+            "#0E0E0E",
+            "#C8C8C8"
+        ],
+        "extracted_images_count": 14,
+        "has_webgl_stage": false,
+        "has_gsap_timeline": false
+    },
+    "tokens": {
+        "brand_name": "Try the Look — Outfit Carousel",
+        "logo_url": "",
+        "favicon_url": "",
+        "bg_color": "#151413",
+        "surface_color": "#141418",
+        "ink_color": "#F5F4F0",
+        "muted_color": "#9B9993",
+        "accent_color": "#7A2230",
+        "accent_ink_color": "#FFFFFF",
+        "appearance_mode": "theme-default",
+        "heading_font": "Inter",
+        "body_font": "Inter",
+        "type_scale": "editorial",
+        "content_width": "1280px",
+        "section_spacing": "balanced",
+        "border_radius": 24,
+        "button_shape": "pill",
+        "shadow_style": "none",
+        "image_treatment": "editorial-tint",
+        "animation_intensity": "subtle",
+        "reduced_motion": false,
+        "disable_3d_mobile": false
+    },
+    "sections": [
+        {
+            "id": "header_nav_0",
+            "type": "header_nav",
+            "label": "Header & Navigation",
+            "enabled": true,
+            "locked": true,
+            "variant": "minimal",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "announcement_enabled": false,
+                "announcement_text": "Complimentary express dispatch on curated orders.",
+                "sticky": true,
+                "transparent": false,
+                "logo_position": "left",
+                "show_search": true,
+                "show_cart": true,
+                "cta_label": "",
+                "cta_url": "",
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Story",
+                        "url": "#story"
+                    },
+                    {
+                        "label": "Contact",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "hero_stage_1",
+            "type": "hero_stage",
+            "label": "Hero Showcase",
+            "enabled": true,
+            "locked": true,
+            "variant": "oval-framed",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "FASHION LOOKBOOKS",
+                "heading": "Try the Look.",
+                "subheading": "0 Try the Look.Six looks, styled head to toe. Tap a pin to see the piece.",
+                "watermark": "TRY",
+                "image_url": "/themes/archive/k71-outfit-carousel.jpg",
+                "video_url": "",
+                "focal_point": "center",
+                "overlay_opacity": 24,
+                "enable_webgl": false,
+                "cta_label": "Explore Collection",
+                "cta_url": "#collection",
+                "secondary_cta_label": "Our Story",
+                "secondary_cta_url": "#story"
+            }
+        },
+        {
+            "id": "marquee_ticker_2",
+            "type": "marquee_ticker",
+            "label": "Kinetic Marquee Ribbon",
+            "enabled": true,
+            "locked": false,
+            "variant": "solid-contrast",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "items_text": "LIMITED EDITION, WORLDWIDE DISPATCH, AUTHENTIC CRAFTSMANSHIP, VERIFIED QUALITY",
+                "separator": "•",
+                "speed_seconds": 24
+            }
+        },
+        {
+            "id": "product_catalogue_3",
+            "type": "product_catalogue",
+            "label": "Live Store Product Catalogue",
+            "enabled": true,
+            "locked": false,
+            "variant": "oval-cards",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "FASHION LOOKBOOKS",
+                "heading": "Try the Look — Outfit Carousel — Collection",
+                "columns": "3",
+                "card_ratio": "oval",
+                "show_category_filter": true,
+                "show_search": true,
+                "show_prices": true,
+                "show_variants": true,
+                "show_quick_add": true,
+                "max_items": 12
+            }
+        },
+        {
+            "id": "stats_specs_4",
+            "type": "stats_specs",
+            "label": "Metrics & Telemetry Bar",
+            "enabled": true,
+            "locked": false,
+            "variant": "four-column",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "heading": "",
+                "items": [
+                    {
+                        "title": "48H",
+                        "subtitle": "Express Dispatch Window"
+                    },
+                    {
+                        "title": "100%",
+                        "subtitle": "Authentic Studio Provenance"
+                    },
+                    {
+                        "title": "24/7",
+                        "subtitle": "Verified Concierge Support"
+                    },
+                    {
+                        "title": "04",
+                        "subtitle": "Quality Checkpoints"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "story_split_5",
+            "type": "story_split",
+            "label": "Editorial Story / Feature Split",
+            "enabled": true,
+            "locked": false,
+            "variant": "media-left",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "ATELIER STANDARD",
+                "heading": "Try the Look — Runway",
+                "body": "Six looks, styled head to toe. Explore the runway, isolate a look, and tap a pin to see the piece.",
+                "image_url": "https://reel-ref-try-the-look.vercel.app/assets/model-1-640.webp",
+                "cta_label": "Read Manifesto",
+                "cta_url": "#collection"
+            }
+        },
+        {
+            "id": "faq_accordion_6",
+            "type": "faq_accordion",
+            "label": "FAQ & Technical Answers",
+            "enabled": true,
+            "locked": false,
+            "variant": "hairline-list",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "SPECIFICATIONS & CARE",
+                "heading": "Frequently Asked Questions",
+                "items": [
+                    {
+                        "title": "How quickly are orders dispatched?",
+                        "subtitle": "All verified items dispatch within 24–48 business hours with tracking."
+                    },
+                    {
+                        "title": "Are sizing and variant adjustments supported?",
+                        "subtitle": "Yes — every product connects directly to real-time variant stock and checkout."
+                    }
+                ]
+            }
+        },
+        {
+            "id": "lead_enquiry_7",
+            "type": "lead_enquiry",
+            "label": "Contact & Lead Capture Form",
+            "enabled": true,
+            "locked": false,
+            "variant": "split-contact",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "DIRECT LINE",
+                "heading": "Start a Conversation",
+                "subcopy": "Submit a direct inquiry to receive tailored specifications, pricing, or project availability.",
+                "submit_label": "Send Enquiry",
+                "contact_email": "",
+                "whatsapp_number": "",
+                "business_hours": "Mon–Sat • 10:00 – 19:00",
+                "location_text": ""
+            }
+        },
+        {
+            "id": "site_footer_8",
+            "type": "site_footer",
+            "label": "Site Footer",
+            "enabled": true,
+            "locked": true,
+            "variant": "architectural",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "tagline": "Interactive runway outfit carousel allowing shoppers to mix full looks.",
+                "instagram_url": "",
+                "legal_note": "© 2026 Try the Look — Outfit Carousel. Built with K71 Engine.",
+                "show_newsletter": true,
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Enquire",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        }
+    ]
+}

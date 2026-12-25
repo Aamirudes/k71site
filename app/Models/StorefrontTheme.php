@@ -25,6 +25,9 @@ class StorefrontTheme extends Model
         'version',
         'is_legacy',
         'source_type',
+        'conversion_mode',
+        'layout_skin',
+        'engine_version',
         'source_filename',
         'source_sha256',
         'appearance',
@@ -76,6 +79,32 @@ class StorefrontTheme extends Model
     public function isHtmlSource(): bool
     {
         return ($this->source_type ?? 'native') === 'html_source';
+    }
+
+    public function isComponentEngine(): bool
+    {
+        return $this->isHtmlSource() && in_array($this->conversion_mode ?? 'component_native', ['component_native', 'hybrid_verified'], true);
+    }
+
+    public function getResolvedThumbnailAttribute(): ?string
+    {
+        $thumb = trim((string) ($this->preview_thumbnail ?? ''));
+        if ($thumb !== '' && (str_starts_with($thumb, 'http') || file_exists(public_path(ltrim($thumb, '/'))))) {
+            return str_starts_with($thumb, 'http') ? $thumb : '/' . ltrim($thumb, '/');
+        }
+        $archivePath = 'themes/archive/' . $this->theme_id . '.jpg';
+        if (file_exists(public_path($archivePath))) {
+            return '/' . $archivePath;
+        }
+        $baseArchive = preg_replace('/-\d+$/', '', (string) $this->theme_id);
+        if ($baseArchive !== $this->theme_id && file_exists(public_path('themes/archive/' . $baseArchive . '.jpg'))) {
+            return '/themes/archive/' . $baseArchive . '.jpg';
+        }
+        $nativeDesktop = 'themes/' . $this->theme_id . '/preview-desktop.webp';
+        if (file_exists(public_path($nativeDesktop))) {
+            return '/' . $nativeDesktop;
+        }
+        return null;
     }
 
     public function getMainCategoryLabelAttribute(): string

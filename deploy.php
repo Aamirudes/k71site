@@ -982,6 +982,16 @@ try {
             $impStats = app(\App\Services\Storefront\ThemeSourceImportService::class)->importFromDirectory($bundledDir, null, null);
             $importMsg = "Converted {$impStats['converted']}, duplicates {$impStats['duplicates']}, errors {$impStats['errors']}";
         }
+        if (Schema::hasColumn('storefront_themes', 'conversion_mode')) {
+            $needsConv = \App\Models\StorefrontTheme::where('source_type', 'html_source')
+                ->where(function ($q) {
+                    $q->whereNull('conversion_mode')->orWhere('conversion_mode', '!=', 'component_native')->orWhereNull('preview_thumbnail');
+                })->exists();
+            if ($needsConv || !empty($_GET['resync_themes'])) {
+                $convStats = app(\App\Services\Storefront\Engine\ThemeSourceConverterService::class)->convertAllFromDatabaseAndDisk();
+                $importMsg .= " | Component Engine v4: {$convStats['converted']} converted";
+            }
+        }
         $totalT = \App\Models\StorefrontTheme::count();
         echo "<div class='step'><div class='step-title'>🧩 K71 Theme Marketplace v3 Sync:</div><pre class='success'>Categories: {$taxStats['categories']} | Subcategories: {$taxStats['subcategories']} | Bundled HTML: {$importMsg} | Total DB Themes: {$totalT}</pre></div>";
     }

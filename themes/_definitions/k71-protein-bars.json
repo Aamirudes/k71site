@@ -1,0 +1,318 @@
+{
+    "schema_version": 4,
+    "theme_id": "k71-protein-bars",
+    "name": "Stride: Plant Protein Bars — Protein Bars",
+    "tagline": "Plant protein flagship powered by Three.js bar geometry and motion video.",
+    "main_category": "ecommerce-stores",
+    "subcategory": "health-foods",
+    "layout_skin": "craft-tactile",
+    "conversion_mode": "component_native",
+    "is_flagship": false,
+    "capabilities": [
+        "three",
+        "canvas",
+        "video",
+        "svg"
+    ],
+    "extracted_source": {
+        "original_title": "Stride: Plant Protein Bars",
+        "detected_fonts": [
+            "Archivo Black",
+            "Inter",
+            "DM Mono"
+        ],
+        "detected_palette": [
+            "#1C1A1F",
+            "#AB9AC4",
+            "#F0E8E0",
+            "#8FA8A3",
+            "#94BDB4",
+            "#191A1E",
+            "#120D16",
+            "#FBF7F2",
+            "#B79474",
+            "#D1AD6C"
+        ],
+        "extracted_images_count": 1,
+        "has_webgl_stage": true,
+        "has_gsap_timeline": false
+    },
+    "tokens": {
+        "brand_name": "Stride: Plant Protein Bars — Protein Bars",
+        "logo_url": "",
+        "favicon_url": "",
+        "bg_color": "#AB9AC4",
+        "surface_color": "#FFFFFF",
+        "ink_color": "#161412",
+        "muted_color": "#65605A",
+        "accent_color": "#B79474",
+        "accent_ink_color": "#111111",
+        "appearance_mode": "theme-default",
+        "heading_font": "Inter",
+        "body_font": "Inter",
+        "type_scale": "balanced",
+        "content_width": "1280px",
+        "section_spacing": "balanced",
+        "border_radius": 20,
+        "button_shape": "pill",
+        "shadow_style": "subtle",
+        "image_treatment": "rounded",
+        "animation_intensity": "full",
+        "reduced_motion": false,
+        "disable_3d_mobile": false
+    },
+    "sections": [
+        {
+            "id": "header_nav_0",
+            "type": "header_nav",
+            "label": "Header & Navigation",
+            "enabled": true,
+            "locked": true,
+            "variant": "minimal",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "announcement_enabled": false,
+                "announcement_text": "Complimentary express dispatch on curated orders.",
+                "sticky": true,
+                "transparent": false,
+                "logo_position": "left",
+                "show_search": true,
+                "show_cart": true,
+                "cta_label": "",
+                "cta_url": "",
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Story",
+                        "url": "#story"
+                    },
+                    {
+                        "label": "Contact",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "hero_stage_1",
+            "type": "hero_stage",
+            "label": "Hero Showcase",
+            "enabled": true,
+            "locked": true,
+            "variant": "packaging-hero",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "HEALTH FOODS",
+                "heading": "Stride: Plant Protein Bars — Protein Bars",
+                "subheading": "STRIDE Skip intro STRIDE Flavors Inside Shop Range % OFF 0 First dibs Autoplay",
+                "watermark": "STRIDE:",
+                "image_url": "/themes/archive/k71-protein-bars.jpg",
+                "video_url": "",
+                "focal_point": "center",
+                "overlay_opacity": 24,
+                "enable_webgl": true,
+                "cta_label": "First dibs",
+                "cta_url": "#collection",
+                "secondary_cta_label": "Our Story",
+                "secondary_cta_url": "#story"
+            }
+        },
+        {
+            "id": "marquee_ticker_2",
+            "type": "marquee_ticker",
+            "label": "Kinetic Marquee Ribbon",
+            "enabled": true,
+            "locked": false,
+            "variant": "solid-contrast",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "items_text": "LIMITED EDITION, WORLDWIDE DISPATCH, AUTHENTIC CRAFTSMANSHIP, VERIFIED QUALITY",
+                "separator": "•",
+                "speed_seconds": 24
+            }
+        },
+        {
+            "id": "product_catalogue_3",
+            "type": "product_catalogue",
+            "label": "Live Store Product Catalogue",
+            "enabled": true,
+            "locked": false,
+            "variant": "editorial-grid",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "HEALTH FOODS",
+                "heading": "Stride: Plant Protein Bars — Protein Bars — Collection",
+                "columns": "3",
+                "card_ratio": "square",
+                "show_category_filter": true,
+                "show_search": true,
+                "show_prices": true,
+                "show_variants": true,
+                "show_quick_add": true,
+                "max_items": 12
+            }
+        },
+        {
+            "id": "stats_specs_4",
+            "type": "stats_specs",
+            "label": "Metrics & Telemetry Bar",
+            "enabled": true,
+            "locked": false,
+            "variant": "four-column",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "heading": "",
+                "items": [
+                    {
+                        "title": "48H",
+                        "subtitle": "Express Dispatch Window"
+                    },
+                    {
+                        "title": "100%",
+                        "subtitle": "Authentic Studio Provenance"
+                    },
+                    {
+                        "title": "24/7",
+                        "subtitle": "Verified Concierge Support"
+                    },
+                    {
+                        "title": "04",
+                        "subtitle": "Quality Checkpoints"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "story_split_5",
+            "type": "story_split",
+            "label": "Editorial Story / Feature Split",
+            "enabled": true,
+            "locked": false,
+            "variant": "media-left",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "ATELIER STANDARD",
+                "heading": "Stride: Plant Protein Bars",
+                "body": "Five bold flavours of plant protein bar. Pressed, not baked.",
+                "image_url": "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261116_132032_30242d8c-5062-4d60-8a3d-238f0a2ff788.png",
+                "cta_label": "Read Manifesto",
+                "cta_url": "#collection"
+            }
+        },
+        {
+            "id": "faq_accordion_6",
+            "type": "faq_accordion",
+            "label": "FAQ & Technical Answers",
+            "enabled": true,
+            "locked": false,
+            "variant": "hairline-list",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "SPECIFICATIONS & CARE",
+                "heading": "Frequently Asked Questions",
+                "items": [
+                    {
+                        "title": "How quickly are orders dispatched?",
+                        "subtitle": "All verified items dispatch within 24–48 business hours with tracking."
+                    },
+                    {
+                        "title": "Are sizing and variant adjustments supported?",
+                        "subtitle": "Yes — every product connects directly to real-time variant stock and checkout."
+                    }
+                ]
+            }
+        },
+        {
+            "id": "lead_enquiry_7",
+            "type": "lead_enquiry",
+            "label": "Contact & Lead Capture Form",
+            "enabled": true,
+            "locked": false,
+            "variant": "split-contact",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "DIRECT LINE",
+                "heading": "Start a Conversation",
+                "subcopy": "Submit a direct inquiry to receive tailored specifications, pricing, or project availability.",
+                "submit_label": "Send Enquiry",
+                "contact_email": "",
+                "whatsapp_number": "",
+                "business_hours": "Mon–Sat • 10:00 – 19:00",
+                "location_text": ""
+            }
+        },
+        {
+            "id": "site_footer_8",
+            "type": "site_footer",
+            "label": "Site Footer",
+            "enabled": true,
+            "locked": true,
+            "variant": "architectural",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "tagline": "Plant protein flagship powered by Three.js bar geometry and motion video.",
+                "instagram_url": "",
+                "legal_note": "© 2026 Stride: Plant Protein Bars — Protein Bars. Built with K71 Engine.",
+                "show_newsletter": true,
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Enquire",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        }
+    ]
+}

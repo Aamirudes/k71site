@@ -32,6 +32,7 @@ Route::middleware(['auth', 'vendor.own'])->prefix('vendor')->name('vendor.')->gr
         Route::post('/requests/{themeRequest}/cancel', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'cancelRequest'])->name('request.cancel');
         Route::get('/{themeId}/customize', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'customize'])->name('customize');
         Route::post('/{themeId}/autosave', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'autosaveDraft'])->name('draft.autosave');
+        Route::post('/{themeId}/upload-media', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'uploadMedia'])->name('upload_media');
         Route::get('/{themeId}/revisions', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'revisions'])->name('revisions');
         Route::post('/{themeId}/revisions/{revision}/restore', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'restoreRevision'])->name('revisions.restore');
         Route::post('/{themeId}/draft', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'saveDraft'])->name('draft.save');

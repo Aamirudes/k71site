@@ -936,8 +936,9 @@ class ThemeMarketplaceService
         }
 
         if ($isHtmlSource) {
-            $manifest = ['version' => $dbTheme->version ?: '1.0.0'];
-            $sanitized = app(ThemeEditorSchemaService::class)->sanitizeConfig($rawConfig);
+            $manifest = ['version' => $dbTheme->version ?: '1.0.0', 'name' => $dbTheme->name];
+            $def = app(\App\Services\Storefront\Engine\ThemeDefinitionRepository::class)->getDefinition($dbTheme);
+            $sanitized = app(\App\Services\Storefront\Engine\ThemeComponentRegistry::class)->sanitizeConfig($rawConfig, $def, $vendor);
             $sanitized['theme_id'] = $cleanId;
         } else {
             $manifest = $this->registry->getManifest($cleanId);
@@ -999,7 +1000,14 @@ class ThemeMarketplaceService
     {
         $dbTheme = StorefrontTheme::where('theme_id', strtolower(trim($themeId)))->first();
         if ($dbTheme && $dbTheme->isHtmlSource()) {
-            return $this->saveDraft($vendor, $themeId, ['brand_name' => $vendor->shop_name, 'show_k71_dock' => true]);
+            $def = app(\App\Services\Storefront\Engine\ThemeDefinitionRepository::class)->getDefinition($dbTheme);
+            return $this->saveDraft($vendor, $themeId, [
+                'tokens' => array_merge($def['tokens'] ?? [], [
+                    'brand_name' => $vendor->shop_name,
+                    'logo_url' => $vendor->logo_path ? '/storage/' . ltrim($vendor->logo_path, '/') : '',
+                ]),
+                'sections' => $def['sections'] ?? [],
+            ]);
         }
         $defaults = $this->registry->getDefaultConfig($themeId, $vendor);
         return $this->saveDraft($vendor, $themeId, $defaults);
@@ -1035,8 +1043,16 @@ class ThemeMarketplaceService
             ->first();
 
         if ($isHtmlSource) {
-            $manifest = ['version' => $dbTheme->version ?: '1.0.0'];
-            $sanitized = app(ThemeEditorSchemaService::class)->sanitizeConfig($draftRow?->config_data ?? ['brand_name' => $vendor->shop_name, 'show_k71_dock' => true]);
+            $manifest = ['version' => $dbTheme->version ?: '1.0.0', 'name' => $dbTheme->name];
+            $def = app(\App\Services\Storefront\Engine\ThemeDefinitionRepository::class)->getDefinition($dbTheme);
+            $rawConfig = $draftRow?->config_data ?? [
+                'tokens' => array_merge($def['tokens'] ?? [], [
+                    'brand_name' => $vendor->shop_name,
+                    'logo_url' => $vendor->logo_path ? '/storage/' . ltrim($vendor->logo_path, '/') : '',
+                ]),
+                'sections' => $def['sections'] ?? [],
+            ];
+            $sanitized = app(\App\Services\Storefront\Engine\ThemeComponentRegistry::class)->sanitizeConfig($rawConfig, $def, $vendor);
             $sanitized['theme_id'] = $cleanId;
         } else {
             $manifest = $this->registry->getManifest($cleanId);

@@ -4,6 +4,10 @@
     </IfModule>
 
     RewriteEngine On
+    DirectorySlash Off
+
+    # Force /themes and /themes/ to hit Laravel PublicThemeMarketplaceController cleanly
+    RewriteRule ^themes/?$ index.php [L]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .

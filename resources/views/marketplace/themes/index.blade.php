@@ -1,232 +1,305 @@
-<x-layouts.public title="K71 Theme Marketplace — Original Storefronts, Portfolios & Business Sites" :fullWidth="true">
-    <div class="min-h-screen bg-[#f6f6f4] text-[#0b0b0c] font-sans">
-        {{-- Editorial Hero --}}
-        <section class="relative overflow-hidden bg-[#0a0a0c] text-white border-b border-white/10">
-            <div class="absolute inset-0 opacity-25 pointer-events-none"
-                 style="background-image: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.22), transparent 40%), radial-gradient(circle at 80% 70%, rgba(168,85,247,0.24), transparent 42%);"></div>
-            <div class="relative max-w-7xl mx-auto px-5 sm:px-8 pt-16 pb-14 lg:pt-24 lg:pb-20">
-                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-10">
-                    <div class="max-w-3xl">
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-[0.18em] text-stone-200 mb-6">
-                            <span>K71 Theme Studio</span>
-                            <span class="opacity-40">·</span>
-                            <span>{{ $stats['total'] }} Live Themes</span>
+<x-layouts.public title="K71 Theme Marketplace — Editorial Portfolios, Storefronts & Corporate Systems" :fullWidth="true">
+    @push('head')
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <style>
+            .k71-mkt { font-family: 'Space Grotesk', Inter, system-ui, sans-serif; }
+            .k71-serif { font-family: 'Instrument Serif', Georgia, serif; }
+            .k71-card-img { transition: transform .65s cubic-bezier(.22, 1, .36, 1); }
+            .k71-theme-card:hover .k71-card-img { transform: scale(1.035); }
+        </style>
+    @endpush
+
+    <div class="k71-mkt min-h-screen bg-[#F5F4EF] text-[#0D0D0E]">
+        {{-- Architectural Top Navigation --}}
+        <header class="border-b border-black/15 bg-[#F5F4EF]/90 backdrop-blur-md sticky top-0 z-40">
+            <div class="max-w-[1440px] mx-auto px-5 sm:px-10 h-16 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-6">
+                    <a href="{{ route('themes.marketplace.index') }}" class="text-lg font-bold tracking-[-0.03em] flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 bg-black inline-block"></span>
+                        <span>K71 MARKETPLACE</span>
+                    </a>
+                    <nav class="hidden md:flex items-center gap-5 text-xs font-semibold uppercase tracking-[0.12em] text-black/65">
+                        @foreach($categories as $navCat)
+                            <a href="{{ route('themes.marketplace.category', $navCat->slug) }}"
+                               class="hover:text-black transition {{ $activeCategory === $navCat->slug ? 'text-black underline underline-offset-4' : '' }}">
+                                {{ $navCat->name }}
+                            </a>
+                        @endforeach
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <a href="{{ auth()->check() && auth()->user()->vendor ? route('vendor.themes.index') : route('vendor.register') }}"
+                       class="px-4 py-2 bg-black text-[#F5F4EF] text-[11px] font-bold uppercase tracking-[0.14em] hover:bg-neutral-800 transition">
+                        {{ auth()->check() && auth()->user()->vendor ? 'Open Vendor Studio →' : 'Launch Store →' }}
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        {{-- Editorial Masthead + Curated Large-Format Featured Preview --}}
+        <section class="bg-[#0B0B0D] text-[#F5F4EF] border-b border-black">
+            <div class="max-w-[1440px] mx-auto px-5 sm:px-10 py-14 lg:py-20">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="flex flex-wrap items-center gap-3 text-[11px] uppercase tracking-[0.2em] text-white/60">
+                            <span>{{ $stats['total'] }} ARCHITECTURAL THEMES</span>
+                            <span>/</span>
+                            <span>{{ $stats['subcategories'] }} SPECIALISED DISCIPLINES</span>
+                            <span>/</span>
+                            <span>LIVE DATA BINDING</span>
                         </div>
-                        <h1 class="text-4xl sm:text-6xl font-black tracking-[-0.04em] leading-[0.95]">
-                            Original designs.<br>
-                            <span class="font-serif italic font-normal text-stone-300">Built to convert.</span>
+                        <h1 class="text-5xl sm:text-7xl lg:text-[84px] font-bold tracking-[-0.04em] leading-[0.92]">
+                            Bespoke themes
+                            <span class="k71-serif italic font-normal text-stone-300 block mt-1">built as real modular systems.</span>
                         </h1>
-                        <p class="mt-5 text-base sm:text-lg text-stone-300 max-w-2xl leading-relaxed">
-                            Browse curated 3D WebGL experiences, editorial lookbooks, high-converting storefronts, and corporate sites—connected directly to real K71 products, carts, portfolios, and lead capture.
+                        <p class="text-base sm:text-lg text-stone-300 max-w-2xl leading-relaxed">
+                            Every K71 theme pairs preserved art direction with a true section-by-section visual editor, isolated vendor drafts, live variant commerce, and mobile-first precision.
                         </p>
-                        <div class="mt-8 flex flex-wrap gap-3">
-                            <a href="#marketplace-grid" class="px-6 py-3.5 rounded-full bg-white text-black text-xs font-extrabold uppercase tracking-wider hover:bg-stone-200 transition">
-                                Browse All Themes
-                            </a>
-                            <a href="{{ auth()->check() && auth()->user()->vendor ? route('vendor.themes.index') : route('vendor.register') }}"
-                               class="px-6 py-3.5 rounded-full bg-white/10 border border-white/20 text-white text-xs font-extrabold uppercase tracking-wider hover:bg-white/20 transition">
-                                {{ auth()->check() && auth()->user()->vendor ? 'Open Vendor Studio →' : 'Launch Your Store →' }}
-                            </a>
-                        </div>
+
+                        <form method="GET" action="{{ route('themes.marketplace.index') }}" class="flex flex-col sm:flex-row gap-2 max-w-xl pt-2">
+                            <input type="search" name="q" value="{{ $q }}" placeholder="Search sneakers, fragrance, 3D portfolio, freight..."
+                                   class="flex-1 bg-white/10 border border-white/25 px-4 py-3 text-sm text-white placeholder:text-white/45 focus:outline-none focus:border-white">
+                            <button type="submit" class="px-6 py-3 bg-[#F5F4EF] text-black text-xs font-bold uppercase tracking-[0.16em] hover:bg-white transition">
+                                Search Gallery
+                            </button>
+                        </form>
                     </div>
 
-                    {{-- Real DB Metrics (Zero Fabricated Numbers) --}}
-                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 min-w-[260px]">
-                        <div class="rounded-2xl bg-white/5 border border-white/10 p-4 backdrop-blur-sm">
-                            <div class="text-2xl sm:text-3xl font-black">{{ $stats['total'] }}</div>
-                            <div class="text-[11px] text-stone-400 uppercase tracking-wider mt-1">Total Themes</div>
+                    {{-- Live Curated Showcase Trio from Real Screenshots --}}
+                    @if($featured->isNotEmpty())
+                        @php $lead = $featured->first(); @endphp
+                        <div class="lg:col-span-5">
+                            <a href="{{ route('themes.marketplace.show', $lead->slug) }}" class="group block border border-white/20 bg-[#141418] overflow-hidden">
+                                <div class="aspect-[16/10] bg-neutral-900 overflow-hidden relative">
+                                    @if($lead->resolved_thumbnail)
+                                        <img src="{{ $lead->resolved_thumbnail }}" alt="{{ $lead->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                                    @endif
+                                    <span class="absolute top-3 left-3 px-3 py-1 bg-black/80 border border-white/20 text-[10px] font-bold uppercase tracking-[0.18em]">
+                                        Featured Flagship
+                                    </span>
+                                </div>
+                                <div class="p-4 flex items-center justify-between gap-4 border-t border-white/15">
+                                    <div class="min-w-0">
+                                        <div class="text-[10px] uppercase tracking-[0.16em] text-stone-400">{{ $lead->main_category_label }} · {{ $lead->subcategory_label }}</div>
+                                        <div class="text-base font-bold truncate mt-0.5">{{ $lead->name }}</div>
+                                    </div>
+                                    <span class="text-xs font-bold uppercase tracking-[0.14em] shrink-0 group-hover:translate-x-1 transition">Inspect →</span>
+                                </div>
+                            </a>
                         </div>
-                        <div class="rounded-2xl bg-white/5 border border-white/10 p-4 backdrop-blur-sm">
-                            <div class="text-2xl sm:text-3xl font-black">{{ $stats['three_d'] }}</div>
-                            <div class="text-[11px] text-stone-400 uppercase tracking-wider mt-1">3D WebGL</div>
-                        </div>
-                        <div class="rounded-2xl bg-white/5 border border-white/10 p-4 backdrop-blur-sm">
-                            <div class="text-2xl sm:text-3xl font-black">{{ $stats['gsap'] }}</div>
-                            <div class="text-[11px] text-stone-400 uppercase tracking-wider mt-1">GSAP Motion</div>
-                        </div>
-                        <div class="rounded-2xl bg-white/5 border border-white/10 p-4 backdrop-blur-sm">
-                            <div class="text-2xl sm:text-3xl font-black">{{ $stats['subcategories'] }}</div>
-                            <div class="text-[11px] text-stone-400 uppercase tracking-wider mt-1">Subcategories</div>
-                        </div>
-                    </div>
+                    @endif
                 </div>
             </div>
         </section>
 
-        {{-- Three Primary Categories --}}
-        <section class="max-w-7xl mx-auto px-5 sm:px-8 -mt-7 relative z-10">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                @foreach($categories as $cat)
+        {{-- Three Architectural Category Portals --}}
+        <section class="border-b border-black/15 bg-white">
+            <div class="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-black/15">
+                @foreach($categories as $index => $cat)
                     @php $isCatActive = $activeCategory === $cat->slug; @endphp
                     <a href="{{ route('themes.marketplace.category', $cat->slug) }}"
-                       class="group rounded-2xl p-5 border transition shadow-sm {{ $isCatActive ? 'bg-[#0a0a0c] text-white border-[#0a0a0c]' : 'bg-white text-[#0b0b0c] border-stone-200 hover:border-stone-900' }}">
-                        <div class="flex items-start justify-between gap-3">
-                            <div>
-                                <div class="text-xs font-bold uppercase tracking-widest {{ $isCatActive ? 'text-stone-400' : 'text-stone-500' }}">
-                                    {{ $cat->icon }} {{ $cat->activeSubcategories->count() }} Subcategories
-                                </div>
-                                <h2 class="text-lg font-extrabold tracking-tight mt-1">{{ $cat->name }}</h2>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold {{ $isCatActive ? 'bg-white text-black' : 'bg-stone-100 text-stone-800' }}">
-                                {{ $categoryCounts[$cat->slug] ?? 0 }}
-                            </span>
+                       class="p-7 sm:p-9 transition block group {{ $isCatActive ? 'bg-[#0B0B0D] text-[#F5F4EF]' : 'hover:bg-[#F5F4EF]' }}">
+                        <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.18em] {{ $isCatActive ? 'text-stone-400' : 'text-black/50' }}">
+                            <span>0{{ $index + 1 }} / DISCIPLINE</span>
+                            <span>{{ $categoryCounts[$cat->slug] ?? 0 }} THEMES</span>
                         </div>
-                        <p class="text-xs mt-2 leading-relaxed {{ $isCatActive ? 'text-stone-300' : 'text-stone-500' }}">{{ $cat->description }}</p>
+                        <h2 class="text-2xl font-bold tracking-tight mt-3">{{ $cat->name }}</h2>
+                        <p class="text-xs mt-2 leading-relaxed {{ $isCatActive ? 'text-stone-300' : 'text-black/60' }}">{{ $cat->description }}</p>
+                        <div class="mt-4 text-[11px] font-bold uppercase tracking-[0.14em] group-hover:translate-x-1 transition inline-block">
+                            Explore {{ $cat->activeSubcategories->count() }} Niches →
+                        </div>
                     </a>
                 @endforeach
             </div>
         </section>
 
-        {{-- Search & Faceted Filters --}}
-        <section id="marketplace-grid" class="max-w-7xl mx-auto px-5 sm:px-8 py-10 space-y-6">
-            <form method="GET" action="{{ route('themes.marketplace.index') }}" class="bg-white rounded-3xl border border-stone-200 p-4 sm:p-5 shadow-xs space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-                    <input type="search" name="q" value="{{ $q }}" placeholder="Search themes, style, industry…"
-                           class="lg:col-span-2 px-4 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-black">
-                    <select name="category" class="px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-white">
-                        <option value="all">All Categories</option>
-                        @foreach($categories as $c)
-                            <option value="{{ $c->slug }}" {{ $activeCategory === $c->slug ? 'selected' : '' }}>{{ $c->name }}</option>
-                        @endforeach
-                    </select>
-                    <select name="capability" class="px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-white">
-                        <option value="">All Capabilities</option>
-                        <option value="three" {{ $capability === 'three' ? 'selected' : '' }}>Three.js 3D</option>
-                        <option value="gsap" {{ $capability === 'gsap' ? 'selected' : '' }}>GSAP Scroll</option>
-                        <option value="video" {{ $capability === 'video' ? 'selected' : '' }}>Video Hero</option>
-                        <option value="canvas" {{ $capability === 'canvas' ? 'selected' : '' }}>Interactive Canvas</option>
-                        <option value="configurator" {{ $capability === 'configurator' ? 'selected' : '' }}>Configurator / Try-On</option>
-                    </select>
-                    <select name="appearance" class="px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-white">
-                        <option value="all">Light & Dark</option>
-                        <option value="light" {{ $appearance === 'light' ? 'selected' : '' }}>Light</option>
-                        <option value="dark" {{ $appearance === 'dark' ? 'selected' : '' }}>Dark</option>
-                    </select>
-                    <div class="flex gap-2">
-                        <select name="sort" class="flex-1 px-3 py-2.5 rounded-xl border border-stone-200 text-sm bg-white">
-                            <option value="featured" {{ $sort === 'featured' ? 'selected' : '' }}>Featured</option>
-                            <option value="newest" {{ $sort === 'newest' ? 'selected' : '' }}>Newest</option>
-                            <option value="name" {{ $sort === 'name' ? 'selected' : '' }}>A–Z</option>
-                            <option value="price_low" {{ $sort === 'price_low' ? 'selected' : '' }}>Price: Low</option>
-                        </select>
-                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-black text-white text-xs font-extrabold uppercase tracking-wider shrink-0">Apply</button>
+        {{-- Curated Niche Collections (When Unfiltered on Marketplace Root) --}}
+        @if($activeCategory === 'all' && $q === '' && $featured->count() >= 3)
+            <section class="max-w-[1440px] mx-auto px-5 sm:px-10 py-12 border-b border-black/15">
+                <div class="flex items-end justify-between mb-6">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-black/50">CURATED COLLECTIONS</div>
+                        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Editor's Selection Across Disciplines</h2>
                     </div>
+                    <a href="#theme-catalogue" class="text-xs font-bold uppercase tracking-[0.14em] underline underline-offset-4">Jump to All {{ $stats['total'] }} →</a>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-100">
-                    <a href="{{ route('themes.marketplace.index') }}" class="px-3 py-1 rounded-full text-[11px] font-bold {{ $activeCategory === 'all' && $q === '' ? 'bg-black text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">All ({{ $stats['total'] }})</a>
-                    <a href="{{ route('themes.marketplace.index', ['source' => 'html_source']) }}" class="px-3 py-1 rounded-full text-[11px] font-bold {{ $sourceType === 'html_source' ? 'bg-black text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">Original Archive</a>
-                    <a href="{{ route('themes.marketplace.index', ['source' => 'native']) }}" class="px-3 py-1 rounded-full text-[11px] font-bold {{ $sourceType === 'native' ? 'bg-black text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">Native Storefronts</a>
-                    <a href="{{ route('themes.marketplace.index', ['pricing' => 'free']) }}" class="px-3 py-1 rounded-full text-[11px] font-bold {{ $pricing === 'free' ? 'bg-emerald-600 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">Free</a>
-                    <a href="{{ route('themes.marketplace.index', ['pricing' => 'paid']) }}" class="px-3 py-1 rounded-full text-[11px] font-bold {{ $pricing === 'paid' ? 'bg-amber-600 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">Premium</a>
-                    @if($subcategories->isNotEmpty())
-                        <span class="text-stone-300 mx-1">|</span>
-                        @foreach($subcategories->take(18) as $sub)
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    @foreach($featured->slice(0, 3) as $feat)
+                        <a href="{{ route('themes.marketplace.show', $feat->slug) }}" class="k71-theme-card group block bg-white border border-black/15 hover:border-black transition overflow-hidden">
+                            <div class="aspect-[16/10] bg-neutral-900 overflow-hidden relative">
+                                @if($feat->resolved_thumbnail)
+                                    <img src="{{ $feat->resolved_thumbnail }}" alt="{{ $feat->name }}" class="k71-card-img w-full h-full object-cover">
+                                @endif
+                            </div>
+                            <div class="p-5 flex items-center justify-between gap-3 border-t border-black/10">
+                                <div class="min-w-0">
+                                    <div class="text-[10px] font-bold uppercase tracking-[0.15em] text-black/50">{{ $feat->subcategory_label }}</div>
+                                    <h3 class="text-base font-bold truncate mt-0.5">{{ $feat->name }}</h3>
+                                </div>
+                                <span class="text-xs font-bold shrink-0 px-2.5 py-1 border border-black/15">{{ $feat->formatted_price }}</span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        {{-- Filter Bar & Browsable Gallery --}}
+        <section id="theme-catalogue" class="max-w-[1440px] mx-auto px-5 sm:px-10 py-12 space-y-8">
+            <form method="GET" action="{{ route('themes.marketplace.index') }}" class="bg-white border border-black/15 p-4 sm:p-5 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                    <input type="search" name="q" value="{{ $q }}" placeholder="Filter by keyword or style…"
+                           class="lg:col-span-2 px-3.5 py-2.5 border border-black/20 text-sm bg-[#F5F4EF] focus:outline-none focus:border-black">
+
+                    <select name="category" onchange="this.form.submit()" class="px-3 py-2.5 border border-black/20 text-xs font-semibold bg-white">
+                        <option value="all">All Categories</option>
+                        @foreach($categories as $cat)
+                            <option value="{{ $cat->slug }}" @selected($activeCategory === $cat->slug)>{{ $cat->name }}</option>
+                        @endforeach
+                    </select>
+
+                    <select name="appearance" onchange="this.form.submit()" class="px-3 py-2.5 border border-black/20 text-xs font-semibold bg-white">
+                        <option value="all" @selected($appearance === 'all')>Light &amp; Dark</option>
+                        <option value="light" @selected($appearance === 'light')>Light Editorial</option>
+                        <option value="dark" @selected($appearance === 'dark')>Dark Stage</option>
+                    </select>
+
+                    <select name="capability" onchange="this.form.submit()" class="px-3 py-2.5 border border-black/20 text-xs font-semibold bg-white">
+                        <option value="">All Capabilities</option>
+                        <option value="three" @selected($capability === 'three')>Three.js / WebGL</option>
+                        <option value="gsap" @selected($capability === 'gsap')>GSAP Motion</option>
+                        <option value="configurator" @selected($capability === 'configurator')>Interactive Configurator</option>
+                    </select>
+
+                    <select name="sort" onchange="this.form.submit()" class="px-3 py-2.5 border border-black/20 text-xs font-semibold bg-white">
+                        <option value="featured" @selected($sort === 'featured')>Sort: Featured</option>
+                        <option value="newest" @selected($sort === 'newest')>Sort: Recently Added</option>
+                        <option value="name" @selected($sort === 'name')>Sort: Name (A–Z)</option>
+                        <option value="price_low" @selected($sort === 'price_low')>Sort: Included First</option>
+                    </select>
+                </div>
+
+                @if($subcategories->isNotEmpty())
+                    <div class="flex flex-wrap gap-1.5 pt-2 border-t border-black/10">
+                        <a href="{{ route('themes.marketplace.category', $activeCategory) }}"
+                           class="px-3 py-1 text-[11px] font-bold uppercase tracking-wider {{ $activeSubcategory === '' ? 'bg-black text-white' : 'bg-[#F5F4EF] text-black/70 hover:bg-black/10' }}">
+                            All Subcategories
+                        </a>
+                        @foreach($subcategories->take(24) as $sub)
                             <a href="{{ route('themes.marketplace.category', [$activeCategory, $sub->slug]) }}"
-                               class="px-3 py-1 rounded-full text-[11px] font-semibold {{ $activeSubcategory === $sub->slug ? 'bg-black text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
+                               class="px-3 py-1 text-[11px] font-semibold {{ $activeSubcategory === $sub->slug ? 'bg-black text-white' : 'bg-[#F5F4EF] text-black/70 hover:bg-black/10' }}">
                                 {{ $sub->name }}
                             </a>
                         @endforeach
-                    @endif
-                </div>
+                    </div>
+                @endif
             </form>
 
-            {{-- Results Header --}}
-            <div class="flex items-center justify-between gap-4">
-                <p class="text-sm text-stone-600">
-                    Showing <strong class="text-black">{{ $themes->count() }}</strong> of <strong class="text-black">{{ $themes->total() }}</strong> themes
-                    @if($activeSubcategory) in <strong>{{ ucwords(str_replace('-', ' ', $activeSubcategory)) }}</strong>@endif
-                </p>
-                @if($q !== '' || $activeCategory !== 'all' || $capability !== '' || $appearance !== 'all' || $sourceType !== 'all' || $pricing !== 'all')
-                    <a href="{{ route('themes.marketplace.index') }}" class="text-xs font-bold underline text-stone-700 hover:text-black">Reset filters</a>
-                @endif
-            </div>
-
-            {{-- Theme Cards Grid --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {{-- Gallery Grid --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                 @forelse($themes as $theme)
-                    @php
-                        $caps = is_array($theme->capabilities) ? $theme->capabilities : [];
-                        $hasThumb = !empty($theme->preview_thumbnail) && file_exists(public_path(ltrim($theme->preview_thumbnail, '/')));
-                        $isDarkCard = ($theme->appearance === 'dark');
-                    @endphp
-                    <article class="group bg-white rounded-3xl border border-stone-200 overflow-hidden flex flex-col justify-between transition duration-300 hover:border-stone-900 hover:shadow-xl">
+                    <article class="k71-theme-card bg-white border border-black/15 hover:border-black transition flex flex-col justify-between">
                         <div>
-                            <a href="{{ route('themes.marketplace.show', $theme->slug) }}"
-                               class="relative block aspect-[16/10] overflow-hidden {{ $isDarkCard ? 'bg-[#0b0b0e] text-white' : 'bg-[#ecebe6] text-[#111]' }}">
-                                @if($hasThumb)
-                                    <img src="{{ $theme->preview_thumbnail }}" alt="{{ $theme->name }}" loading="lazy"
-                                         class="w-full h-full object-cover transition duration-700 group-hover:scale-105">
+                            <a href="{{ route('themes.marketplace.show', $theme->slug) }}" class="block relative aspect-[16/10] bg-neutral-900 overflow-hidden">
+                                @if($theme->resolved_thumbnail)
+                                    <img src="{{ $theme->resolved_thumbnail }}"
+                                         alt="{{ $theme->name }}"
+                                         loading="lazy"
+                                         class="k71-card-img w-full h-full object-cover">
                                 @else
-                                    <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center relative">
-                                        <span class="text-[10px] font-bold uppercase tracking-[0.22em] opacity-60 mb-2">{{ $theme->visual_style ?: $theme->subcategory_label }}</span>
-                                        <span class="text-xl sm:text-2xl font-black tracking-tight leading-tight line-clamp-2">{{ $theme->name }}</span>
-                                        <span class="mt-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $isDarkCard ? 'bg-white/10 text-white' : 'bg-black/8 text-black' }}">
-                                            Interactive HTML Preview Available
-                                        </span>
-                                    </div>
+                                    <div class="w-full h-full flex items-center justify-center text-white text-xs font-bold uppercase tracking-widest">{{ $theme->name }}</div>
                                 @endif
 
                                 <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                                    @if($theme->is_featured)
-                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-black/80 text-white backdrop-blur-sm">Featured</span>
-                                    @endif
-                                    @if(in_array('three', $caps, true))
-                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-violet-600/90 text-white">3D</span>
-                                    @endif
-                                    @if(in_array('gsap', $caps, true))
-                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-sky-600/90 text-white">GSAP</span>
+                                    <span class="px-2.5 py-0.5 bg-black/80 text-white text-[10px] font-bold uppercase tracking-[0.12em]">
+                                        {{ $theme->subcategory_label }}
+                                    </span>
+                                    @if(in_array('three', $theme->capabilities ?? [], true))
+                                        <span class="px-2 py-0.5 bg-white text-black text-[10px] font-bold uppercase">3D</span>
                                     @endif
                                 </div>
 
-                                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider {{ $theme->is_free ? 'bg-emerald-500 text-white' : 'bg-amber-400 text-black' }}">
-                                    {{ $theme->is_free ? 'Free' : $theme->formatted_price }}
+                                <span class="absolute top-3 right-3 px-2.5 py-0.5 bg-[#F5F4EF] text-black border border-black/20 text-[10px] font-bold uppercase">
+                                    {{ $theme->formatted_price }}
                                 </span>
                             </a>
 
                             <div class="p-5 space-y-2.5">
-                                <div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                                    <span class="truncate">{{ $theme->main_category_label }}</span>
-                                    <span class="shrink-0 text-stone-400">{{ $theme->isHtmlSource() ? 'Source' : 'Native' }}</span>
+                                <div class="text-[10px] font-bold uppercase tracking-[0.16em] text-black/45">
+                                    {{ $theme->main_category_label }}
+                                    @if($theme->layout_skin)
+                                        · {{ strtoupper(str_replace('-', ' ', $theme->layout_skin)) }}
+                                    @endif
                                 </div>
-                                <h3 class="text-base font-extrabold tracking-tight text-stone-950 line-clamp-1">
+                                <h3 class="text-lg font-bold tracking-tight leading-snug">
                                     <a href="{{ route('themes.marketplace.show', $theme->slug) }}" class="hover:underline">{{ $theme->name }}</a>
                                 </h3>
-                                <p class="text-xs text-stone-600 leading-relaxed line-clamp-2">{{ $theme->tagline }}</p>
-                                <div class="flex flex-wrap gap-1.5 pt-1">
-                                    <span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 text-[10px] font-semibold">{{ $theme->subcategory_label }}</span>
-                                    @if($theme->is_experimental)
-                                        <span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 text-[10px] font-semibold">Experimental</span>
-                                    @endif
-                                    @if(in_array('missing_assets', $caps, true))
-                                        <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-semibold">Asset Review</span>
-                                    @endif
-                                </div>
+                                <p class="text-xs text-black/65 line-clamp-2 leading-relaxed">{{ $theme->tagline }}</p>
                             </div>
                         </div>
 
-                        <div class="px-5 pb-5 pt-3 border-t border-stone-100 grid grid-cols-2 gap-2">
+                        <div class="px-5 py-3.5 border-t border-black/10 flex items-center justify-between gap-3">
                             <a href="{{ route('themes.marketplace.preview_frame', $theme->slug) }}" target="_blank" rel="noopener"
-                               class="inline-flex items-center justify-center px-3 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-900 text-xs font-bold transition">
+                               class="text-[11px] font-bold uppercase tracking-[0.12em] text-black/70 hover:text-black">
                                 Live Preview ↗
                             </a>
                             <a href="{{ route('themes.marketplace.show', $theme->slug) }}"
-                               class="inline-flex items-center justify-center px-3 py-2.5 rounded-xl bg-black hover:bg-stone-800 text-white text-xs font-bold transition">
-                                View Details
+                               class="px-4 py-2 bg-black text-white text-[11px] font-bold uppercase tracking-[0.12em] hover:bg-neutral-800 transition">
+                                Details &amp; Select
                             </a>
                         </div>
                     </article>
                 @empty
-                    <div class="col-span-full bg-white rounded-3xl border border-stone-200 p-12 text-center">
-                        <p class="text-base font-bold text-stone-900">No themes matched your filters.</p>
-                        <a href="{{ route('themes.marketplace.index') }}" class="inline-block mt-4 px-5 py-2.5 rounded-full bg-black text-white text-xs font-bold">Show All Themes</a>
+                    <div class="col-span-full bg-white border border-black/15 p-12 text-center space-y-3">
+                        <div class="text-lg font-bold">No themes match your active filters.</div>
+                        <a href="{{ route('themes.marketplace.index') }}" class="inline-block px-5 py-2.5 bg-black text-white text-xs font-bold uppercase tracking-wider">Reset Filters</a>
                     </div>
                 @endforelse
             </div>
 
-            <div class="pt-4">
-                {{ $themes->links() }}
-            </div>
+            <div class="pt-4">{{ $themes->links() }}</div>
         </section>
+
+        {{-- Recently Added Real DB Record Strip --}}
+        @if(isset($recentlyAdded) && $recentlyAdded->isNotEmpty())
+            <section class="border-t border-black/15 bg-white">
+                <div class="max-w-[1440px] mx-auto px-5 sm:px-10 py-12">
+                    <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-black/45 mb-2">RECENTLY INDEXED</div>
+                    <h2 class="text-2xl font-bold tracking-tight mb-6">Latest Added Theme Architectures</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        @foreach($recentlyAdded as $rec)
+                            <a href="{{ route('themes.marketplace.show', $rec->slug) }}" class="group border border-black/15 p-3 hover:border-black transition block">
+                                <div class="aspect-[16/10] bg-neutral-900 overflow-hidden mb-3">
+                                    @if($rec->resolved_thumbnail)
+                                        <img src="{{ $rec->resolved_thumbnail }}" alt="{{ $rec->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                    @endif
+                                </div>
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-black/45">{{ $rec->subcategory_label }}</div>
+                                <div class="text-sm font-bold truncate mt-0.5">{{ $rec->name }}</div>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+        @endif
+
+        <footer class="bg-[#0B0B0D] text-[#F5F4EF] border-t border-black">
+            <div class="max-w-[1440px] mx-auto px-5 sm:px-10 py-12 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+                <div>
+                    <div class="text-base font-bold tracking-tight">K71 THEME MARKETPLACE</div>
+                    <div class="text-xs text-stone-400 mt-1">Component-driven creative architecture for independent stores, studios, and enterprises.</div>
+                </div>
+                <div class="flex flex-wrap gap-6 text-xs uppercase tracking-[0.14em] text-stone-300">
+                    <a href="{{ route('themes.marketplace.category', 'portfolio-gallery') }}" class="hover:text-white">Portfolio</a>
+                    <a href="{{ route('themes.marketplace.category', 'ecommerce-stores') }}" class="hover:text-white">E-commerce</a>
+                    <a href="{{ route('themes.marketplace.category', 'business-corporate') }}" class="hover:text-white">Business</a>
+                    <a href="{{ route('vendor.register') }}" class="hover:text-white">Sell on K71</a>
+                </div>
+            </div>
+        </footer>
     </div>
 </x-layouts.public>

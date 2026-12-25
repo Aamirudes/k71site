@@ -1,0 +1,291 @@
+{
+    "schema_version": 4,
+    "theme_id": "k71-outfit-carousel-1",
+    "name": "Try the Frames — Outfit Carousel  1 ",
+    "tagline": "Interactive eyewear frame carousel designed for quick optical comparison.",
+    "main_category": "ecommerce-stores",
+    "subcategory": "eyewear",
+    "layout_skin": "atelier-rail",
+    "conversion_mode": "component_native",
+    "is_flagship": false,
+    "capabilities": [
+        "svg",
+        "configurator",
+        "missing_assets"
+    ],
+    "extracted_source": {
+        "original_title": "Try the Frames — Luma Optics",
+        "detected_fonts": [
+            "Inter",
+            "Helvetica",
+            "var"
+        ],
+        "detected_palette": [
+            "#151413",
+            "#FFFFFF",
+            "#1B1A1F",
+            "#D9D3E6",
+            "#E4E4E4",
+            "#D9D9D9",
+            "#ECEAE6",
+            "#FAF9F7",
+            "#7A2230",
+            "#F1EEF7"
+        ],
+        "extracted_images_count": 14,
+        "has_webgl_stage": false,
+        "has_gsap_timeline": false
+    },
+    "tokens": {
+        "brand_name": "Try the Frames — Outfit Carousel  1 ",
+        "logo_url": "",
+        "favicon_url": "",
+        "bg_color": "#151413",
+        "surface_color": "#141418",
+        "ink_color": "#F5F4F0",
+        "muted_color": "#9B9993",
+        "accent_color": "#7A2230",
+        "accent_ink_color": "#FFFFFF",
+        "appearance_mode": "theme-default",
+        "heading_font": "Inter",
+        "body_font": "Inter",
+        "type_scale": "balanced",
+        "content_width": "1280px",
+        "section_spacing": "balanced",
+        "border_radius": 10,
+        "button_shape": "soft",
+        "shadow_style": "none",
+        "image_treatment": "natural",
+        "animation_intensity": "subtle",
+        "reduced_motion": false,
+        "disable_3d_mobile": false
+    },
+    "sections": [
+        {
+            "id": "header_nav_0",
+            "type": "header_nav",
+            "label": "Header & Navigation",
+            "enabled": true,
+            "locked": true,
+            "variant": "minimal",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "announcement_enabled": false,
+                "announcement_text": "Complimentary express dispatch on curated orders.",
+                "sticky": true,
+                "transparent": false,
+                "logo_position": "left",
+                "show_search": true,
+                "show_cart": true,
+                "cta_label": "",
+                "cta_url": "",
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Story",
+                        "url": "#story"
+                    },
+                    {
+                        "label": "Contact",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "hero_stage_1",
+            "type": "hero_stage",
+            "label": "Hero Showcase",
+            "enabled": true,
+            "locked": true,
+            "variant": "editorial-split",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "EYEWEAR",
+                "heading": "Try the Frames.",
+                "subheading": "0 Try the Frames.Six frames, styled on six faces. Tap a pin to see the piece.",
+                "watermark": "TRY",
+                "image_url": "/themes/archive/k71-outfit-carousel-1.jpg",
+                "video_url": "",
+                "focal_point": "center",
+                "overlay_opacity": 24,
+                "enable_webgl": false,
+                "cta_label": "Explore Collection",
+                "cta_url": "#collection",
+                "secondary_cta_label": "Our Story",
+                "secondary_cta_url": "#story"
+            }
+        },
+        {
+            "id": "lookbook_rail_2",
+            "type": "lookbook_rail",
+            "label": "Editorial Lookbook Rail",
+            "enabled": true,
+            "locked": false,
+            "variant": "rail-cards",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "LOOKBOOK / AUTUMN-WINTER",
+                "heading": "Tailored Silhouette Study",
+                "subcopy": "Hover any silhouette to inspect garment weight, drape, and direct catalog pairing.",
+                "aspect_ratio": "portrait",
+                "items": [
+                    {
+                        "title": "Look 01 — Structured Overcoat",
+                        "subtitle": "Heavyweight wool blend",
+                        "image_url": "https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145944_db0bbe9c-f874-496c-bbf4-a141e71a5863.png"
+                    },
+                    {
+                        "title": "Look 02 — Boxy Street Hoodie",
+                        "subtitle": "480 GSM french terry",
+                        "image_url": "https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145947_f55f38c4-1f1c-44a1-8b1e-47f837bb34ed.png"
+                    },
+                    {
+                        "title": "Look 03 — Draped Atelier Shirt",
+                        "subtitle": "Relaxed silk-cotton poplin",
+                        "image_url": "https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145952_e684ba24-75b7-42b7-a025-7f00056b9542.png"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "marquee_ticker_3",
+            "type": "marquee_ticker",
+            "label": "Kinetic Marquee Ribbon",
+            "enabled": true,
+            "locked": false,
+            "variant": "solid-contrast",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "items_text": "LIMITED EDITION, WORLDWIDE DISPATCH, AUTHENTIC CRAFTSMANSHIP, VERIFIED QUALITY",
+                "separator": "•",
+                "speed_seconds": 24
+            }
+        },
+        {
+            "id": "product_catalogue_4",
+            "type": "product_catalogue",
+            "label": "Live Store Product Catalogue",
+            "enabled": true,
+            "locked": false,
+            "variant": "editorial-grid",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "EYEWEAR",
+                "heading": "Try the Frames — Outfit Carousel  1  — Collection",
+                "columns": "3",
+                "card_ratio": "portrait",
+                "show_category_filter": true,
+                "show_search": true,
+                "show_prices": true,
+                "show_variants": true,
+                "show_quick_add": true,
+                "max_items": 12
+            }
+        },
+        {
+            "id": "story_split_5",
+            "type": "story_split",
+            "label": "Editorial Story / Feature Split",
+            "enabled": true,
+            "locked": false,
+            "variant": "media-left",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "ATELIER STANDARD",
+                "heading": "Try the Frames — Luma Optics",
+                "body": "Six frames, styled on six faces. Explore the line-up, isolate a look, and tap a pin to see the piece.",
+                "image_url": "https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_145944_db0bbe9c-f874-496c-bbf4-a141e71a5863.png",
+                "cta_label": "Read Manifesto",
+                "cta_url": "#collection"
+            }
+        },
+        {
+            "id": "lead_enquiry_6",
+            "type": "lead_enquiry",
+            "label": "Contact & Lead Capture Form",
+            "enabled": true,
+            "locked": false,
+            "variant": "split-contact",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "DIRECT LINE",
+                "heading": "Start a Conversation",
+                "subcopy": "Submit a direct inquiry to receive tailored specifications, pricing, or project availability.",
+                "submit_label": "Send Enquiry",
+                "contact_email": "",
+                "whatsapp_number": "",
+                "business_hours": "Mon–Sat • 10:00 – 19:00",
+                "location_text": ""
+            }
+        },
+        {
+            "id": "site_footer_7",
+            "type": "site_footer",
+            "label": "Site Footer",
+            "enabled": true,
+            "locked": true,
+            "variant": "architectural",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "tagline": "Interactive eyewear frame carousel designed for quick optical comparison.",
+                "instagram_url": "",
+                "legal_note": "© 2026 Try the Frames — Outfit Carousel  1 . Built with K71 Engine.",
+                "show_newsletter": true,
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Enquire",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        }
+    ]
+}

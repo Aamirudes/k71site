@@ -1,0 +1,318 @@
+{
+    "schema_version": 4,
+    "theme_id": "k71-cookie-tin",
+    "name": "Kumo — Cookie Tin",
+    "tagline": "Playful 3D tin and cafe storefront powered by Three.js and GSAP scroll reveals.",
+    "main_category": "ecommerce-stores",
+    "subcategory": "bakery",
+    "layout_skin": "craft-tactile",
+    "conversion_mode": "component_native",
+    "is_flagship": false,
+    "capabilities": [
+        "three",
+        "gsap",
+        "canvas",
+        "svg"
+    ],
+    "extracted_source": {
+        "original_title": "Kumo — Not just a latte.",
+        "detected_fonts": [
+            "Sour Gummy",
+            "Kaushan Script",
+            "DM Sans"
+        ],
+        "detected_palette": [
+            "#E58AA4",
+            "#4A1B2C",
+            "#FFFFFF",
+            "#F4EFE4",
+            "#F4A3B8",
+            "#D97A96",
+            "#FFF5F7",
+            "#C9476E",
+            "#0A0F2C",
+            "#E9E2D2"
+        ],
+        "extracted_images_count": 1,
+        "has_webgl_stage": true,
+        "has_gsap_timeline": true
+    },
+    "tokens": {
+        "brand_name": "Kumo — Cookie Tin",
+        "logo_url": "",
+        "favicon_url": "",
+        "bg_color": "#0A0F2C",
+        "surface_color": "#141418",
+        "ink_color": "#F5F4F0",
+        "muted_color": "#9B9993",
+        "accent_color": "#E58AA4",
+        "accent_ink_color": "#111111",
+        "appearance_mode": "theme-default",
+        "heading_font": "DM Sans",
+        "body_font": "DM Sans",
+        "type_scale": "balanced",
+        "content_width": "1280px",
+        "section_spacing": "balanced",
+        "border_radius": 20,
+        "button_shape": "pill",
+        "shadow_style": "none",
+        "image_treatment": "rounded",
+        "animation_intensity": "full",
+        "reduced_motion": false,
+        "disable_3d_mobile": false
+    },
+    "sections": [
+        {
+            "id": "header_nav_0",
+            "type": "header_nav",
+            "label": "Header & Navigation",
+            "enabled": true,
+            "locked": true,
+            "variant": "minimal",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "announcement_enabled": false,
+                "announcement_text": "Complimentary express dispatch on curated orders.",
+                "sticky": true,
+                "transparent": false,
+                "logo_position": "left",
+                "show_search": true,
+                "show_cart": true,
+                "cta_label": "",
+                "cta_url": "",
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Story",
+                        "url": "#story"
+                    },
+                    {
+                        "label": "Contact",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "hero_stage_1",
+            "type": "hero_stage",
+            "label": "Hero Showcase",
+            "enabled": true,
+            "locked": true,
+            "variant": "packaging-hero",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "BAKERY",
+                "heading": "Not justa latte.",
+                "subheading": "ProductsCollection SHOP3 Not justa latte. “Creamy, dreamy and so pretty. My new daily treat, every single day!”",
+                "watermark": "KUMO",
+                "image_url": "/themes/archive/k71-cookie-tin.jpg",
+                "video_url": "",
+                "focal_point": "center",
+                "overlay_opacity": 24,
+                "enable_webgl": true,
+                "cta_label": "SHOP",
+                "cta_url": "#collection",
+                "secondary_cta_label": "Our Story",
+                "secondary_cta_url": "#story"
+            }
+        },
+        {
+            "id": "marquee_ticker_2",
+            "type": "marquee_ticker",
+            "label": "Kinetic Marquee Ribbon",
+            "enabled": true,
+            "locked": false,
+            "variant": "solid-contrast",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "items_text": "LIMITED EDITION, WORLDWIDE DISPATCH, AUTHENTIC CRAFTSMANSHIP, VERIFIED QUALITY",
+                "separator": "•",
+                "speed_seconds": 24
+            }
+        },
+        {
+            "id": "product_catalogue_3",
+            "type": "product_catalogue",
+            "label": "Live Store Product Catalogue",
+            "enabled": true,
+            "locked": false,
+            "variant": "editorial-grid",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "BAKERY",
+                "heading": "Kumo — Cookie Tin — Collection",
+                "columns": "3",
+                "card_ratio": "square",
+                "show_category_filter": true,
+                "show_search": true,
+                "show_prices": true,
+                "show_variants": true,
+                "show_quick_add": true,
+                "max_items": 12
+            }
+        },
+        {
+            "id": "stats_specs_4",
+            "type": "stats_specs",
+            "label": "Metrics & Telemetry Bar",
+            "enabled": true,
+            "locked": false,
+            "variant": "four-column",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "heading": "",
+                "items": [
+                    {
+                        "title": "48H",
+                        "subtitle": "Express Dispatch Window"
+                    },
+                    {
+                        "title": "100%",
+                        "subtitle": "Authentic Studio Provenance"
+                    },
+                    {
+                        "title": "24/7",
+                        "subtitle": "Verified Concierge Support"
+                    },
+                    {
+                        "title": "04",
+                        "subtitle": "Quality Checkpoints"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "story_split_5",
+            "type": "story_split",
+            "label": "Editorial Story / Feature Split",
+            "enabled": true,
+            "locked": false,
+            "variant": "media-left",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "ATELIER STANDARD",
+                "heading": "Kumo — Not just a latte.",
+                "body": "Playful 3D tin and cafe storefront powered by Three.js and GSAP scroll reveals.",
+                "image_url": "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_135328_48def163-4c13-47a0-9ed2-1f4cffa869c5.png",
+                "cta_label": "Read Manifesto",
+                "cta_url": "#collection"
+            }
+        },
+        {
+            "id": "faq_accordion_6",
+            "type": "faq_accordion",
+            "label": "FAQ & Technical Answers",
+            "enabled": true,
+            "locked": false,
+            "variant": "hairline-list",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "SPECIFICATIONS & CARE",
+                "heading": "Frequently Asked Questions",
+                "items": [
+                    {
+                        "title": "How quickly are orders dispatched?",
+                        "subtitle": "All verified items dispatch within 24–48 business hours with tracking."
+                    },
+                    {
+                        "title": "Are sizing and variant adjustments supported?",
+                        "subtitle": "Yes — every product connects directly to real-time variant stock and checkout."
+                    }
+                ]
+            }
+        },
+        {
+            "id": "lead_enquiry_7",
+            "type": "lead_enquiry",
+            "label": "Contact & Lead Capture Form",
+            "enabled": true,
+            "locked": false,
+            "variant": "split-contact",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "DIRECT LINE",
+                "heading": "Start a Conversation",
+                "subcopy": "Submit a direct inquiry to receive tailored specifications, pricing, or project availability.",
+                "submit_label": "Send Enquiry",
+                "contact_email": "",
+                "whatsapp_number": "",
+                "business_hours": "Mon–Sat • 10:00 – 19:00",
+                "location_text": ""
+            }
+        },
+        {
+            "id": "site_footer_8",
+            "type": "site_footer",
+            "label": "Site Footer",
+            "enabled": true,
+            "locked": true,
+            "variant": "architectural",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "tagline": "Playful 3D tin and cafe storefront powered by Three.js and GSAP scroll reveals.",
+                "instagram_url": "",
+                "legal_note": "© 2026 Kumo — Cookie Tin. Built with K71 Engine.",
+                "show_newsletter": true,
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Enquire",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        }
+    ]
+}

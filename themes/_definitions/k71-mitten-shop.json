@@ -1,0 +1,289 @@
+{
+    "schema_version": 4,
+    "theme_id": "k71-mitten-shop",
+    "name": "Mitt Machine — Mitten Shop",
+    "tagline": "Interactive colourway trio builder for cold-weather mittens and accessories.",
+    "main_category": "ecommerce-stores",
+    "subcategory": "fashion-accessories",
+    "layout_skin": "atelier-rail",
+    "conversion_mode": "component_native",
+    "is_flagship": false,
+    "capabilities": [
+        "svg",
+        "configurator"
+    ],
+    "extracted_source": {
+        "original_title": "Mitt Machine — Your Mitten Trio",
+        "detected_fonts": [
+            "Barlow",
+            "Barlow Condensed"
+        ],
+        "detected_palette": [
+            "#2A1208",
+            "#7A4A32",
+            "#EDE3D1",
+            "#E8742A",
+            "#FFF4E6",
+            "#E4C4A3",
+            "#5A2410",
+            "#4A1D0E",
+            "#3D2A20",
+            "#4A4F56"
+        ],
+        "extracted_images_count": 4,
+        "has_webgl_stage": false,
+        "has_gsap_timeline": false
+    },
+    "tokens": {
+        "brand_name": "Mitt Machine — Mitten Shop",
+        "logo_url": "",
+        "favicon_url": "",
+        "bg_color": "#FFF8EF",
+        "surface_color": "#FFFFFF",
+        "ink_color": "#161412",
+        "muted_color": "#65605A",
+        "accent_color": "#7A4A32",
+        "accent_ink_color": "#FFFFFF",
+        "appearance_mode": "theme-default",
+        "heading_font": "Barlow Condensed",
+        "body_font": "Inter",
+        "type_scale": "balanced",
+        "content_width": "1280px",
+        "section_spacing": "balanced",
+        "border_radius": 10,
+        "button_shape": "soft",
+        "shadow_style": "subtle",
+        "image_treatment": "natural",
+        "animation_intensity": "subtle",
+        "reduced_motion": false,
+        "disable_3d_mobile": false
+    },
+    "sections": [
+        {
+            "id": "header_nav_0",
+            "type": "header_nav",
+            "label": "Header & Navigation",
+            "enabled": true,
+            "locked": true,
+            "variant": "minimal",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "announcement_enabled": false,
+                "announcement_text": "Complimentary express dispatch on curated orders.",
+                "sticky": true,
+                "transparent": false,
+                "logo_position": "left",
+                "show_search": true,
+                "show_cart": true,
+                "cta_label": "",
+                "cta_url": "",
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Story",
+                        "url": "#story"
+                    },
+                    {
+                        "label": "Contact",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "hero_stage_1",
+            "type": "hero_stage",
+            "label": "Hero Showcase",
+            "enabled": true,
+            "locked": true,
+            "variant": "editorial-split",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "FASHION ACCESSORIES",
+                "heading": "Where are we sending them?",
+                "subheading": "TURN FOR MORE Your Mitten Trio Pull a lever. Pick your trio. Kids SKids MKids LAdult SAdult M 0 / 3 pairs£0 Pack My Trio Order Now Pull a lever. Pick your trio. Kids SKids MKids LAdult SAdult M 0 / 3 pairs£0 Pack My Trio MittMachine Your mitten trio. 3 pairs ·",
+                "watermark": "MITT",
+                "image_url": "/themes/archive/k71-mitten-shop.jpg",
+                "video_url": "",
+                "focal_point": "center",
+                "overlay_opacity": 24,
+                "enable_webgl": false,
+                "cta_label": "Pack My Trio",
+                "cta_url": "#collection",
+                "secondary_cta_label": "Our Story",
+                "secondary_cta_url": "#story"
+            }
+        },
+        {
+            "id": "lookbook_rail_2",
+            "type": "lookbook_rail",
+            "label": "Editorial Lookbook Rail",
+            "enabled": true,
+            "locked": false,
+            "variant": "rail-cards",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "LOOKBOOK / AUTUMN-WINTER",
+                "heading": "Tailored Silhouette Study",
+                "subcopy": "Hover any silhouette to inspect garment weight, drape, and direct catalog pairing.",
+                "aspect_ratio": "portrait",
+                "items": [
+                    {
+                        "title": "Look 01 — Structured Overcoat",
+                        "subtitle": "Heavyweight wool blend",
+                        "image_url": "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103633_9687a8d6-0ab3-4ff5-8989-c58ec3873260.png"
+                    },
+                    {
+                        "title": "Look 02 — Boxy Street Hoodie",
+                        "subtitle": "480 GSM french terry",
+                        "image_url": "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103645_fb7f9431-e11b-4395-ae32-43058576cf4a.png"
+                    },
+                    {
+                        "title": "Look 03 — Draped Atelier Shirt",
+                        "subtitle": "Relaxed silk-cotton poplin",
+                        "image_url": "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_171719_27494e3c-aec5-41ff-997e-b029eb2fbc07.png"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "marquee_ticker_3",
+            "type": "marquee_ticker",
+            "label": "Kinetic Marquee Ribbon",
+            "enabled": true,
+            "locked": false,
+            "variant": "solid-contrast",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "items_text": "LIMITED EDITION, WORLDWIDE DISPATCH, AUTHENTIC CRAFTSMANSHIP, VERIFIED QUALITY",
+                "separator": "•",
+                "speed_seconds": 24
+            }
+        },
+        {
+            "id": "product_catalogue_4",
+            "type": "product_catalogue",
+            "label": "Live Store Product Catalogue",
+            "enabled": true,
+            "locked": false,
+            "variant": "editorial-grid",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "FASHION ACCESSORIES",
+                "heading": "Mitt Machine — Mitten Shop — Collection",
+                "columns": "3",
+                "card_ratio": "portrait",
+                "show_category_filter": true,
+                "show_search": true,
+                "show_prices": true,
+                "show_variants": true,
+                "show_quick_add": true,
+                "max_items": 12
+            }
+        },
+        {
+            "id": "story_split_5",
+            "type": "story_split",
+            "label": "Editorial Story / Feature Split",
+            "enabled": true,
+            "locked": false,
+            "variant": "media-left",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "ATELIER STANDARD",
+                "heading": "Mitt Machine — Your Mitten Trio",
+                "body": "Turn the knob, pull a lever and pick three pairs of hand-knit mittens from a glossy tangerine vending machine.",
+                "image_url": "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103633_9687a8d6-0ab3-4ff5-8989-c58ec3873260.png",
+                "cta_label": "Read Manifesto",
+                "cta_url": "#collection"
+            }
+        },
+        {
+            "id": "lead_enquiry_6",
+            "type": "lead_enquiry",
+            "label": "Contact & Lead Capture Form",
+            "enabled": true,
+            "locked": false,
+            "variant": "split-contact",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "DIRECT LINE",
+                "heading": "Start a Conversation",
+                "subcopy": "Submit a direct inquiry to receive tailored specifications, pricing, or project availability.",
+                "submit_label": "Send Enquiry",
+                "contact_email": "",
+                "whatsapp_number": "",
+                "business_hours": "Mon–Sat • 10:00 – 19:00",
+                "location_text": ""
+            }
+        },
+        {
+            "id": "site_footer_7",
+            "type": "site_footer",
+            "label": "Site Footer",
+            "enabled": true,
+            "locked": true,
+            "variant": "architectural",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "tagline": "Interactive colourway trio builder for cold-weather mittens and accessories.",
+                "instagram_url": "",
+                "legal_note": "© 2026 Mitt Machine — Mitten Shop. Built with K71 Engine.",
+                "show_newsletter": true,
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Enquire",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        }
+    ]
+}

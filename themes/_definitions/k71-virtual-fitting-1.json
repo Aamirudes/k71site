@@ -1,0 +1,287 @@
+{
+    "schema_version": 4,
+    "theme_id": "k71-virtual-fitting-1",
+    "name": "ORREL — Virtual Fitting  1 ",
+    "tagline": "Refined digital fitting room storefront with canvas garment preview.",
+    "main_category": "ecommerce-stores",
+    "subcategory": "luxury-clothing",
+    "layout_skin": "atelier-rail",
+    "conversion_mode": "component_native",
+    "is_flagship": false,
+    "capabilities": [
+        "canvas",
+        "svg",
+        "configurator"
+    ],
+    "extracted_source": {
+        "original_title": "ORREL — The fitting room",
+        "detected_fonts": [
+            "Outfit"
+        ],
+        "detected_palette": [
+            "#2E3947",
+            "#DAD6D0",
+            "#111114",
+            "#EFE5D2",
+            "#8FC0EA",
+            "#A3482B",
+            "#7B7D3A",
+            "#9A62C4"
+        ],
+        "extracted_images_count": 14,
+        "has_webgl_stage": true,
+        "has_gsap_timeline": false
+    },
+    "tokens": {
+        "brand_name": "ORREL — Virtual Fitting  1 ",
+        "logo_url": "",
+        "favicon_url": "",
+        "bg_color": "#DAD6D0",
+        "surface_color": "#FFFFFF",
+        "ink_color": "#161412",
+        "muted_color": "#65605A",
+        "accent_color": "#2E3947",
+        "accent_ink_color": "#FFFFFF",
+        "appearance_mode": "theme-default",
+        "heading_font": "Outfit",
+        "body_font": "Outfit",
+        "type_scale": "balanced",
+        "content_width": "1280px",
+        "section_spacing": "balanced",
+        "border_radius": 10,
+        "button_shape": "soft",
+        "shadow_style": "subtle",
+        "image_treatment": "natural",
+        "animation_intensity": "subtle",
+        "reduced_motion": false,
+        "disable_3d_mobile": false
+    },
+    "sections": [
+        {
+            "id": "header_nav_0",
+            "type": "header_nav",
+            "label": "Header & Navigation",
+            "enabled": true,
+            "locked": true,
+            "variant": "minimal",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "announcement_enabled": false,
+                "announcement_text": "Complimentary express dispatch on curated orders.",
+                "sticky": true,
+                "transparent": false,
+                "logo_position": "left",
+                "show_search": true,
+                "show_cart": true,
+                "cta_label": "",
+                "cta_url": "",
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Story",
+                        "url": "#story"
+                    },
+                    {
+                        "label": "Contact",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "hero_stage_1",
+            "type": "hero_stage",
+            "label": "Hero Showcase",
+            "enabled": true,
+            "locked": true,
+            "variant": "editorial-split",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "LUXURY CLOTHING",
+                "heading": "ORREL — Virtual Fitting  1 ",
+                "subheading": "ORREL is a fitting room in the browser: slide the glass rail and every piece that reaches the model is put on her, in any colour.",
+                "watermark": "ORREL",
+                "image_url": "/themes/archive/k71-virtual-fitting-1.jpg",
+                "video_url": "",
+                "focal_point": "center",
+                "overlay_opacity": 24,
+                "enable_webgl": false,
+                "cta_label": "Explore Collection",
+                "cta_url": "#collection",
+                "secondary_cta_label": "Our Story",
+                "secondary_cta_url": "#story"
+            }
+        },
+        {
+            "id": "lookbook_rail_2",
+            "type": "lookbook_rail",
+            "label": "Editorial Lookbook Rail",
+            "enabled": true,
+            "locked": false,
+            "variant": "rail-cards",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "LOOKBOOK / AUTUMN-WINTER",
+                "heading": "Tailored Silhouette Study",
+                "subcopy": "Hover any silhouette to inspect garment weight, drape, and direct catalog pairing.",
+                "aspect_ratio": "portrait",
+                "items": [
+                    {
+                        "title": "Look 01 — Structured Overcoat",
+                        "subtitle": "Heavyweight wool blend",
+                        "image_url": "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_073722_dd173ff7-c0f4-421c-bdab-6f01002405d9.png"
+                    },
+                    {
+                        "title": "Look 02 — Boxy Street Hoodie",
+                        "subtitle": "480 GSM french terry",
+                        "image_url": "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_073824_a22812ac-69e9-461d-96b6-c767871bdbcd.png"
+                    },
+                    {
+                        "title": "Look 03 — Draped Atelier Shirt",
+                        "subtitle": "Relaxed silk-cotton poplin",
+                        "image_url": "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_073902_df0b1ff5-1179-4120-84be-793343eb2712.png"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "marquee_ticker_3",
+            "type": "marquee_ticker",
+            "label": "Kinetic Marquee Ribbon",
+            "enabled": true,
+            "locked": false,
+            "variant": "solid-contrast",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "items_text": "LIMITED EDITION, WORLDWIDE DISPATCH, AUTHENTIC CRAFTSMANSHIP, VERIFIED QUALITY",
+                "separator": "•",
+                "speed_seconds": 24
+            }
+        },
+        {
+            "id": "product_catalogue_4",
+            "type": "product_catalogue",
+            "label": "Live Store Product Catalogue",
+            "enabled": true,
+            "locked": false,
+            "variant": "editorial-grid",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "LUXURY CLOTHING",
+                "heading": "ORREL — Virtual Fitting  1  — Collection",
+                "columns": "3",
+                "card_ratio": "portrait",
+                "show_category_filter": true,
+                "show_search": true,
+                "show_prices": true,
+                "show_variants": true,
+                "show_quick_add": true,
+                "max_items": 12
+            }
+        },
+        {
+            "id": "story_split_5",
+            "type": "story_split",
+            "label": "Editorial Story / Feature Split",
+            "enabled": true,
+            "locked": false,
+            "variant": "media-left",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "ATELIER STANDARD",
+                "heading": "ORREL — The fitting room",
+                "body": "ORREL is a fitting room in the browser: slide the glass rail and every piece that reaches the model is put on her, in any colour.",
+                "image_url": "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_073722_dd173ff7-c0f4-421c-bdab-6f01002405d9.png",
+                "cta_label": "Read Manifesto",
+                "cta_url": "#collection"
+            }
+        },
+        {
+            "id": "lead_enquiry_6",
+            "type": "lead_enquiry",
+            "label": "Contact & Lead Capture Form",
+            "enabled": true,
+            "locked": false,
+            "variant": "split-contact",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "DIRECT LINE",
+                "heading": "Start a Conversation",
+                "subcopy": "Submit a direct inquiry to receive tailored specifications, pricing, or project availability.",
+                "submit_label": "Send Enquiry",
+                "contact_email": "",
+                "whatsapp_number": "",
+                "business_hours": "Mon–Sat • 10:00 – 19:00",
+                "location_text": ""
+            }
+        },
+        {
+            "id": "site_footer_7",
+            "type": "site_footer",
+            "label": "Site Footer",
+            "enabled": true,
+            "locked": true,
+            "variant": "architectural",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "tagline": "Refined digital fitting room storefront with canvas garment preview.",
+                "instagram_url": "",
+                "legal_note": "© 2026 ORREL — Virtual Fitting  1 . Built with K71 Engine.",
+                "show_newsletter": true,
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Enquire",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -1,0 +1,345 @@
+{
+    "schema_version": 4,
+    "theme_id": "k71-superbike-showroom",
+    "name": "HalvenMotos — Superbike Showroom",
+    "tagline": "High-contrast superbike showroom flagship with dynamic canvas reflections.",
+    "main_category": "business-corporate",
+    "subcategory": "company-websites",
+    "layout_skin": "industrial-scroll",
+    "conversion_mode": "component_native",
+    "is_flagship": true,
+    "capabilities": [
+        "canvas",
+        "svg"
+    ],
+    "extracted_source": {
+        "original_title": "HalvenMotos | Ride Out",
+        "detected_fonts": [
+            "Albert Sans"
+        ],
+        "detected_palette": [
+            "#782956",
+            "#1D222B",
+            "#4B4F57",
+            "#FFE100",
+            "#16140A",
+            "#033878",
+            "#593429",
+            "#5B44A7"
+        ],
+        "extracted_images_count": 1,
+        "has_webgl_stage": true,
+        "has_gsap_timeline": false
+    },
+    "tokens": {
+        "brand_name": "HalvenMotos — Superbike Showroom",
+        "logo_url": "",
+        "favicon_url": "",
+        "bg_color": "#0B0B0D",
+        "surface_color": "#16161B",
+        "ink_color": "#FFFFFF",
+        "muted_color": "#9CA3AF",
+        "accent_color": "#E11D48",
+        "accent_ink_color": "#FFFFFF",
+        "appearance_mode": "theme-default",
+        "heading_font": "Syne",
+        "body_font": "Inter",
+        "type_scale": "editorial",
+        "content_width": "1280px",
+        "section_spacing": "balanced",
+        "border_radius": 8,
+        "button_shape": "sharp",
+        "shadow_style": "none",
+        "image_treatment": "natural",
+        "animation_intensity": "subtle",
+        "reduced_motion": false,
+        "disable_3d_mobile": false
+    },
+    "sections": [
+        {
+            "id": "header_nav_0",
+            "type": "header_nav",
+            "label": "Header & Navigation",
+            "enabled": true,
+            "locked": true,
+            "variant": "minimal",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "announcement_enabled": false,
+                "announcement_text": "Complimentary express dispatch on curated orders.",
+                "sticky": true,
+                "transparent": false,
+                "logo_position": "left",
+                "show_search": true,
+                "show_cart": true,
+                "cta_label": "",
+                "cta_url": "",
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Story",
+                        "url": "#story"
+                    },
+                    {
+                        "label": "Contact",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "hero_stage_1",
+            "type": "hero_stage",
+            "label": "Hero Showcase",
+            "enabled": true,
+            "locked": true,
+            "variant": "footwear-cutout",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "COMPANY WEBSITES",
+                "heading": "Ride out RIDE OUT",
+                "subheading": "Bike Spec Details View Full Specs Range (per tank)310 km Top Speed299 km/h Acceleration2.9 seconds CoolingLiquid Engine Layout1200 cc V4 Seat Capacity2 seats",
+                "watermark": "HALVENMOTOS",
+                "image_url": "/themes/archive/k71-superbike-showroom.jpg",
+                "video_url": "",
+                "focal_point": "center",
+                "overlay_opacity": 24,
+                "enable_webgl": false,
+                "cta_label": "Explore Collection",
+                "cta_url": "#services",
+                "secondary_cta_label": "Our Story",
+                "secondary_cta_url": "#story"
+            }
+        },
+        {
+            "id": "colourway_configurator_2",
+            "type": "colourway_configurator",
+            "label": "Colourway & Spec Configurator",
+            "enabled": true,
+            "locked": false,
+            "variant": "stage-rail",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "heading": "Signature Colourways",
+                "category_badge": "FOOTWEAR / EDITION 06",
+                "free_shipping_threshold": 1500,
+                "size_guide_note": "True to standard EU/UK sizing. Select a colourway and UK size to bind directly to your bag.",
+                "specs": [
+                    {
+                        "title": "Sculpted Sole",
+                        "subtitle": "Responsive high-rebound cushioning"
+                    },
+                    {
+                        "title": "Breathable Knit",
+                        "subtitle": "Engineered multi-zone mesh"
+                    },
+                    {
+                        "title": "Precision Lock",
+                        "subtitle": "Reinforced heel & recycled laces"
+                    }
+                ],
+                "colourways": [
+                    {
+                        "name": "Ember",
+                        "hex": "#EC8961",
+                        "bg_to": "#FBCDAA",
+                        "tag": "Aero Drift",
+                        "price": "4999",
+                        "image_url": ""
+                    },
+                    {
+                        "name": "Glacier",
+                        "hex": "#9AA8BD",
+                        "bg_to": "#E2E8F1",
+                        "tag": "Polar Glide",
+                        "price": "4999",
+                        "image_url": ""
+                    },
+                    {
+                        "name": "Volt",
+                        "hex": "#C8F04A",
+                        "bg_to": "#4A4D47",
+                        "tag": "Volt Surge",
+                        "price": "5299",
+                        "image_url": ""
+                    },
+                    {
+                        "name": "Lavender",
+                        "hex": "#AA97DD",
+                        "bg_to": "#E8DFF8",
+                        "tag": "Lilac Float",
+                        "price": "4999",
+                        "image_url": ""
+                    }
+                ]
+            }
+        },
+        {
+            "id": "marquee_ticker_3",
+            "type": "marquee_ticker",
+            "label": "Kinetic Marquee Ribbon",
+            "enabled": true,
+            "locked": false,
+            "variant": "solid-contrast",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "items_text": "LIMITED EDITION, WORLDWIDE DISPATCH, AUTHENTIC CRAFTSMANSHIP, VERIFIED QUALITY",
+                "separator": "•",
+                "speed_seconds": 24
+            }
+        },
+        {
+            "id": "product_catalogue_4",
+            "type": "product_catalogue",
+            "label": "Live Store Product Catalogue",
+            "enabled": true,
+            "locked": false,
+            "variant": "editorial-grid",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "COMPANY WEBSITES",
+                "heading": "HalvenMotos — Superbike Showroom — Collection",
+                "columns": "3",
+                "card_ratio": "square",
+                "show_category_filter": true,
+                "show_search": true,
+                "show_prices": true,
+                "show_variants": true,
+                "show_quick_add": true,
+                "max_items": 12
+            }
+        },
+        {
+            "id": "story_split_5",
+            "type": "story_split",
+            "label": "Editorial Story / Feature Split",
+            "enabled": true,
+            "locked": false,
+            "variant": "media-left",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "ATELIER STANDARD",
+                "heading": "HalvenMotos | Ride Out",
+                "body": "HalvenMotos superbikes in four satin pearl paints: magenta satin, deep sapphire, cocoa copper and violet pearl.",
+                "image_url": "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261122_131809_0c1477f1-f13a-4b07-84e4-6ad1f33c15c5.png",
+                "cta_label": "Read Manifesto",
+                "cta_url": "#collection"
+            }
+        },
+        {
+            "id": "faq_accordion_6",
+            "type": "faq_accordion",
+            "label": "FAQ & Technical Answers",
+            "enabled": true,
+            "locked": false,
+            "variant": "hairline-list",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "SPECIFICATIONS & CARE",
+                "heading": "Frequently Asked Questions",
+                "items": [
+                    {
+                        "title": "How quickly are orders dispatched?",
+                        "subtitle": "All verified items dispatch within 24–48 business hours with tracking."
+                    },
+                    {
+                        "title": "Are sizing and variant adjustments supported?",
+                        "subtitle": "Yes — every product connects directly to real-time variant stock and checkout."
+                    }
+                ]
+            }
+        },
+        {
+            "id": "lead_enquiry_7",
+            "type": "lead_enquiry",
+            "label": "Contact & Lead Capture Form",
+            "enabled": true,
+            "locked": false,
+            "variant": "split-contact",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "DIRECT LINE",
+                "heading": "Start a Conversation",
+                "subcopy": "Submit a direct inquiry to receive tailored specifications, pricing, or project availability.",
+                "submit_label": "Send Enquiry",
+                "contact_email": "",
+                "whatsapp_number": "",
+                "business_hours": "Mon–Sat • 10:00 – 19:00",
+                "location_text": ""
+            }
+        },
+        {
+            "id": "site_footer_8",
+            "type": "site_footer",
+            "label": "Site Footer",
+            "enabled": true,
+            "locked": true,
+            "variant": "architectural",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "tagline": "High-contrast superbike showroom flagship with dynamic canvas reflections.",
+                "instagram_url": "",
+                "legal_note": "© 2026 HalvenMotos — Superbike Showroom. Built with K71 Engine.",
+                "show_newsletter": true,
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Enquire",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        }
+    ]
+}

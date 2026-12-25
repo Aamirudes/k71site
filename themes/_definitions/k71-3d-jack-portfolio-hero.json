@@ -1,0 +1,280 @@
+{
+    "schema_version": 4,
+    "theme_id": "k71-3d-jack-portfolio-hero",
+    "name": "Jack — 3D Jack Portfolio Hero",
+    "tagline": "Expressive 3D creator portfolio hero with spatial character centerpiece.",
+    "main_category": "portfolio-gallery",
+    "subcategory": "3d-experiences",
+    "layout_skin": "brutal-kinetic",
+    "conversion_mode": "component_native",
+    "is_flagship": true,
+    "capabilities": [
+        "missing_assets"
+    ],
+    "extracted_source": {
+        "original_title": "Jack — 3D Creator",
+        "detected_fonts": [
+            "Kanit"
+        ],
+        "detected_palette": [
+            "#D7E2EA",
+            "#0C0C0C",
+            "#646973",
+            "#BBCCD7",
+            "#18011F",
+            "#B600A8",
+            "#7621B0",
+            "#BE4C00",
+            "#7721B1",
+            "#E3E3E3"
+        ],
+        "extracted_images_count": 14,
+        "has_webgl_stage": false,
+        "has_gsap_timeline": false
+    },
+    "tokens": {
+        "brand_name": "Jack — 3D Jack Portfolio Hero",
+        "logo_url": "",
+        "favicon_url": "",
+        "bg_color": "#0C0C0C",
+        "surface_color": "#141416",
+        "ink_color": "#FFFFFF",
+        "muted_color": "#A3A3A8",
+        "accent_color": "#FF3D7F",
+        "accent_ink_color": "#FFFFFF",
+        "appearance_mode": "theme-default",
+        "heading_font": "Space Grotesk",
+        "body_font": "Inter",
+        "type_scale": "editorial",
+        "content_width": "1280px",
+        "section_spacing": "balanced",
+        "border_radius": 6,
+        "button_shape": "pill",
+        "shadow_style": "none",
+        "image_treatment": "grayscale-hover",
+        "animation_intensity": "subtle",
+        "reduced_motion": false,
+        "disable_3d_mobile": false
+    },
+    "sections": [
+        {
+            "id": "header_nav_0",
+            "type": "header_nav",
+            "label": "Header & Navigation",
+            "enabled": true,
+            "locked": true,
+            "variant": "minimal",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "announcement_enabled": false,
+                "announcement_text": "Complimentary express dispatch on curated orders.",
+                "sticky": true,
+                "transparent": false,
+                "logo_position": "left",
+                "show_search": true,
+                "show_cart": true,
+                "cta_label": "",
+                "cta_url": "",
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Story",
+                        "url": "#story"
+                    },
+                    {
+                        "label": "Contact",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "hero_stage_1",
+            "type": "hero_stage",
+            "label": "Hero Showcase",
+            "enabled": true,
+            "locked": true,
+            "variant": "kinetic-stage",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "DIGITAL ARCHITECT & 3D CREATOR",
+                "heading": "Kinetic 3D Worlds & Interactive Art Direction",
+                "subheading": "Crafting spatial WebGL brand experiences, tactile interfaces, and high-impact editorial systems.",
+                "watermark": "CREATOR",
+                "image_url": "/themes/archive/k71-3d-jack-portfolio-hero.jpg",
+                "video_url": "",
+                "focal_point": "center",
+                "overlay_opacity": 24,
+                "enable_webgl": true,
+                "cta_label": "Explore Selected Works",
+                "cta_url": "#works",
+                "secondary_cta_label": "Book Studio Call",
+                "secondary_cta_url": "#enquire"
+            }
+        },
+        {
+            "id": "marquee_ticker_2",
+            "type": "marquee_ticker",
+            "label": "Kinetic Marquee Ribbon",
+            "enabled": true,
+            "locked": false,
+            "variant": "solid-contrast",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "items_text": "THREE.JS WORLDS, CREATIVE DIRECTION, SPATIAL WEBGL, BRAND SYSTEMS, MOTION ARCHITECTURE",
+                "separator": "•",
+                "speed_seconds": 24
+            }
+        },
+        {
+            "id": "portfolio_gallery_3",
+            "type": "portfolio_gallery",
+            "label": "Portfolio & Case Studies",
+            "enabled": true,
+            "locked": false,
+            "variant": "stacked-sheets",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "CURATED PROJECTS",
+                "heading": "Featured Case Studies & 3D Scenes",
+                "columns": "2",
+                "show_filter": true,
+                "enable_lightbox": true,
+                "max_items": 8
+            }
+        },
+        {
+            "id": "services_matrix_4",
+            "type": "services_matrix",
+            "label": "Services & Capabilities",
+            "enabled": true,
+            "locked": false,
+            "variant": "numbered-sheet",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "DISCIPLINES",
+                "heading": "Studio Scope & Capabilities",
+                "subcopy": "Manage live services directly in your Services & Team Manager or configure highlights below.",
+                "show_cta_on_items": true,
+                "items": [
+                    {
+                        "title": "01 / 3D Product Visuals & Shaders",
+                        "subtitle": "Interactive WebGL models, lighting rigs, and real-time product stages."
+                    },
+                    {
+                        "title": "02 / Brand Systems & Motion Identity",
+                        "subtitle": "Kinetic typography, launch campaigns, and responsive design languages."
+                    },
+                    {
+                        "title": "03 / Fullstack Creative Websites",
+                        "subtitle": "Fast performance-engineered digital flagships built to convert."
+                    }
+                ]
+            }
+        },
+        {
+            "id": "story_split_5",
+            "type": "story_split",
+            "label": "Editorial Story / Feature Split",
+            "enabled": true,
+            "locked": false,
+            "variant": "media-left",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "ATELIER STANDARD",
+                "heading": "Jack — 3D Creator",
+                "body": "Expressive 3D creator portfolio hero with spatial character centerpiece.",
+                "image_url": "https://shrug-person-78902957.figma.site/_components/v2/d24c01ad3a56fc65e942a1f501eb73db42d7cf9a/Rectangle_40443.81459862.png",
+                "cta_label": "Read Manifesto",
+                "cta_url": "#collection"
+            }
+        },
+        {
+            "id": "lead_enquiry_6",
+            "type": "lead_enquiry",
+            "label": "Contact & Lead Capture Form",
+            "enabled": true,
+            "locked": false,
+            "variant": "split-contact",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "DIRECT LINE",
+                "heading": "Start a Conversation",
+                "subcopy": "Submit a direct inquiry to receive tailored specifications, pricing, or project availability.",
+                "submit_label": "Send Enquiry",
+                "contact_email": "",
+                "whatsapp_number": "",
+                "business_hours": "Mon–Sat • 10:00 – 19:00",
+                "location_text": ""
+            }
+        },
+        {
+            "id": "site_footer_7",
+            "type": "site_footer",
+            "label": "Site Footer",
+            "enabled": true,
+            "locked": true,
+            "variant": "architectural",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "tagline": "Expressive 3D creator portfolio hero with spatial character centerpiece.",
+                "instagram_url": "",
+                "legal_note": "© 2026 Jack — 3D Jack Portfolio Hero. Built with K71 Engine.",
+                "show_newsletter": true,
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Enquire",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        }
+    ]
+}

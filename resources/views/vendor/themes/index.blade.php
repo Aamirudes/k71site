@@ -185,60 +185,49 @@
                                 </div>
                             </article>
                         @endforeach
-
-                        {{-- Remaining Upcoming Slots (Completing 3-Theme Category Roadmap) --}}
-                        @for($slot = $shelf['active_count'] + 1; $slot <= $shelf['target_count']; $slot++)
-                            <div class="rounded-3xl border border-dashed border-slate-300 bg-slate-50/70 p-6 flex flex-col items-center justify-center text-center min-h-[260px]">
-                                <span class="px-3 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-3">
-                                    Slot {{ $slot }} of {{ $shelf['target_count'] }}
-                                </span>
-                                <h3 class="text-sm font-extrabold text-slate-700">Upcoming {{ $shelf['label'] }} Theme</h3>
-                                <p class="mt-1.5 text-xs text-slate-500 max-w-[230px]">
-                                    Planned bespoke storefront architecture for this category slot.
-                                </p>
-                            </div>
-                        @endfor
                     </div>
                 </section>
             @endforeach
 
-            {{-- Original HTML Archive Designs (70 Distinct Source Themes) --}}
+            {{-- Component-Converted Archive Designs (70 Distinct Source Themes with Real Previews) --}}
             @if(isset($htmlSourceThemes) && $htmlSourceThemes->isNotEmpty())
                 <section class="space-y-4 pt-6 border-t border-slate-200">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Original Archive Designs ({{ $htmlSourceThemes->count() }})</h2>
-                            <p class="text-xs text-slate-500">Preserved HTML, Three.js 3D, GSAP &amp; interactive storefront experiences connected to K71 commerce, portfolio &amp; business modules.</p>
+                            <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">K71 Visual Studio Themes ({{ $htmlSourceThemes->count() }})</h2>
+                            <p class="text-xs text-slate-500">Component-driven storefront architectures with section drag-and-drop, global tokens, click-to-edit preview, and real K71 commerce, portfolio &amp; lead capture.</p>
                         </div>
-                        <a href="{{ route('themes.marketplace.index', ['source' => 'html_source']) }}" target="_blank" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Filter &amp; Browse All ↗</a>
+                        <a href="{{ route('themes.marketplace.index', ['source' => 'html_source']) }}" target="_blank" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Public Gallery ↗</a>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         @foreach($htmlSourceThemes as $ht)
                             @php
                                 $hActive = ($activeThemeId === $ht->theme_id);
                                 $hEntitled = $ht->is_free || (($entitlements[$ht->theme_id]->status ?? null) === 'granted');
                             @endphp
-                            <article class="bg-white rounded-3xl border {{ $hActive ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200' }} p-5 flex flex-col justify-between gap-4 hover:shadow-md transition">
-                                <div class="space-y-2">
-                                    <div class="flex flex-wrap items-center justify-between gap-1.5">
-                                        <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold uppercase">{{ $ht->main_category_label }}</span>
-                                        <span class="px-2.5 py-0.5 rounded-full {{ $ht->is_free ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }} text-[10px] font-bold uppercase">{{ $ht->is_free ? 'Free' : $ht->formatted_price }}</span>
+                            <article class="bg-white rounded-3xl border {{ $hActive ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200' }} overflow-hidden flex flex-col justify-between hover:shadow-md transition">
+                                <div>
+                                    <div class="relative aspect-[16/10] bg-stone-950 overflow-hidden group">
+                                        @if($ht->resolved_thumbnail)
+                                            <img src="{{ $ht->resolved_thumbnail }}" alt="{{ $ht->name }}" loading="lazy" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
+                                        @else
+                                            <div class="w-full h-full flex items-center justify-center text-white text-xs font-bold">{{ $ht->name }}</div>
+                                        @endif
+                                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/80 text-white text-[10px] font-bold uppercase">{{ $ht->main_category_label }}</span>
+                                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full {{ $ht->is_free ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900' }} text-[10px] font-bold uppercase">{{ $ht->is_free ? 'Free' : $ht->formatted_price }}</span>
                                     </div>
-                                    <h3 class="text-base font-extrabold text-slate-900 line-clamp-1">{{ $ht->name }}</h3>
-                                    <p class="text-xs text-slate-600 line-clamp-2">{{ $ht->tagline }}</p>
-                                    <div class="flex flex-wrap gap-1 pt-1">
-                                        <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">{{ $ht->subcategory_label }}</span>
-                                        @if(in_array('three', $ht->capabilities ?? [], true))<span class="px-2 py-0.5 rounded bg-violet-100 text-violet-800 text-[10px] font-bold">3D</span>@endif
-                                        @if(in_array('gsap', $ht->capabilities ?? [], true))<span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">GSAP</span>@endif
-                                        @if(in_array('missing_assets', $ht->capabilities ?? [], true))<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Asset Flag</span>@endif
+                                    <div class="p-5 space-y-2">
+                                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ $ht->subcategory_label }} · {{ strtoupper(str_replace('-', ' ', $ht->layout_skin ?: 'atelier')) }}</div>
+                                        <h3 class="text-base font-extrabold text-slate-900 line-clamp-1">{{ $ht->name }}</h3>
+                                        <p class="text-xs text-slate-600 line-clamp-2">{{ $ht->tagline }}</p>
                                     </div>
                                 </div>
-                                <div class="space-y-2 pt-3 border-t border-slate-100">
+                                <div class="px-5 pb-5 space-y-2 pt-3 border-t border-slate-100">
                                     <div class="grid grid-cols-2 gap-2">
-                                        <a href="{{ route('themes.marketplace.show', $ht->slug) }}" target="_blank" class="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold">Preview ↗</a>
+                                        <a href="{{ route('vendor.themes.preview_frame', ['themeId' => $ht->theme_id, 'mode' => 'live']) }}" target="_blank" class="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold">Live Preview ↗</a>
                                         @if($hEntitled)
-                                            <a href="{{ route('vendor.themes.customize', $ht->theme_id) }}" class="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-bold">Customize</a>
+                                            <a href="{{ route('vendor.themes.customize', $ht->theme_id) }}" class="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Visual Studio</a>
                                         @else
                                             <form method="POST" action="{{ route('vendor.themes.request', $ht->theme_id) }}">
                                                 @csrf

@@ -156,8 +156,9 @@ class ThemeMarketplaceController extends Controller
         if ($dbHtml) {
             $draft = VendorThemeDraft::where('vendor_id', $vendor->id)->where('theme_id', $cleanId)->first();
             $mode = $request->input('mode', 'live');
+            $editorMode = $request->boolean('editor');
             return app(\App\Services\Storefront\ThemeSourceRendererService::class)
-                ->renderResponse($dbHtml, $mode === 'demo' ? null : $vendor, $draft?->config_data ?? [], true);
+                ->renderResponse($dbHtml, $mode === 'demo' ? null : $vendor, $draft?->config_data ?? [], true, $editorMode);
         }
         $viewName = 'storefront.themes.' . $cleanId . '.home';
         $isRegistered = $this->registry->isNewTheme($cleanId);
@@ -233,16 +234,16 @@ class ThemeMarketplaceController extends Controller
                 return redirect()->route('vendor.themes.index')->with('error', 'Unlock this theme first before customizing.');
             }
             $draft = VendorThemeDraft::where('vendor_id', $vendor->id)->where('theme_id', $cleanId)->first();
-            $schema = $dbTheme->editor_schema ?: app(\App\Services\Storefront\ThemeEditorSchemaService::class)
-                ->buildSchemaForTheme($dbTheme->main_category_slug ?: 'ecommerce-stores', $dbTheme->subcategory_slug ?: 'other-products', $dbTheme->capabilities ?? []);
-            $configData = app(\App\Services\Storefront\ThemeEditorSchemaService::class)->sanitizeConfig($draft?->config_data ?? [
-                'brand_name' => $vendor->shop_name,
-                'show_k71_dock' => true,
-            ]);
+            $defRepo = app(\App\Services\Storefront\Engine\ThemeDefinitionRepository::class);
+            $compReg = app(\App\Services\Storefront\Engine\ThemeComponentRegistry::class);
+            $definition = $defRepo->getDefinition($dbTheme);
+            $schema = $compReg->buildEditorSchema($definition);
+            $configData = $compReg->hydrateConfig($draft?->config_data ?? [], $definition, $vendor);
+
             $revisions = \App\Models\VendorStorefrontRevision::where('vendor_id', $vendor->id)
                 ->where('preset_key', $cleanId)
                 ->latest()
-                ->take(15)
+                ->take(20)
                 ->get();
             $activeThemeId = $this->service->resolvePublicThemeId($vendor);
 
@@ -250,6 +251,7 @@ class ThemeMarketplaceController extends Controller
                 'vendor' => $vendor,
                 'theme' => $dbTheme,
                 'themeId' => $cleanId,
+                'definition' => $definition,
                 'schema' => $schema,
                 'configData' => $configData,
                 'revisions' => $revisions,
@@ -296,7 +298,12 @@ class ThemeMarketplaceController extends Controller
         }
 
         $cleanId = strtolower(trim($themeId));
-        $payload = $request->except(['_token', 'publish_now', 'look_files', 'aurora_hero_file', 'scarf_hero_file', 'tech_galaxy_hero_file', 'giftshop_hero_file', 'libas_hero_file', 'walfredo_hero_file', 'patike_hero_file', 'infinity_hero_file', 'atelier_motion_hero_file', 'atelier_motion_campaign_file', 'sole_motion_hero_file', 'studio_hero_file']);
+        if ($request->filled('config_json')) {
+            $decoded = json_decode((string) $request->input('config_json'), true);
+            $payload = is_array($decoded) ? $decoded : [];
+        } else {
+            $payload = $request->except(['_token', 'publish_now', 'config_json', 'look_files', 'aurora_hero_file', 'scarf_hero_file', 'tech_galaxy_hero_file', 'giftshop_hero_file', 'libas_hero_file', 'walfredo_hero_file', 'patike_hero_file', 'infinity_hero_file', 'atelier_motion_hero_file', 'atelier_motion_campaign_file', 'sole_motion_hero_file', 'studio_hero_file']);
+        }
 
         // Handle optional transparent PNG/WebP model cutout uploads per Odaline look slot (0..7)
         if ($cleanId === 'odaline' && $request->hasFile('look_files')) {
@@ -501,20 +508,59 @@ class ThemeMarketplaceController extends Controller
 
         $cleanId = strtolower(trim($themeId));
         try {
-            $payload = $request->input('config', $request->except(['_token']));
+            $payload = $request->input('config', $request->except(['_token', 'snapshot', 'summary']));
             if (!is_array($payload)) {
                 return response()->json(['ok' => false, 'message' => 'Invalid payload'], 422);
             }
             $draft = $this->service->saveDraft($vendor, $cleanId, $payload);
 
+            if ($request->boolean('snapshot')) {
+                \App\Models\VendorStorefrontRevision::create([
+                    'vendor_id' => $vendor->id,
+                    'preset_key' => $cleanId,
+                    'config_data' => $draft->config_data,
+                    'summary' => mb_substr(trim(strip_tags((string) ($request->input('summary') ?: 'Saved snapshot'))), 0, 120),
+                    'created_by' => auth()->id(),
+                ]);
+            }
+
             return response()->json([
                 'ok' => true,
                 'saved_at' => now()->toIso8601String(),
                 'theme_id' => $draft->theme_id,
+                'config_data' => $draft->config_data,
             ]);
         } catch (\Throwable $e) {
             return response()->json(['ok' => false, 'message' => $e->getMessage()], 422);
         }
+    }
+
+    public function uploadMedia(Request $request, string $themeId)
+    {
+        $vendor = auth()->user()?->vendor;
+        if (!$vendor) {
+            return response()->json(['ok' => false, 'message' => 'Unauthorized'], 403);
+        }
+        $cleanId = preg_replace('/[^a-z0-9\-]/', '', strtolower(trim($themeId))) ?: 'general';
+        if (!$this->service->isVendorEntitled($vendor, strtolower(trim($themeId)))) {
+            return response()->json(['ok' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $request->validate([
+            'image' => ['required', 'image', 'mimes:jpeg,png,jpg,webp,gif,avif', 'max:10240'],
+        ]);
+
+        $file = $request->file('image');
+        $path = $file->store("vendors/{$vendor->id}/themes/{$cleanId}", 'public');
+        if (function_exists('k71_sync_public_storage')) {
+            k71_sync_public_storage($path);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'url' => '/storage/' . ltrim($path, '/'),
+            'path' => $path,
+        ]);
     }
 
     public function revisions(string $themeId)

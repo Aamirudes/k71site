@@ -1,0 +1,280 @@
+{
+    "schema_version": 4,
+    "theme_id": "k71-oval-fragrance-store",
+    "name": "ORVEL Fragrance Library — Oval Fragrance Store",
+    "tagline": "Sculptural fragrance library storefront with serene luxury composition.",
+    "main_category": "ecommerce-stores",
+    "subcategory": "perfumes-fragrances",
+    "layout_skin": "oval-editorial",
+    "conversion_mode": "component_native",
+    "is_flagship": true,
+    "capabilities": [
+        "svg"
+    ],
+    "extracted_source": {
+        "original_title": "ORVEL Fragrance Library",
+        "detected_fonts": [
+            "Cinzel",
+            "Hanken Grotesk"
+        ],
+        "detected_palette": [
+            "#F7F2EF",
+            "#E6D0C8",
+            "#6C533D",
+            "#D3BBB0",
+            "#241B15",
+            "#8B8078"
+        ],
+        "extracted_images_count": 7,
+        "has_webgl_stage": false,
+        "has_gsap_timeline": false
+    },
+    "tokens": {
+        "brand_name": "ORVEL Fragrance Library — Oval Fragrance Store",
+        "logo_url": "",
+        "favicon_url": "",
+        "bg_color": "#F7F2EF",
+        "surface_color": "#EFE5DE",
+        "ink_color": "#241B15",
+        "muted_color": "#6C533D",
+        "accent_color": "#6C533D",
+        "accent_ink_color": "#F7F2EF",
+        "appearance_mode": "theme-default",
+        "heading_font": "Cinzel",
+        "body_font": "Inter",
+        "type_scale": "editorial",
+        "content_width": "1280px",
+        "section_spacing": "balanced",
+        "border_radius": 28,
+        "button_shape": "pill",
+        "shadow_style": "subtle",
+        "image_treatment": "editorial-tint",
+        "animation_intensity": "subtle",
+        "reduced_motion": false,
+        "disable_3d_mobile": false
+    },
+    "sections": [
+        {
+            "id": "header_nav_0",
+            "type": "header_nav",
+            "label": "Header & Navigation",
+            "enabled": true,
+            "locked": true,
+            "variant": "minimal",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "announcement_enabled": false,
+                "announcement_text": "Complimentary express dispatch on curated orders.",
+                "sticky": true,
+                "transparent": false,
+                "logo_position": "left",
+                "show_search": true,
+                "show_cart": true,
+                "cta_label": "",
+                "cta_url": "",
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Story",
+                        "url": "#story"
+                    },
+                    {
+                        "label": "Contact",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "hero_stage_1",
+            "type": "hero_stage",
+            "label": "Hero Showcase",
+            "enabled": true,
+            "locked": true,
+            "variant": "oval-framed",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "ORVEL FRAGRANCE LIBRARY",
+                "heading": "Quiet Botanical Perfumery",
+                "subheading": "A quiet fragrance house where every bottle opens to reveal its pure botanical extracts and longevity.",
+                "watermark": "EXTRAIT",
+                "image_url": "/themes/archive/k71-oval-fragrance-store.jpg",
+                "video_url": "",
+                "focal_point": "center",
+                "overlay_opacity": 24,
+                "enable_webgl": false,
+                "cta_label": "Explore Scent Notes",
+                "cta_url": "#fragrance-notes",
+                "secondary_cta_label": "Shop Collection",
+                "secondary_cta_url": "#collection"
+            }
+        },
+        {
+            "id": "fragrance_notes_2",
+            "type": "fragrance_notes",
+            "label": "Fragrance Pyramid & Bottles",
+            "enabled": true,
+            "locked": false,
+            "variant": "oval-botanical",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "heading": "Botanical Notes & Formulations",
+                "subcopy": "Small-batch extrait compounded in quiet botanical harmony with traceable naturals.",
+                "concentration": "EXTRAIT DE PARFUM • 28%",
+                "top_note": "Bergamot, White Neroli, Cardamom",
+                "heart_note": "Iris Pallida, Wet Rain, Damask Rose",
+                "base_note": "Atlas Cedar, Ambergris, Sandalwood",
+                "sizes_csv": "30 ML, 50 ML, 100 ML",
+                "oval_image_url": ""
+            }
+        },
+        {
+            "id": "product_catalogue_3",
+            "type": "product_catalogue",
+            "label": "Live Store Product Catalogue",
+            "enabled": true,
+            "locked": false,
+            "variant": "oval-cards",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "CURATED FORMULATIONS",
+                "heading": "Perfumes, Elixirs & Oils",
+                "columns": "3",
+                "card_ratio": "oval",
+                "show_category_filter": true,
+                "show_search": true,
+                "show_prices": true,
+                "show_variants": true,
+                "show_quick_add": true,
+                "max_items": 12
+            }
+        },
+        {
+            "id": "story_split_4",
+            "type": "story_split",
+            "label": "Editorial Story / Feature Split",
+            "enabled": true,
+            "locked": false,
+            "variant": "media-left",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "ATELIER STANDARD",
+                "heading": "ORVEL Fragrance Library",
+                "body": "A quiet fragrance store where every bottle sits in an oval and opens to show what it is made of.",
+                "image_url": "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261222_141717_255998d1-bca5-4f3c-b1e6-95251e4dc5e6.png",
+                "cta_label": "Read Manifesto",
+                "cta_url": "#collection"
+            }
+        },
+        {
+            "id": "faq_accordion_5",
+            "type": "faq_accordion",
+            "label": "FAQ & Technical Answers",
+            "enabled": true,
+            "locked": false,
+            "variant": "hairline-list",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "SPECIFICATIONS & CARE",
+                "heading": "Frequently Asked Questions",
+                "items": [
+                    {
+                        "title": "How quickly are orders dispatched?",
+                        "subtitle": "All verified items dispatch within 24–48 business hours with tracking."
+                    },
+                    {
+                        "title": "Are sizing and variant adjustments supported?",
+                        "subtitle": "Yes — every product connects directly to real-time variant stock and checkout."
+                    }
+                ]
+            }
+        },
+        {
+            "id": "lead_enquiry_6",
+            "type": "lead_enquiry",
+            "label": "Contact & Lead Capture Form",
+            "enabled": true,
+            "locked": false,
+            "variant": "split-contact",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "DIRECT LINE",
+                "heading": "Start a Conversation",
+                "subcopy": "Submit a direct inquiry to receive tailored specifications, pricing, or project availability.",
+                "submit_label": "Send Enquiry",
+                "contact_email": "",
+                "whatsapp_number": "",
+                "business_hours": "Mon–Sat • 10:00 – 19:00",
+                "location_text": ""
+            }
+        },
+        {
+            "id": "site_footer_7",
+            "type": "site_footer",
+            "label": "Site Footer",
+            "enabled": true,
+            "locked": true,
+            "variant": "architectural",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "tagline": "Sculptural fragrance library storefront with serene luxury composition.",
+                "instagram_url": "",
+                "legal_note": "© 2026 ORVEL Fragrance Library — Oval Fragrance Store. Built with K71 Engine.",
+                "show_newsletter": true,
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Enquire",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        }
+    ]
+}

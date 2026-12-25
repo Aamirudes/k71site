@@ -483,7 +483,39 @@ class StorefrontController extends Controller
             ->where('vendor_id', $vendor->id)
             ->where('slug', $projectSlug)
             ->when(!$isPreview, fn ($q) => $q->where('status', 'published'))
-            ->firstOrFail();
+            ->first();
+
+        if (!$project) {
+            $cmsItem = \App\Models\VendorPortfolioItem::where('vendor_id', $vendor->id)
+                ->where('slug', $projectSlug)
+                ->when(!$isPreview, fn ($q) => $q->where('is_published', true))
+                ->firstOrFail();
+
+            $activeThemeId = app(\App\Services\Storefront\ThemeMarketplaceService::class)->resolvePublicThemeId($vendor);
+            $dbTheme = \App\Models\StorefrontTheme::where('theme_id', $activeThemeId)->first();
+            $moreCmsItems = \App\Models\VendorPortfolioItem::where('vendor_id', $vendor->id)
+                ->where('id', '!=', $cmsItem->id)
+                ->when(!$isPreview, fn ($q) => $q->where('is_published', true))
+                ->orderBy('sort_order')
+                ->take(3)
+                ->get();
+
+            $rawCfg = $isPreview
+                ? (\App\Models\VendorThemeDraft::where('vendor_id', $vendor->id)->where('theme_id', $activeThemeId)->first()?->config_data ?? $vendor->getStorefrontConfig(true))
+                : ($vendor->storefrontConfig?->published_config ?? $vendor->getStorefrontConfig(false));
+
+            $def = app(\App\Services\Storefront\Engine\ThemeDefinitionRepository::class)->getDefinition($dbTheme ?: ($activeThemeId ?: 'k71-3d-jack-portfolio-hero'));
+            $hydrated = app(\App\Services\Storefront\Engine\ThemeComponentRegistry::class)->hydrateConfig(is_array($rawCfg) ? $rawCfg : [], $def, $vendor);
+
+            return response()->view('storefront.engine.portfolio_detail', [
+                'vendor' => $vendor,
+                'item' => $cmsItem,
+                'moreItems' => $moreCmsItems,
+                'config' => $hydrated,
+                'tokens' => $hydrated['tokens'],
+                'isPreview' => $isPreview,
+            ]);
+        }
 
         $config = $vendor->getStorefrontConfig($isPreview);
         $providerSite = app(\App\Services\Services\ServiceWebsitePresenter::class)->build($vendor, $isPreview, $config);

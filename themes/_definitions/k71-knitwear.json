@@ -1,0 +1,286 @@
+{
+    "schema_version": 4,
+    "theme_id": "k71-knitwear",
+    "name": "Ravel: knitwear for playing outside — Knitwear",
+    "tagline": "Tactile knitwear storefront with ambient weave canvas aesthetics.",
+    "main_category": "ecommerce-stores",
+    "subcategory": "knitwear",
+    "layout_skin": "atelier-rail",
+    "conversion_mode": "component_native",
+    "is_flagship": false,
+    "capabilities": [
+        "canvas",
+        "svg"
+    ],
+    "extracted_source": {
+        "original_title": "Ravel: knitwear for playing outside",
+        "detected_fonts": [
+            "Hanken Grotesk"
+        ],
+        "detected_palette": [
+            "#C8101A",
+            "#100D0C",
+            "#ECE0D8",
+            "#0A2A9C",
+            "#7A4A00",
+            "#A90C15",
+            "#E0D4CE",
+            "#7D070D"
+        ],
+        "extracted_images_count": 7,
+        "has_webgl_stage": true,
+        "has_gsap_timeline": false
+    },
+    "tokens": {
+        "brand_name": "Ravel: knitwear for playing outside — Knitwear",
+        "logo_url": "",
+        "favicon_url": "",
+        "bg_color": "#A90C15",
+        "surface_color": "#141418",
+        "ink_color": "#F5F4F0",
+        "muted_color": "#9B9993",
+        "accent_color": "#C8101A",
+        "accent_ink_color": "#FFFFFF",
+        "appearance_mode": "theme-default",
+        "heading_font": "Space Grotesk",
+        "body_font": "Inter",
+        "type_scale": "balanced",
+        "content_width": "1280px",
+        "section_spacing": "balanced",
+        "border_radius": 10,
+        "button_shape": "soft",
+        "shadow_style": "none",
+        "image_treatment": "natural",
+        "animation_intensity": "subtle",
+        "reduced_motion": false,
+        "disable_3d_mobile": false
+    },
+    "sections": [
+        {
+            "id": "header_nav_0",
+            "type": "header_nav",
+            "label": "Header & Navigation",
+            "enabled": true,
+            "locked": true,
+            "variant": "minimal",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "announcement_enabled": false,
+                "announcement_text": "Complimentary express dispatch on curated orders.",
+                "sticky": true,
+                "transparent": false,
+                "logo_position": "left",
+                "show_search": true,
+                "show_cart": true,
+                "cta_label": "",
+                "cta_url": "",
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Story",
+                        "url": "#story"
+                    },
+                    {
+                        "label": "Contact",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "hero_stage_1",
+            "type": "hero_stage",
+            "label": "Hero Showcase",
+            "enabled": true,
+            "locked": true,
+            "variant": "editorial-split",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "KNITWEAR",
+                "heading": "It starts withone thread.",
+                "subheading": "It starts withone thread.Knitwear for playing outside.",
+                "watermark": "RAVEL:",
+                "image_url": "/themes/archive/k71-knitwear.jpg",
+                "video_url": "",
+                "focal_point": "center",
+                "overlay_opacity": 24,
+                "enable_webgl": false,
+                "cta_label": "Get the jumper",
+                "cta_url": "#collection",
+                "secondary_cta_label": "Our Story",
+                "secondary_cta_url": "#story"
+            }
+        },
+        {
+            "id": "lookbook_rail_2",
+            "type": "lookbook_rail",
+            "label": "Editorial Lookbook Rail",
+            "enabled": true,
+            "locked": false,
+            "variant": "rail-cards",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "LOOKBOOK / AUTUMN-WINTER",
+                "heading": "Tailored Silhouette Study",
+                "subcopy": "Hover any silhouette to inspect garment weight, drape, and direct catalog pairing.",
+                "aspect_ratio": "portrait",
+                "items": [
+                    {
+                        "title": "Look 01 — Structured Overcoat",
+                        "subtitle": "Heavyweight wool blend",
+                        "image_url": "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261219_064058_ca23f418-4a3a-4240-9dec-aa42c3b03f8e.png"
+                    },
+                    {
+                        "title": "Look 02 — Boxy Street Hoodie",
+                        "subtitle": "480 GSM french terry",
+                        "image_url": "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261219_064057_afe92c50-a1db-4478-8a75-fb5ac826c368.png"
+                    },
+                    {
+                        "title": "Look 03 — Draped Atelier Shirt",
+                        "subtitle": "Relaxed silk-cotton poplin",
+                        "image_url": "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261219_063028_cde83321-6f22-4294-b90f-82648cc8ccf8_min.webp"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "marquee_ticker_3",
+            "type": "marquee_ticker",
+            "label": "Kinetic Marquee Ribbon",
+            "enabled": true,
+            "locked": false,
+            "variant": "solid-contrast",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "items_text": "LIMITED EDITION, WORLDWIDE DISPATCH, AUTHENTIC CRAFTSMANSHIP, VERIFIED QUALITY",
+                "separator": "•",
+                "speed_seconds": 24
+            }
+        },
+        {
+            "id": "product_catalogue_4",
+            "type": "product_catalogue",
+            "label": "Live Store Product Catalogue",
+            "enabled": true,
+            "locked": false,
+            "variant": "editorial-grid",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "KNITWEAR",
+                "heading": "Ravel: knitwear for playing outside — Knitwear — Collection",
+                "columns": "3",
+                "card_ratio": "portrait",
+                "show_category_filter": true,
+                "show_search": true,
+                "show_prices": true,
+                "show_variants": true,
+                "show_quick_add": true,
+                "max_items": 12
+            }
+        },
+        {
+            "id": "story_split_5",
+            "type": "story_split",
+            "label": "Editorial Story / Feature Split",
+            "enabled": true,
+            "locked": false,
+            "variant": "media-left",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "ATELIER STANDARD",
+                "heading": "Ravel: knitwear for playing outside",
+                "body": "Two jumpers, each knitted from a single thread.",
+                "image_url": "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261219_064058_ca23f418-4a3a-4240-9dec-aa42c3b03f8e.png",
+                "cta_label": "Read Manifesto",
+                "cta_url": "#collection"
+            }
+        },
+        {
+            "id": "lead_enquiry_6",
+            "type": "lead_enquiry",
+            "label": "Contact & Lead Capture Form",
+            "enabled": true,
+            "locked": false,
+            "variant": "split-contact",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "DIRECT LINE",
+                "heading": "Start a Conversation",
+                "subcopy": "Submit a direct inquiry to receive tailored specifications, pricing, or project availability.",
+                "submit_label": "Send Enquiry",
+                "contact_email": "",
+                "whatsapp_number": "",
+                "business_hours": "Mon–Sat • 10:00 – 19:00",
+                "location_text": ""
+            }
+        },
+        {
+            "id": "site_footer_7",
+            "type": "site_footer",
+            "label": "Site Footer",
+            "enabled": true,
+            "locked": true,
+            "variant": "architectural",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "tagline": "Tactile knitwear storefront with ambient weave canvas aesthetics.",
+                "instagram_url": "",
+                "legal_note": "© 2026 Ravel: knitwear for playing outside — Knitwear. Built with K71 Engine.",
+                "show_newsletter": true,
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Enquire",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        }
+    ]
+}

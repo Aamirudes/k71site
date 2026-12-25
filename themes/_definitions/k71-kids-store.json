@@ -1,0 +1,288 @@
+{
+    "schema_version": 4,
+    "theme_id": "k71-kids-store",
+    "name": "BUNTO — Kids Store",
+    "tagline": "Soft, tactile kids clothing and essentials boutique with gentle motion.",
+    "main_category": "ecommerce-stores",
+    "subcategory": "kids-clothing",
+    "layout_skin": "atelier-rail",
+    "conversion_mode": "component_native",
+    "is_flagship": false,
+    "capabilities": [
+        "svg",
+        "missing_assets"
+    ],
+    "extracted_source": {
+        "original_title": "BUNTO° — Soft things for small people",
+        "detected_fonts": [
+            "Inter"
+        ],
+        "detected_palette": [
+            "#F9F2E9",
+            "#F5E6D9",
+            "#3E3A3C",
+            "#716D71",
+            "#E6D9D2",
+            "#CFC6C2",
+            "#FEDBDA",
+            "#FCB7CC",
+            "#C8C997",
+            "#F5B55A"
+        ],
+        "extracted_images_count": 1,
+        "has_webgl_stage": false,
+        "has_gsap_timeline": false
+    },
+    "tokens": {
+        "brand_name": "BUNTO — Kids Store",
+        "logo_url": "",
+        "favicon_url": "",
+        "bg_color": "#F9F2E9",
+        "surface_color": "#FFFFFF",
+        "ink_color": "#161412",
+        "muted_color": "#65605A",
+        "accent_color": "#FCB7CC",
+        "accent_ink_color": "#111111",
+        "appearance_mode": "theme-default",
+        "heading_font": "Inter",
+        "body_font": "Inter",
+        "type_scale": "balanced",
+        "content_width": "1280px",
+        "section_spacing": "balanced",
+        "border_radius": 10,
+        "button_shape": "soft",
+        "shadow_style": "subtle",
+        "image_treatment": "natural",
+        "animation_intensity": "subtle",
+        "reduced_motion": false,
+        "disable_3d_mobile": false
+    },
+    "sections": [
+        {
+            "id": "header_nav_0",
+            "type": "header_nav",
+            "label": "Header & Navigation",
+            "enabled": true,
+            "locked": true,
+            "variant": "minimal",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "announcement_enabled": false,
+                "announcement_text": "Complimentary express dispatch on curated orders.",
+                "sticky": true,
+                "transparent": false,
+                "logo_position": "left",
+                "show_search": true,
+                "show_cart": true,
+                "cta_label": "",
+                "cta_url": "",
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Story",
+                        "url": "#story"
+                    },
+                    {
+                        "label": "Contact",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "hero_stage_1",
+            "type": "hero_stage",
+            "label": "Hero Showcase",
+            "enabled": true,
+            "locked": true,
+            "variant": "editorial-split",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "KIDS CLOTHING",
+                "heading": "Peach Romper",
+                "subheading": "0 The basics — 16 pieces Organic cottonKnit Everyday essentials for little explorers TINY Romper · Ages 1–3 Peach Romper Soft knit in organic cotton, with wooden shoulder buttons and snaps for easy changes.",
+                "watermark": "BUNTO",
+                "image_url": "/themes/archive/k71-kids-store.jpg",
+                "video_url": "",
+                "focal_point": "center",
+                "overlay_opacity": 24,
+                "enable_webgl": false,
+                "cta_label": "Explore Collection",
+                "cta_url": "#collection",
+                "secondary_cta_label": "Our Story",
+                "secondary_cta_url": "#story"
+            }
+        },
+        {
+            "id": "lookbook_rail_2",
+            "type": "lookbook_rail",
+            "label": "Editorial Lookbook Rail",
+            "enabled": true,
+            "locked": false,
+            "variant": "rail-cards",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "LOOKBOOK / AUTUMN-WINTER",
+                "heading": "Tailored Silhouette Study",
+                "subcopy": "Hover any silhouette to inspect garment weight, drape, and direct catalog pairing.",
+                "aspect_ratio": "portrait",
+                "items": [
+                    {
+                        "title": "Look 01 — Structured Overcoat",
+                        "subtitle": "Heavyweight wool blend",
+                        "image_url": "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261113_115509_577e7e29-0e80-43e6-93ac-e6cf71972818.png"
+                    },
+                    {
+                        "title": "Look 02 — Boxy Street Hoodie",
+                        "subtitle": "480 GSM french terry",
+                        "image_url": ""
+                    },
+                    {
+                        "title": "Look 03 — Draped Atelier Shirt",
+                        "subtitle": "Relaxed silk-cotton poplin",
+                        "image_url": ""
+                    }
+                ]
+            }
+        },
+        {
+            "id": "marquee_ticker_3",
+            "type": "marquee_ticker",
+            "label": "Kinetic Marquee Ribbon",
+            "enabled": true,
+            "locked": false,
+            "variant": "solid-contrast",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "items_text": "LIMITED EDITION, WORLDWIDE DISPATCH, AUTHENTIC CRAFTSMANSHIP, VERIFIED QUALITY",
+                "separator": "•",
+                "speed_seconds": 24
+            }
+        },
+        {
+            "id": "product_catalogue_4",
+            "type": "product_catalogue",
+            "label": "Live Store Product Catalogue",
+            "enabled": true,
+            "locked": false,
+            "variant": "editorial-grid",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "KIDS CLOTHING",
+                "heading": "BUNTO — Kids Store — Collection",
+                "columns": "3",
+                "card_ratio": "portrait",
+                "show_category_filter": true,
+                "show_search": true,
+                "show_prices": true,
+                "show_variants": true,
+                "show_quick_add": true,
+                "max_items": 12
+            }
+        },
+        {
+            "id": "story_split_5",
+            "type": "story_split",
+            "label": "Editorial Story / Feature Split",
+            "enabled": true,
+            "locked": false,
+            "variant": "media-left",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "ATELIER STANDARD",
+                "heading": "BUNTO° — Soft things for small people",
+                "body": "Premium organic-cotton basics for ages 1–6: rompers, dungarees, tees, cardigans and hats in soft peach, pink, sage and butter.",
+                "image_url": "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261113_115509_577e7e29-0e80-43e6-93ac-e6cf71972818.png",
+                "cta_label": "Read Manifesto",
+                "cta_url": "#collection"
+            }
+        },
+        {
+            "id": "lead_enquiry_6",
+            "type": "lead_enquiry",
+            "label": "Contact & Lead Capture Form",
+            "enabled": true,
+            "locked": false,
+            "variant": "split-contact",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "DIRECT LINE",
+                "heading": "Start a Conversation",
+                "subcopy": "Submit a direct inquiry to receive tailored specifications, pricing, or project availability.",
+                "submit_label": "Send Enquiry",
+                "contact_email": "",
+                "whatsapp_number": "",
+                "business_hours": "Mon–Sat • 10:00 – 19:00",
+                "location_text": ""
+            }
+        },
+        {
+            "id": "site_footer_7",
+            "type": "site_footer",
+            "label": "Site Footer",
+            "enabled": true,
+            "locked": true,
+            "variant": "architectural",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "tagline": "Soft, tactile kids clothing and essentials boutique with gentle motion.",
+                "instagram_url": "",
+                "legal_note": "© 2026 BUNTO — Kids Store. Built with K71 Engine.",
+                "show_newsletter": true,
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Enquire",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        }
+    ]
+}

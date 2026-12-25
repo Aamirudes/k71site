@@ -1,0 +1,316 @@
+{
+    "schema_version": 4,
+    "theme_id": "k71-cold-brew-can-slider",
+    "name": "Nocturne — Cold Brew Can Slider",
+    "tagline": "Interactive cold-brew flavour slider with crisp video staging.",
+    "main_category": "ecommerce-stores",
+    "subcategory": "coffee-beverages",
+    "layout_skin": "craft-tactile",
+    "conversion_mode": "component_native",
+    "is_flagship": false,
+    "capabilities": [
+        "video",
+        "svg"
+    ],
+    "extracted_source": {
+        "original_title": "Nocturne — Cold Brew",
+        "detected_fonts": [
+            "Archivo X",
+            "Inter",
+            "Newsreader"
+        ],
+        "detected_palette": [
+            "#CF9E61",
+            "#FFFFFF",
+            "#03050E",
+            "#15100A",
+            "#04070E",
+            "#E2E8EF",
+            "#16100A",
+            "#D0A473",
+            "#CD9F6E",
+            "#FBF7F1"
+        ],
+        "extracted_images_count": 6,
+        "has_webgl_stage": false,
+        "has_gsap_timeline": false
+    },
+    "tokens": {
+        "brand_name": "Nocturne — Cold Brew Can Slider",
+        "logo_url": "",
+        "favicon_url": "",
+        "bg_color": "#04070E",
+        "surface_color": "#141418",
+        "ink_color": "#F5F4F0",
+        "muted_color": "#9B9993",
+        "accent_color": "#CF9E61",
+        "accent_ink_color": "#111111",
+        "appearance_mode": "theme-default",
+        "heading_font": "Inter",
+        "body_font": "Inter",
+        "type_scale": "balanced",
+        "content_width": "1280px",
+        "section_spacing": "balanced",
+        "border_radius": 20,
+        "button_shape": "pill",
+        "shadow_style": "none",
+        "image_treatment": "rounded",
+        "animation_intensity": "subtle",
+        "reduced_motion": false,
+        "disable_3d_mobile": false
+    },
+    "sections": [
+        {
+            "id": "header_nav_0",
+            "type": "header_nav",
+            "label": "Header & Navigation",
+            "enabled": true,
+            "locked": true,
+            "variant": "minimal",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "announcement_enabled": false,
+                "announcement_text": "Complimentary express dispatch on curated orders.",
+                "sticky": true,
+                "transparent": false,
+                "logo_position": "left",
+                "show_search": true,
+                "show_cart": true,
+                "cta_label": "",
+                "cta_url": "",
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Story",
+                        "url": "#story"
+                    },
+                    {
+                        "label": "Contact",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "hero_stage_1",
+            "type": "hero_stage",
+            "label": "Hero Showcase",
+            "enabled": true,
+            "locked": true,
+            "variant": "packaging-hero",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "COFFEE BEVERAGES",
+                "heading": "NightBrew",
+                "subheading": "Bold, smooth cold brew coffee, crafted for late hours. Less acidity. More flavour.",
+                "watermark": "NOCTURNE",
+                "image_url": "/themes/archive/k71-cold-brew-can-slider.jpg",
+                "video_url": "",
+                "focal_point": "center",
+                "overlay_opacity": 24,
+                "enable_webgl": false,
+                "cta_label": "Shop Now",
+                "cta_url": "#collection",
+                "secondary_cta_label": "Our Story",
+                "secondary_cta_url": "#story"
+            }
+        },
+        {
+            "id": "marquee_ticker_2",
+            "type": "marquee_ticker",
+            "label": "Kinetic Marquee Ribbon",
+            "enabled": true,
+            "locked": false,
+            "variant": "solid-contrast",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "items_text": "LIMITED EDITION, WORLDWIDE DISPATCH, AUTHENTIC CRAFTSMANSHIP, VERIFIED QUALITY",
+                "separator": "•",
+                "speed_seconds": 24
+            }
+        },
+        {
+            "id": "product_catalogue_3",
+            "type": "product_catalogue",
+            "label": "Live Store Product Catalogue",
+            "enabled": true,
+            "locked": false,
+            "variant": "editorial-grid",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "COFFEE BEVERAGES",
+                "heading": "Nocturne — Cold Brew Can Slider — Collection",
+                "columns": "3",
+                "card_ratio": "square",
+                "show_category_filter": true,
+                "show_search": true,
+                "show_prices": true,
+                "show_variants": true,
+                "show_quick_add": true,
+                "max_items": 12
+            }
+        },
+        {
+            "id": "stats_specs_4",
+            "type": "stats_specs",
+            "label": "Metrics & Telemetry Bar",
+            "enabled": true,
+            "locked": false,
+            "variant": "four-column",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "heading": "",
+                "items": [
+                    {
+                        "title": "48H",
+                        "subtitle": "Express Dispatch Window"
+                    },
+                    {
+                        "title": "100%",
+                        "subtitle": "Authentic Studio Provenance"
+                    },
+                    {
+                        "title": "24/7",
+                        "subtitle": "Verified Concierge Support"
+                    },
+                    {
+                        "title": "04",
+                        "subtitle": "Quality Checkpoints"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "story_split_5",
+            "type": "story_split",
+            "label": "Editorial Story / Feature Split",
+            "enabled": true,
+            "locked": false,
+            "variant": "media-left",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "ATELIER STANDARD",
+                "heading": "Nocturne — Cold Brew",
+                "body": "Interactive cold-brew flavour slider with crisp video staging.",
+                "image_url": "https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261207_100911_51b2fc42-b0ba-407a-9eeb-28b15bf816d4.png",
+                "cta_label": "Read Manifesto",
+                "cta_url": "#collection"
+            }
+        },
+        {
+            "id": "faq_accordion_6",
+            "type": "faq_accordion",
+            "label": "FAQ & Technical Answers",
+            "enabled": true,
+            "locked": false,
+            "variant": "hairline-list",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "SPECIFICATIONS & CARE",
+                "heading": "Frequently Asked Questions",
+                "items": [
+                    {
+                        "title": "How quickly are orders dispatched?",
+                        "subtitle": "All verified items dispatch within 24–48 business hours with tracking."
+                    },
+                    {
+                        "title": "Are sizing and variant adjustments supported?",
+                        "subtitle": "Yes — every product connects directly to real-time variant stock and checkout."
+                    }
+                ]
+            }
+        },
+        {
+            "id": "lead_enquiry_7",
+            "type": "lead_enquiry",
+            "label": "Contact & Lead Capture Form",
+            "enabled": true,
+            "locked": false,
+            "variant": "split-contact",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "DIRECT LINE",
+                "heading": "Start a Conversation",
+                "subcopy": "Submit a direct inquiry to receive tailored specifications, pricing, or project availability.",
+                "submit_label": "Send Enquiry",
+                "contact_email": "",
+                "whatsapp_number": "",
+                "business_hours": "Mon–Sat • 10:00 – 19:00",
+                "location_text": ""
+            }
+        },
+        {
+            "id": "site_footer_8",
+            "type": "site_footer",
+            "label": "Site Footer",
+            "enabled": true,
+            "locked": true,
+            "variant": "architectural",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "tagline": "Interactive cold-brew flavour slider with crisp video staging.",
+                "instagram_url": "",
+                "legal_note": "© 2026 Nocturne — Cold Brew Can Slider. Built with K71 Engine.",
+                "show_newsletter": true,
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Enquire",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -369,6 +369,19 @@ class ThemeSourceImportService
             $existingTheme->update($attrs);
         }
 
+        // Convert / synchronize structured Component Engine JSON definition
+        $savedTheme = StorefrontTheme::where('theme_id', $themeId)->first();
+        if ($savedTheme) {
+            $converter = app(\App\Services\Storefront\Engine\ThemeSourceConverterService::class);
+            $def = $converter->convertSingle($savedTheme, $raw);
+            app(\App\Services\Storefront\Engine\ThemeDefinitionRepository::class)->saveDefinition($themeId, $def);
+            $savedTheme->update([
+                'conversion_mode' => $def['conversion_mode'],
+                'layout_skin' => $def['layout_skin'],
+                'engine_version' => '4.0',
+            ]);
+        }
+
         $status = $requireReview ? 'needs_review' : 'converted';
         ThemeSourceImport::updateOrCreate(
             ['source_filename' => $safeFilename],

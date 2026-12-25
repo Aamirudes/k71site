@@ -1,0 +1,318 @@
+{
+    "schema_version": 4,
+    "theme_id": "k71-coffee-spiral-scroll",
+    "name": "Oat & Ember — Coffee Spiral Scroll",
+    "tagline": "Three.js and GSAP spiral coffee roast storefront built for sensory storytelling.",
+    "main_category": "ecommerce-stores",
+    "subcategory": "coffee-beverages",
+    "layout_skin": "craft-tactile",
+    "conversion_mode": "component_native",
+    "is_flagship": false,
+    "capabilities": [
+        "three",
+        "gsap",
+        "canvas",
+        "svg"
+    ],
+    "extracted_source": {
+        "original_title": "Oat & Ember — Pour in Spirals",
+        "detected_fonts": [
+            "Fraunces",
+            "Manrope",
+            "Anton"
+        ],
+        "detected_palette": [
+            "#2F2219",
+            "#F2ECE4",
+            "#D9CEC1",
+            "#C9A27E",
+            "#1C130E",
+            "#F2E4D2",
+            "#F3E6D6",
+            "#C98340",
+            "#C8B8A9",
+            "#8B5E3C"
+        ],
+        "extracted_images_count": 1,
+        "has_webgl_stage": true,
+        "has_gsap_timeline": true
+    },
+    "tokens": {
+        "brand_name": "Oat & Ember — Coffee Spiral Scroll",
+        "logo_url": "",
+        "favicon_url": "",
+        "bg_color": "#1C130E",
+        "surface_color": "#141418",
+        "ink_color": "#F5F4F0",
+        "muted_color": "#9B9993",
+        "accent_color": "#C9A27E",
+        "accent_ink_color": "#111111",
+        "appearance_mode": "theme-default",
+        "heading_font": "Fraunces",
+        "body_font": "Inter",
+        "type_scale": "balanced",
+        "content_width": "1280px",
+        "section_spacing": "balanced",
+        "border_radius": 20,
+        "button_shape": "pill",
+        "shadow_style": "none",
+        "image_treatment": "rounded",
+        "animation_intensity": "full",
+        "reduced_motion": false,
+        "disable_3d_mobile": false
+    },
+    "sections": [
+        {
+            "id": "header_nav_0",
+            "type": "header_nav",
+            "label": "Header & Navigation",
+            "enabled": true,
+            "locked": true,
+            "variant": "minimal",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "announcement_enabled": false,
+                "announcement_text": "Complimentary express dispatch on curated orders.",
+                "sticky": true,
+                "transparent": false,
+                "logo_position": "left",
+                "show_search": true,
+                "show_cart": true,
+                "cta_label": "",
+                "cta_url": "",
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Story",
+                        "url": "#story"
+                    },
+                    {
+                        "label": "Contact",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "hero_stage_1",
+            "type": "hero_stage",
+            "label": "Hero Showcase",
+            "enabled": true,
+            "locked": true,
+            "variant": "packaging-hero",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "COFFEE BEVERAGES",
+                "heading": "POUR INSPIRALS.",
+                "subheading": "Sign In CREMA POUR INSPIRALS. 93°C · 9 BAR · 28 SEC",
+                "watermark": "OAT",
+                "image_url": "/themes/archive/k71-coffee-spiral-scroll.jpg",
+                "video_url": "",
+                "focal_point": "center",
+                "overlay_opacity": 24,
+                "enable_webgl": true,
+                "cta_label": "Taste the Spiral",
+                "cta_url": "#collection",
+                "secondary_cta_label": "Our Story",
+                "secondary_cta_url": "#story"
+            }
+        },
+        {
+            "id": "marquee_ticker_2",
+            "type": "marquee_ticker",
+            "label": "Kinetic Marquee Ribbon",
+            "enabled": true,
+            "locked": false,
+            "variant": "solid-contrast",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "items_text": "LIMITED EDITION, WORLDWIDE DISPATCH, AUTHENTIC CRAFTSMANSHIP, VERIFIED QUALITY",
+                "separator": "•",
+                "speed_seconds": 24
+            }
+        },
+        {
+            "id": "product_catalogue_3",
+            "type": "product_catalogue",
+            "label": "Live Store Product Catalogue",
+            "enabled": true,
+            "locked": false,
+            "variant": "editorial-grid",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "COFFEE BEVERAGES",
+                "heading": "Oat & Ember — Coffee Spiral Scroll — Collection",
+                "columns": "3",
+                "card_ratio": "square",
+                "show_category_filter": true,
+                "show_search": true,
+                "show_prices": true,
+                "show_variants": true,
+                "show_quick_add": true,
+                "max_items": 12
+            }
+        },
+        {
+            "id": "stats_specs_4",
+            "type": "stats_specs",
+            "label": "Metrics & Telemetry Bar",
+            "enabled": true,
+            "locked": false,
+            "variant": "four-column",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "heading": "",
+                "items": [
+                    {
+                        "title": "48H",
+                        "subtitle": "Express Dispatch Window"
+                    },
+                    {
+                        "title": "100%",
+                        "subtitle": "Authentic Studio Provenance"
+                    },
+                    {
+                        "title": "24/7",
+                        "subtitle": "Verified Concierge Support"
+                    },
+                    {
+                        "title": "04",
+                        "subtitle": "Quality Checkpoints"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "story_split_5",
+            "type": "story_split",
+            "label": "Editorial Story / Feature Split",
+            "enabled": true,
+            "locked": false,
+            "variant": "media-left",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "ATELIER STANDARD",
+                "heading": "Oat & Ember — Pour in Spirals",
+                "body": "Three.js and GSAP spiral coffee roast storefront built for sensory storytelling.",
+                "image_url": "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/",
+                "cta_label": "Read Manifesto",
+                "cta_url": "#collection"
+            }
+        },
+        {
+            "id": "faq_accordion_6",
+            "type": "faq_accordion",
+            "label": "FAQ & Technical Answers",
+            "enabled": true,
+            "locked": false,
+            "variant": "hairline-list",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "SPECIFICATIONS & CARE",
+                "heading": "Frequently Asked Questions",
+                "items": [
+                    {
+                        "title": "How quickly are orders dispatched?",
+                        "subtitle": "All verified items dispatch within 24–48 business hours with tracking."
+                    },
+                    {
+                        "title": "Are sizing and variant adjustments supported?",
+                        "subtitle": "Yes — every product connects directly to real-time variant stock and checkout."
+                    }
+                ]
+            }
+        },
+        {
+            "id": "lead_enquiry_7",
+            "type": "lead_enquiry",
+            "label": "Contact & Lead Capture Form",
+            "enabled": true,
+            "locked": false,
+            "variant": "split-contact",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "eyebrow": "DIRECT LINE",
+                "heading": "Start a Conversation",
+                "subcopy": "Submit a direct inquiry to receive tailored specifications, pricing, or project availability.",
+                "submit_label": "Send Enquiry",
+                "contact_email": "",
+                "whatsapp_number": "",
+                "business_hours": "Mon–Sat • 10:00 – 19:00",
+                "location_text": ""
+            }
+        },
+        {
+            "id": "site_footer_8",
+            "type": "site_footer",
+            "label": "Site Footer",
+            "enabled": true,
+            "locked": true,
+            "variant": "architectural",
+            "style": {
+                "bg": "",
+                "text": "",
+                "align": "left",
+                "padding": "inherit"
+            },
+            "settings": {
+                "tagline": "Three.js and GSAP spiral coffee roast storefront built for sensory storytelling.",
+                "instagram_url": "",
+                "legal_note": "© 2026 Oat & Ember — Coffee Spiral Scroll. Built with K71 Engine.",
+                "show_newsletter": true,
+                "links": [
+                    {
+                        "label": "Collection",
+                        "url": "#collection"
+                    },
+                    {
+                        "label": "Enquire",
+                        "url": "#enquire"
+                    }
+                ]
+            }
+        }
+    ]
+}
