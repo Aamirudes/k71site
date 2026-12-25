@@ -92,8 +92,9 @@ class K71ThemeMarketplaceV3Test extends TestCase
             $this->assertContains('missing_assets', $theme->capabilities);
             $this->assertSame('duplicate', ThemeSourceImport::where('source_filename', 'sneaker-test-dup.html')->value('status'));
 
-            // Clean up generated test source directory
+            // Clean up generated test source directory and temporary definition
             File::deleteDirectory(storage_path('app/' . ThemeSourceImportService::STORAGE_ROOT . '/' . $theme->theme_id));
+            File::delete(base_path('themes/_definitions/' . $theme->theme_id . '.json'));
         } finally {
             @unlink($zipPath);
         }
