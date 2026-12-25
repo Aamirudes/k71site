@@ -84,10 +84,28 @@ class ThemeMarketplaceController extends Controller
             $filteredShelves[$slug] = $shelf;
         }
 
+        $htmlThemesQuery = StorefrontTheme::where('source_type', 'html_source')
+            ->where('is_visible_in_catalogue', true)
+            ->where('is_disabled', false);
+        if ($search !== '') {
+            $like = '%' . mb_strtolower($search) . '%';
+            $htmlThemesQuery->where(function ($sub) use ($like) {
+                $sub->whereRaw("LOWER(name) LIKE ?", [$like])
+                    ->orWhereRaw("LOWER(COALESCE(tagline, '')) LIKE ?", [$like])
+                    ->orWhereRaw("LOWER(COALESCE(subcategory_slug, '')) LIKE ?", [$like]);
+            });
+        }
+        $htmlSourceThemes = $htmlThemesQuery->orderByDesc('is_featured')->orderBy('sort_order')->get();
+        $mainCategories = \App\Models\ThemeCategory::where('is_active', true)->orderBy('sort_order')->get();
+
         return view('vendor.themes.index', [
             'vendor' => $vendor,
             'shelves' => $filteredShelves,
             'allCategories' => ThemeMarketplaceRegistry::CATEGORY_LABELS,
+            'mainCategories' => $mainCategories,
+            'htmlSourceThemes' => $htmlSourceThemes,
+            'entitlements' => $entitlements,
+            'openRequests' => $requests,
             'activeCategory' => $activeCategory,
             'search' => $search,
             'activeThemeId' => $activeThemeId,
@@ -104,6 +122,13 @@ class ThemeMarketplaceController extends Controller
         }
 
         $cleanId = strtolower(trim($themeId));
+        $dbHtml = StorefrontTheme::where('theme_id', $cleanId)->where('source_type', 'html_source')->first();
+        if ($dbHtml) {
+            return redirect()->route('vendor.themes.preview_frame', [
+                'themeId' => $cleanId,
+                'mode' => $request->input('mode') === 'demo' ? 'demo' : 'live',
+            ]);
+        }
         $manifest = $this->registry->getManifest($cleanId);
         if (!$manifest) {
             return redirect()->route('vendor.themes.index')->with('error', 'Theme not found.');
@@ -127,6 +152,13 @@ class ThemeMarketplaceController extends Controller
         }
 
         $cleanId = strtolower(trim($themeId));
+        $dbHtml = StorefrontTheme::where('theme_id', $cleanId)->where('source_type', 'html_source')->first();
+        if ($dbHtml) {
+            $draft = VendorThemeDraft::where('vendor_id', $vendor->id)->where('theme_id', $cleanId)->first();
+            $mode = $request->input('mode', 'live');
+            return app(\App\Services\Storefront\ThemeSourceRendererService::class)
+                ->renderResponse($dbHtml, $mode === 'demo' ? null : $vendor, $draft?->config_data ?? [], true);
+        }
         $viewName = 'storefront.themes.' . $cleanId . '.home';
         $isRegistered = $this->registry->isNewTheme($cleanId);
         $viewExists = view()->exists($viewName);
@@ -193,12 +225,43 @@ class ThemeMarketplaceController extends Controller
         }
 
         $cleanId = strtolower(trim($themeId));
+        $this->service->ensureSynced();
+
+        $dbTheme = StorefrontTheme::with('sourceImport')->where('theme_id', $cleanId)->first();
+        if ($dbTheme && $dbTheme->isHtmlSource()) {
+            if (!$this->service->isVendorEntitled($vendor, $cleanId)) {
+                return redirect()->route('vendor.themes.index')->with('error', 'Unlock this theme first before customizing.');
+            }
+            $draft = VendorThemeDraft::where('vendor_id', $vendor->id)->where('theme_id', $cleanId)->first();
+            $schema = $dbTheme->editor_schema ?: app(\App\Services\Storefront\ThemeEditorSchemaService::class)
+                ->buildSchemaForTheme($dbTheme->main_category_slug ?: 'ecommerce-stores', $dbTheme->subcategory_slug ?: 'other-products', $dbTheme->capabilities ?? []);
+            $configData = app(\App\Services\Storefront\ThemeEditorSchemaService::class)->sanitizeConfig($draft?->config_data ?? [
+                'brand_name' => $vendor->shop_name,
+                'show_k71_dock' => true,
+            ]);
+            $revisions = \App\Models\VendorStorefrontRevision::where('vendor_id', $vendor->id)
+                ->where('preset_key', $cleanId)
+                ->latest()
+                ->take(15)
+                ->get();
+            $activeThemeId = $this->service->resolvePublicThemeId($vendor);
+
+            return view('vendor.themes.editor_studio', [
+                'vendor' => $vendor,
+                'theme' => $dbTheme,
+                'themeId' => $cleanId,
+                'schema' => $schema,
+                'configData' => $configData,
+                'revisions' => $revisions,
+                'isActive' => ($activeThemeId === $cleanId),
+            ]);
+        }
+
         $manifest = $this->registry->getManifest($cleanId);
         if (!$manifest) {
             return redirect()->route('vendor.themes.index')->with('error', 'Theme not found.');
         }
 
-        $this->service->ensureSynced();
         if (!$this->service->isVendorEntitled($vendor, $cleanId)) {
             return redirect()->route('vendor.themes.index')->with('error', 'Request access first before customizing this paid theme.');
         }
@@ -413,6 +476,13 @@ class ThemeMarketplaceController extends Controller
         $this->service->saveDraft($vendor, $cleanId, $payload);
 
         if ($request->boolean('publish_now')) {
+            \App\Models\VendorStorefrontRevision::create([
+                'vendor_id' => $vendor->id,
+                'preset_key' => $cleanId,
+                'config_data' => $payload,
+                'summary' => 'Published live',
+                'created_by' => auth()->id(),
+            ]);
             $this->service->publishTheme($vendor, $cleanId);
             return redirect()->route('vendor.themes.customize', $cleanId)
                 ->with('success', 'Theme settings saved and published live to your storefront!');
@@ -420,6 +490,64 @@ class ThemeMarketplaceController extends Controller
 
         return redirect()->route('vendor.themes.customize', $cleanId)
             ->with('success', 'Theme draft saved cleanly. Click Preview or Publish Live whenever ready.');
+    }
+
+    public function autosaveDraft(Request $request, string $themeId)
+    {
+        $vendor = auth()->user()?->vendor;
+        if (!$vendor) {
+            return response()->json(['ok' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $cleanId = strtolower(trim($themeId));
+        try {
+            $payload = $request->input('config', $request->except(['_token']));
+            if (!is_array($payload)) {
+                return response()->json(['ok' => false, 'message' => 'Invalid payload'], 422);
+            }
+            $draft = $this->service->saveDraft($vendor, $cleanId, $payload);
+
+            return response()->json([
+                'ok' => true,
+                'saved_at' => now()->toIso8601String(),
+                'theme_id' => $draft->theme_id,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json(['ok' => false, 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function revisions(string $themeId)
+    {
+        $vendor = auth()->user()?->vendor;
+        if (!$vendor) {
+            return response()->json(['ok' => false], 403);
+        }
+
+        $items = \App\Models\VendorStorefrontRevision::where('vendor_id', $vendor->id)
+            ->where('preset_key', strtolower(trim($themeId)))
+            ->latest()
+            ->take(20)
+            ->get()
+            ->map(fn ($r) => [
+                'id' => $r->id,
+                'summary' => $r->summary,
+                'created_at' => $r->created_at?->format('d M Y, H:i'),
+            ]);
+
+        return response()->json(['ok' => true, 'revisions' => $items]);
+    }
+
+    public function restoreRevision(string $themeId, \App\Models\VendorStorefrontRevision $revision)
+    {
+        $vendor = auth()->user()?->vendor;
+        abort_unless($vendor && (int) $revision->vendor_id === (int) $vendor->id, 403);
+
+        $cleanId = strtolower(trim($themeId));
+        $this->service->saveDraft($vendor, $cleanId, is_array($revision->config_data) ? $revision->config_data : []);
+
+        return redirect()->route('vendor.themes.customize', $cleanId)
+            ->with('success', 'Revision restored into your draft. Preview and click Publish when ready.');
     }
 
     public function resetDraft(string $themeId)

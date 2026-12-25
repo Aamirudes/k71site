@@ -76,11 +76,34 @@ class ThemeMarketplaceService
             return;
         }
 
-        // Clean up any retired old marketplace entries that are no longer registered
-        StorefrontTheme::whereNotIn('theme_id', $activeIds)->delete();
+        $hasV3Cols = \Illuminate\Support\Facades\Schema::hasColumn('storefront_themes', 'source_type')
+            && \Illuminate\Support\Facades\Schema::hasColumn('storefront_themes', 'main_category_slug');
+
+        // Clean up any retired old NATIVE marketplace entries that are no longer registered
+        // (NEVER delete imported html_source themes!)
+        $deleteQuery = StorefrontTheme::whereNotIn('theme_id', $activeIds);
+        if ($hasV3Cols) {
+            $deleteQuery->where(function ($q) {
+                $q->where('source_type', 'native')->orWhereNull('source_type');
+            });
+        }
+        $deleteQuery->delete();
+
+        $nativeCategoryMap = [
+            'clothing' => ['ecommerce-stores', 'luxury-clothing'],
+            'footwear' => ['ecommerce-stores', 'sneakers'],
+            'food' => ['ecommerce-stores', 'packaged-food'],
+            'automotive' => ['business-corporate', 'company-websites'],
+            'electronics' => ['ecommerce-stores', 'consumer-electronics'],
+            'gifts' => ['ecommerce-stores', 'customised-gifts'],
+            'beauty' => ['ecommerce-stores', 'perfumes-fragrances'],
+            'furniture' => ['ecommerce-stores', 'furniture'],
+            'watches_jewelry' => ['ecommerce-stores', 'watches'],
+        ];
 
         foreach ($all as $themeId => $def) {
             $existing = StorefrontTheme::where('theme_id', $themeId)->first();
+            [$mainCatSlug, $subCatSlug] = $nativeCategoryMap[$def['category'] ?? 'clothing'] ?? ['ecommerce-stores', 'other-products'];
             $attrs = [
                 'slug' => $def['slug'] ?? $themeId,
                 'name' => $def['name'] ?? ucfirst($themeId),
@@ -96,6 +119,11 @@ class ThemeMarketplaceService
                 'preview_thumbnail' => $def['preview_thumbnail'] ?? null,
                 'sort_order' => (int) ($def['sort_order'] ?? 1),
             ];
+            if ($hasV3Cols) {
+                $attrs['main_category_slug'] = $existing?->main_category_slug ?: $mainCatSlug;
+                $attrs['subcategory_slug'] = $existing?->subcategory_slug ?: $subCatSlug;
+                $attrs['source_type'] = 'native';
+            }
 
             if (!$existing) {
                 $attrs['theme_id'] = $themeId;
@@ -122,7 +150,14 @@ class ThemeMarketplaceService
         $expectedIds = array_keys($this->registry->getAllThemes());
         sort($expectedIds);
 
-        $existingIds = StorefrontTheme::pluck('theme_id')
+        $query = StorefrontTheme::query();
+        if (\Illuminate\Support\Facades\Schema::hasColumn('storefront_themes', 'source_type')) {
+            $query->where(function ($q) {
+                $q->where('source_type', 'native')->orWhereNull('source_type');
+            });
+        }
+        $existingIds = $query
+            ->pluck('theme_id')
             ->map(fn ($id) => strtolower(trim((string) $id)))
             ->sort()
             ->values()
@@ -263,6 +298,22 @@ class ThemeMarketplaceService
     public function isVendorEntitled(Vendor $vendor, string $themeId): bool
     {
         $cleanId = strtolower(trim($themeId));
+        $dbTheme = StorefrontTheme::where('theme_id', $cleanId)->first();
+
+        // Imported HTML source themes check DB availability & entitlement directly
+        if ($dbTheme && $dbTheme->isHtmlSource()) {
+            if ($dbTheme->is_disabled || !$dbTheme->isReady()) {
+                return false;
+            }
+            if ($dbTheme->is_free) {
+                return true;
+            }
+            return VendorThemeEntitlement::where('vendor_id', $vendor->id)
+                ->where('theme_id', $cleanId)
+                ->where('status', VendorThemeEntitlement::STATUS_GRANTED)
+                ->exists();
+        }
+
         if (!$this->registry->isValidThemeId($cleanId)) {
             return false;
         }
@@ -282,8 +333,7 @@ class ThemeMarketplaceService
         }
 
         // Check DB catalogue record (if admin explicitly marked a theme free & ready)
-        $dbTheme = StorefrontTheme::where('theme_id', $cleanId)->first();
-        if ($dbTheme && $dbTheme->is_free && $dbTheme->isReady()) {
+        if ($dbTheme && $dbTheme->is_free && $dbTheme->isReady() && !$dbTheme->is_disabled) {
             return true;
         }
 
@@ -322,6 +372,14 @@ class ThemeMarketplaceService
         }
 
         $clean = $candidate;
+
+        $dbCandidate = StorefrontTheme::where('theme_id', $clean)->first();
+        if ($dbCandidate && $dbCandidate->isHtmlSource()) {
+            if ($this->isVendorEntitled($vendor, $clean)) {
+                return $clean;
+            }
+            return app(StorefrontPresetService::class)->normalizePresetKeyForVendor((string) ($vendor->layout_preset ?? 'velora'), $vendor);
+        }
 
         if ($this->registry->isNewTheme($clean)) {
             $this->ensureSynced();
@@ -403,7 +461,7 @@ class ThemeMarketplaceService
         $cleanId = strtolower(trim($themeId));
 
         $theme = StorefrontTheme::where('theme_id', $cleanId)->first();
-        if (!$theme || !$this->registry->isValidThemeId($cleanId)) {
+        if (!$theme || (!$theme->isHtmlSource() && !$this->registry->isValidThemeId($cleanId))) {
             throw new \InvalidArgumentException('Selected theme does not exist.');
         }
 
@@ -866,7 +924,10 @@ class ThemeMarketplaceService
     public function saveDraft(Vendor $vendor, string $themeId, array $rawConfig): VendorThemeDraft
     {
         $cleanId = strtolower(trim($themeId));
-        if (!$this->registry->isValidThemeId($cleanId)) {
+        $dbTheme = StorefrontTheme::where('theme_id', $cleanId)->first();
+        $isHtmlSource = $dbTheme && $dbTheme->isHtmlSource();
+
+        if (!$isHtmlSource && !$this->registry->isValidThemeId($cleanId)) {
             throw new \InvalidArgumentException('Invalid theme selected.');
         }
 
@@ -874,8 +935,14 @@ class ThemeMarketplaceService
             throw new \DomainException('You do not have active access to customize this theme.');
         }
 
-        $manifest = $this->registry->getManifest($cleanId);
-        $sanitized = $this->registry->sanitizeConfig($cleanId, $rawConfig, $vendor);
+        if ($isHtmlSource) {
+            $manifest = ['version' => $dbTheme->version ?: '1.0.0'];
+            $sanitized = app(ThemeEditorSchemaService::class)->sanitizeConfig($rawConfig);
+            $sanitized['theme_id'] = $cleanId;
+        } else {
+            $manifest = $this->registry->getManifest($cleanId);
+            $sanitized = $this->registry->sanitizeConfig($cleanId, $rawConfig, $vendor);
+        }
 
         return DB::transaction(function () use ($vendor, $cleanId, $manifest, $sanitized) {
             $draft = VendorThemeDraft::updateOrCreate(
@@ -930,6 +997,10 @@ class ThemeMarketplaceService
      */
     public function resetDraft(Vendor $vendor, string $themeId): VendorThemeDraft
     {
+        $dbTheme = StorefrontTheme::where('theme_id', strtolower(trim($themeId)))->first();
+        if ($dbTheme && $dbTheme->isHtmlSource()) {
+            return $this->saveDraft($vendor, $themeId, ['brand_name' => $vendor->shop_name, 'show_k71_dock' => true]);
+        }
         $defaults = $this->registry->getDefaultConfig($themeId, $vendor);
         return $this->saveDraft($vendor, $themeId, $defaults);
     }
@@ -944,12 +1015,14 @@ class ThemeMarketplaceService
         $this->ensureSynced();
         $cleanId = strtolower(trim($themeId));
 
-        if (!$this->registry->isValidThemeId($cleanId)) {
+        $dbTheme = StorefrontTheme::where('theme_id', $cleanId)->first();
+        $isHtmlSource = $dbTheme && $dbTheme->isHtmlSource();
+
+        if (!$isHtmlSource && !$this->registry->isValidThemeId($cleanId)) {
             throw new \InvalidArgumentException('Selected theme is invalid.');
         }
 
-        $dbTheme = StorefrontTheme::where('theme_id', $cleanId)->first();
-        if ($dbTheme && !$dbTheme->isReady()) {
+        if ($dbTheme && ($dbTheme->is_disabled || !$dbTheme->isReady())) {
             throw new \DomainException('This theme is not currently ready for live publication.');
         }
 
@@ -957,13 +1030,19 @@ class ThemeMarketplaceService
             throw new \DomainException('Active entitlement is required before publishing this theme.');
         }
 
-        $manifest = $this->registry->getManifest($cleanId);
         $draftRow = VendorThemeDraft::where('vendor_id', $vendor->id)
             ->where('theme_id', $cleanId)
             ->first();
 
-        $rawConfig = $draftRow?->config_data ?? $this->registry->getDefaultConfig($cleanId, $vendor);
-        $sanitized = $this->registry->sanitizeConfig($cleanId, $rawConfig, $vendor);
+        if ($isHtmlSource) {
+            $manifest = ['version' => $dbTheme->version ?: '1.0.0'];
+            $sanitized = app(ThemeEditorSchemaService::class)->sanitizeConfig($draftRow?->config_data ?? ['brand_name' => $vendor->shop_name, 'show_k71_dock' => true]);
+            $sanitized['theme_id'] = $cleanId;
+        } else {
+            $manifest = $this->registry->getManifest($cleanId);
+            $rawConfig = $draftRow?->config_data ?? $this->registry->getDefaultConfig($cleanId, $vendor);
+            $sanitized = $this->registry->sanitizeConfig($cleanId, $rawConfig, $vendor);
+        }
 
         return DB::transaction(function () use ($vendor, $cleanId, $manifest, $sanitized) {
             $configRecord = VendorStorefrontConfig::lockForUpdate()

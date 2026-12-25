@@ -305,6 +305,12 @@ class StorefrontController extends Controller
         $previewThemeOverride = null;
         if ($isPreview && $request->filled('preview_theme')) {
             $candidateTheme = strtolower(trim((string) $request->input('preview_theme')));
+            $dbHtmlTheme = \App\Models\StorefrontTheme::where('theme_id', $candidateTheme)->where('source_type', 'html_source')->first();
+            if ($dbHtmlTheme) {
+                $draft = \App\Models\VendorThemeDraft::where('vendor_id', $vendor->id)->where('theme_id', $candidateTheme)->first();
+                return app(\App\Services\Storefront\ThemeSourceRendererService::class)
+                    ->renderResponse($dbHtmlTheme, $vendor, $draft?->config_data ?? [], true);
+            }
             $registry = app(\App\Services\Storefront\ThemeMarketplaceRegistry::class);
             if ($registry->isNewTheme($candidateTheme)) {
                 $previewThemeOverride = $candidateTheme;
@@ -317,7 +323,14 @@ class StorefrontController extends Controller
         } elseif ($isPreview && $request->boolean('clear_preview_theme')) {
             session()->forget('k71_preview_theme_' . $vendor->id);
         } elseif (!$isPreview) {
-            // Public customer never inherits vendor preview overrides
+            // Render published HTML source theme cleanly with vendor's isolated config & live K71 data
+            $activeThemeId = app(\App\Services\Storefront\ThemeMarketplaceService::class)->resolvePublicThemeId($vendor);
+            $dbHtmlTheme = \App\Models\StorefrontTheme::where('theme_id', $activeThemeId)->where('source_type', 'html_source')->first();
+            if ($dbHtmlTheme && !$dbHtmlTheme->is_disabled) {
+                $publishedCfg = $vendor->storefrontConfig?->published_config ?? [];
+                return app(\App\Services\Storefront\ThemeSourceRendererService::class)
+                    ->renderResponse($dbHtmlTheme, $vendor, is_array($publishedCfg) ? $publishedCfg : [], false);
+            }
         }
 
         $vendorScrollSequence = $vendor->hasKineticScrollAccess()

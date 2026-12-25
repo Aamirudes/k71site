@@ -969,6 +969,26 @@ try {
     echo "<div class='step'><div class='step-title'>🧭 Navigation Cache Cleared:</div><pre class='success'>All 6 vertical mobile navigation panel caches cleared.</pre></div>";
 } catch (\Throwable $e) {}
 
+// 10a. Sync Theme Marketplace v3 Taxonomy & Bundled HTML Source Themes (Idempotent)
+try {
+    if (Schema::hasTable('theme_categories') && Schema::hasTable('storefront_themes')) {
+        $taxStats = app(\App\Services\Storefront\ThemeTaxonomySeederService::class)->seed();
+        app(\App\Services\Storefront\ThemeMarketplaceService::class)->syncThemesToDatabase();
+        $bundledDir = base_path('themes/_html_sources');
+        $bundledCount = is_dir($bundledDir) ? count(glob($bundledDir . '/*.html') ?: []) : 0;
+        $existingHtmlCount = \App\Models\StorefrontTheme::where('source_type', 'html_source')->count();
+        $importMsg = "Already synced ({$existingHtmlCount}/{$bundledCount})";
+        if (is_dir($bundledDir) && ($existingHtmlCount < $bundledCount || !empty($_GET['resync_themes']))) {
+            $impStats = app(\App\Services\Storefront\ThemeSourceImportService::class)->importFromDirectory($bundledDir, null, null);
+            $importMsg = "Converted {$impStats['converted']}, duplicates {$impStats['duplicates']}, errors {$impStats['errors']}";
+        }
+        $totalT = \App\Models\StorefrontTheme::count();
+        echo "<div class='step'><div class='step-title'>🧩 K71 Theme Marketplace v3 Sync:</div><pre class='success'>Categories: {$taxStats['categories']} | Subcategories: {$taxStats['subcategories']} | Bundled HTML: {$importMsg} | Total DB Themes: {$totalT}</pre></div>";
+    }
+} catch (\Throwable $e) {
+    echo "<div class='step'><div class='step-title'>🧩 K71 Theme Marketplace v3 Sync:</div><pre class='error'>" . htmlspecialchars($e->getMessage()) . "</pre></div>";
+}
+
 // 10b. Theme Preview Health Check (read-only)
 try {
     $k71Reg = app(\App\Services\Storefront\ThemeMarketplaceRegistry::class);

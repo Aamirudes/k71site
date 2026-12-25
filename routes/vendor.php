@@ -20,11 +20,20 @@ Route::middleware(['auth', 'vendor.own'])->prefix('vendor')->name('vendor.')->gr
     // Storefront Theme Marketplace (61 Themes: 11 Classic + 50 New, Previews, WhatsApp Requests, Drafts & Explicit Publication)
     Route::prefix('themes')->name('themes.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'index'])->name('index');
+        Route::get('/cms/portfolio', [\App\Http\Controllers\Vendor\ThemeCmsController::class, 'portfolioIndex'])->name('cms.portfolio');
+        Route::post('/cms/portfolio', [\App\Http\Controllers\Vendor\ThemeCmsController::class, 'portfolioStore'])->name('cms.portfolio.store');
+        Route::delete('/cms/portfolio/{item}', [\App\Http\Controllers\Vendor\ThemeCmsController::class, 'portfolioDestroy'])->name('cms.portfolio.destroy');
+        Route::get('/cms/business', [\App\Http\Controllers\Vendor\ThemeCmsController::class, 'businessIndex'])->name('cms.business');
+        Route::post('/cms/business', [\App\Http\Controllers\Vendor\ThemeCmsController::class, 'businessStore'])->name('cms.business.store');
+        Route::delete('/cms/business/{item}', [\App\Http\Controllers\Vendor\ThemeCmsController::class, 'businessDestroy'])->name('cms.business.destroy');
         Route::get('/{themeId}/preview', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'preview'])->name('preview');
         Route::get('/{themeId}/preview-frame', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'previewFrame'])->name('preview_frame');
         Route::post('/{themeId}/request', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'requestAccess'])->name('request');
         Route::post('/requests/{themeRequest}/cancel', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'cancelRequest'])->name('request.cancel');
         Route::get('/{themeId}/customize', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'customize'])->name('customize');
+        Route::post('/{themeId}/autosave', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'autosaveDraft'])->name('draft.autosave');
+        Route::get('/{themeId}/revisions', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'revisions'])->name('revisions');
+        Route::post('/{themeId}/revisions/{revision}/restore', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'restoreRevision'])->name('revisions.restore');
         Route::post('/{themeId}/draft', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'saveDraft'])->name('draft.save');
         Route::post('/{themeId}/reset', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'resetDraft'])->name('draft.reset');
         Route::post('/{themeId}/publish', [\App\Http\Controllers\Vendor\ThemeMarketplaceController::class, 'publish'])->name('publish');

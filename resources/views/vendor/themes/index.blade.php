@@ -20,6 +20,18 @@
                         <div class="text-[10px] font-bold uppercase tracking-wider text-stone-300">Active On Store</div>
                         <div class="text-base font-black text-white mt-0.5 uppercase">{{ $activeThemeId }}</div>
                     </div>
+                    <a href="{{ route('themes.marketplace.index') }}" target="_blank"
+                       class="px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-white text-xs font-extrabold uppercase tracking-wider hover:bg-white/20 transition">
+                        Public Marketplace ↗
+                    </a>
+                    <a href="{{ route('vendor.themes.cms.portfolio') }}"
+                       class="px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-white text-xs font-extrabold uppercase tracking-wider hover:bg-white/20 transition">
+                        Portfolio CMS
+                    </a>
+                    <a href="{{ route('vendor.themes.cms.business') }}"
+                       class="px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-white text-xs font-extrabold uppercase tracking-wider hover:bg-white/20 transition">
+                        Services CMS
+                    </a>
                     <a href="{{ $vendor->storefront_url }}" target="_blank"
                        class="px-5 py-3 rounded-2xl bg-white text-stone-950 text-xs font-extrabold uppercase tracking-wider hover:bg-stone-100 transition">
                         Visit Storefront ↗
@@ -189,6 +201,65 @@
                     </div>
                 </section>
             @endforeach
+
+            {{-- Original HTML Archive Designs (70 Distinct Source Themes) --}}
+            @if(isset($htmlSourceThemes) && $htmlSourceThemes->isNotEmpty())
+                <section class="space-y-4 pt-6 border-t border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Original Archive Designs ({{ $htmlSourceThemes->count() }})</h2>
+                            <p class="text-xs text-slate-500">Preserved HTML, Three.js 3D, GSAP &amp; interactive storefront experiences connected to K71 commerce, portfolio &amp; business modules.</p>
+                        </div>
+                        <a href="{{ route('themes.marketplace.index', ['source' => 'html_source']) }}" target="_blank" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Filter &amp; Browse All ↗</a>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        @foreach($htmlSourceThemes as $ht)
+                            @php
+                                $hActive = ($activeThemeId === $ht->theme_id);
+                                $hEntitled = $ht->is_free || (($entitlements[$ht->theme_id]->status ?? null) === 'granted');
+                            @endphp
+                            <article class="bg-white rounded-3xl border {{ $hActive ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200' }} p-5 flex flex-col justify-between gap-4 hover:shadow-md transition">
+                                <div class="space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold uppercase">{{ $ht->main_category_label }}</span>
+                                        <span class="px-2.5 py-0.5 rounded-full {{ $ht->is_free ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }} text-[10px] font-bold uppercase">{{ $ht->is_free ? 'Free' : $ht->formatted_price }}</span>
+                                    </div>
+                                    <h3 class="text-base font-extrabold text-slate-900 line-clamp-1">{{ $ht->name }}</h3>
+                                    <p class="text-xs text-slate-600 line-clamp-2">{{ $ht->tagline }}</p>
+                                    <div class="flex flex-wrap gap-1 pt-1">
+                                        <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">{{ $ht->subcategory_label }}</span>
+                                        @if(in_array('three', $ht->capabilities ?? [], true))<span class="px-2 py-0.5 rounded bg-violet-100 text-violet-800 text-[10px] font-bold">3D</span>@endif
+                                        @if(in_array('gsap', $ht->capabilities ?? [], true))<span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">GSAP</span>@endif
+                                        @if(in_array('missing_assets', $ht->capabilities ?? [], true))<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Asset Flag</span>@endif
+                                    </div>
+                                </div>
+                                <div class="space-y-2 pt-3 border-t border-slate-100">
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <a href="{{ route('themes.marketplace.show', $ht->slug) }}" target="_blank" class="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold">Preview ↗</a>
+                                        @if($hEntitled)
+                                            <a href="{{ route('vendor.themes.customize', $ht->theme_id) }}" class="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-bold">Customize</a>
+                                        @else
+                                            <form method="POST" action="{{ route('vendor.themes.request', $ht->theme_id) }}">
+                                                @csrf
+                                                <button type="submit" class="w-full px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold">Unlock</button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                    @if($hEntitled)
+                                        <form method="POST" action="{{ route('vendor.themes.publish', $ht->theme_id) }}">
+                                            @csrf
+                                            <button type="submit" class="w-full px-3 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider {{ $hActive ? 'bg-emerald-600 text-white' : 'bg-stone-900 text-white hover:bg-stone-800' }}">
+                                                {{ $hActive ? '✓ Live On Storefront' : 'Publish Live' }}
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
         </div>
     </div>
 </x-layouts.vendor>

@@ -377,6 +377,14 @@ Route::get('/s/feato', [\App\Http\Controllers\FeastoController::class, 'index'])
 Route::get('/s/shorts', [ShortsController::class, 'index'])->name('storefront.shorts');
 Route::get('/s/vendor', fn() => redirect()->route('vendor.register'))->name('storefront.vendor');
 
+// Public K71 Theme Marketplace (Portfolio & Gallery, E-commerce & Online Stores, Business & Corporate)
+Route::prefix('themes')->name('themes.marketplace.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\PublicThemeMarketplaceController::class, 'index'])->name('index');
+    Route::get('/category/{categorySlug}/{subcategorySlug?}', [\App\Http\Controllers\PublicThemeMarketplaceController::class, 'index'])->name('category');
+    Route::get('/{slug}/preview-frame', [\App\Http\Controllers\PublicThemeMarketplaceController::class, 'previewFrame'])->name('preview_frame');
+    Route::get('/{slug}', [\App\Http\Controllers\PublicThemeMarketplaceController::class, 'show'])->name('show');
+});
+
 // Verified Stores Directory
 Route::get('/stores', [\App\Http\Controllers\StorefrontController::class, 'index'])->name('stores.index');
 Route::get('/vendors', fn() => redirect()->route('stores.index'));
@@ -536,6 +544,14 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     // Storefront Theme Marketplace Administration (61 Themes, Individual Pricing, Manual WhatsApp Payment Verification, Entitlements & Audit)
     Route::prefix('themes')->name('themes.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\ThemeManagementController::class, 'index'])->name('index');
+        Route::post('/import', [\App\Http\Controllers\Admin\ThemeManagementController::class, 'importZip'])->name('import');
+        Route::post('/bulk-update', [\App\Http\Controllers\Admin\ThemeManagementController::class, 'bulkUpdate'])->name('bulk_update');
+        Route::post('/categories', [\App\Http\Controllers\Admin\ThemeManagementController::class, 'storeCategory'])->name('categories.store');
+        Route::put('/categories/{category}', [\App\Http\Controllers\Admin\ThemeManagementController::class, 'updateCategory'])->name('categories.update');
+        Route::delete('/categories/{category}', [\App\Http\Controllers\Admin\ThemeManagementController::class, 'destroyCategory'])->name('categories.destroy');
+        Route::post('/subcategories', [\App\Http\Controllers\Admin\ThemeManagementController::class, 'storeSubcategory'])->name('subcategories.store');
+        Route::put('/subcategories/{subcategory}', [\App\Http\Controllers\Admin\ThemeManagementController::class, 'updateSubcategory'])->name('subcategories.update');
+        Route::delete('/subcategories/{subcategory}', [\App\Http\Controllers\Admin\ThemeManagementController::class, 'destroySubcategory'])->name('subcategories.destroy');
         Route::put('/catalogue/{theme}', [\App\Http\Controllers\Admin\ThemeManagementController::class, 'updateTheme'])->name('catalogue.update');
         Route::delete('/catalogue/{theme}', [\App\Http\Controllers\Admin\ThemeManagementController::class, 'destroyTheme'])->name('catalogue.destroy');
         Route::get('/{themeId}/preview', [\App\Http\Controllers\Admin\ThemeManagementController::class, 'previewTheme'])->name('preview');
