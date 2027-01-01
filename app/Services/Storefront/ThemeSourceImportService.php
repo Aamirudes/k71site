@@ -18,73 +18,20 @@ class ThemeSourceImportService
      * [main_category_slug, subcategory_slug, industry, visual_style, tagline]
      */
     public const SOURCE_MAPPING = [
-        '3d-jack-portfolio-hero.html' => ['portfolio-gallery', '3d-experiences', 'Creative', 'Interactive 3D', 'Expressive 3D creator portfolio hero with spatial character centerpiece.'],
-        'alpine-tower-ride.html' => ['business-corporate', 'real-estate', 'Real Estate', 'Scroll Story', 'Vertical architectural residence showcase with alpine tower scroll ride.'],
-        'axon.html' => ['business-corporate', 'saas-technology', 'Technology', 'Futuristic 3D', 'Next-gen hardware and AI studio hero with procedural 3D visual core.'],
-        'bakery-tour.html' => ['business-corporate', 'restaurants-cafes', 'Hospitality', 'Interactive Tour', 'Immersive showroom walkthrough with GSAP scroll-scrubbed spatial storytelling.'],
-        'bike-lineup-configurator.html' => ['ecommerce-stores', 'sports-equipment', 'Mobility', 'Configurator', 'Interactive folding bike lineup configurator with live spec & colourway switching.'],
-        'bird-migration.html' => ['portfolio-gallery', 'digital-art', 'Editorial', 'WebGL Art', 'Three.js and GSAP ambient data-art migration experience.'],
-        'book-library.html' => ['ecommerce-stores', 'books', 'Publishing', 'Editorial Shelf', 'Tactile interactive book shelf and reader library with GSAP shelf choreography.'],
         'boutique-rail.html' => ['ecommerce-stores', 'luxury-clothing', 'Fashion', 'Interactive Rail', 'Boutique garment rail browsing experience with refined editorial spacing.'],
         'clothes-rail.html' => ['ecommerce-stores', 'kids-clothing', 'Kids Fashion', 'Playful Rail', 'Warm children’s wardrobe rail storefront crafted for effortless browsing.'],
         'clothing-rail.html' => ['ecommerce-stores', 'streetwear', 'Fashion', 'Minimal Rail', 'Minimal independent apparel rail storefront with rapid piece inspection.'],
-        'coastal-cards.html' => ['business-corporate', 'hospitality', 'Travel', 'Card Deck', 'Coastal tide narrative with layered motion cards and ambient video backdrop.'],
-        'coffee-spiral-scroll.html' => ['ecommerce-stores', 'coffee-beverages', 'Food & Drink', '3D Spiral', 'Three.js and GSAP spiral coffee roast storefront built for sensory storytelling.'],
-        'cold-brew-can-slider.html' => ['ecommerce-stores', 'coffee-beverages', 'Beverages', 'Can Slider', 'Interactive cold-brew flavour slider with crisp video staging.'],
-        'cookie-tin.html' => ['ecommerce-stores', 'bakery', 'Food & Drink', '3D Packaging', 'Playful 3D tin and cafe storefront powered by Three.js and GSAP scroll reveals.'],
-        'crt-dive.html' => ['portfolio-gallery', 'experimental-websites', 'Digital Culture', 'Retro 3D CRT', 'CRT phosphor tunnel dive combining Three.js, GSAP, and archival video culture.'],
-        'custom-spaces.html' => ['business-corporate', 'architecture-interior-design', 'Architecture', 'Minimal Studio', 'Clean bespoke architecture studio landing with spatial minimalism.'],
         'dress-rail.html' => ['ecommerce-stores', 'womens-fashion', 'Fashion', 'Editorial Rail', 'Modern occasionwear dress rail storefront with fluid piece transitions.'],
-        'energy-fibres.html' => ['business-corporate', 'manufacturing', 'Energy Tech', 'Data Visual', 'Next-generation energy network showcase with interactive fibre canvas visual.'],
-        'experiments-gallery.html' => ['portfolio-gallery', 'experimental-websites', 'Creative Lab', '3D Gallery', 'Interactive WebGL experiments archive built for creative technologists.'],
-        'fernhollow.html' => ['ecommerce-stores', 'plants-gardening', 'Botanical', '3D Garden', 'Rich botanical 3D greenhouse experience with layered GSAP storytelling.'],
-        'forge-gate.html' => ['business-corporate', 'manufacturing', 'Industrial', 'Dark Canvas', 'Dramatic foundry and industrial craft gateway with ember particle canvas.'],
-        'freight-services-hero.html' => ['business-corporate', 'logistics-freight', 'Logistics', 'Corporate Video', 'Enterprise freight and supply-chain flagship with full-bleed motion video hero.'],
-        'honey-jar.html' => ['ecommerce-stores', 'health-foods', 'Artisan Food', 'Editorial Video', 'Raw artisan honey storefront paired with warm amber storytelling video.'],
         'jacket-try-on.html' => ['ecommerce-stores', 'mens-fashion', 'Outerwear', 'Try-On Stage', 'Interactive outerwear try-on storefront with crisp studio garment staging.'],
-        'kaya-jars.html' => ['ecommerce-stores', 'packaged-food', 'Food & Drink', '3D Jar Stage', 'Three.js interactive jar showcase for gourmet spreads and packaged goods.'],
         'kids-store.html' => ['ecommerce-stores', 'kids-clothing', 'Kids Fashion', 'Playful Minimal', 'Soft, tactile kids clothing and essentials boutique with gentle motion.'],
         'knitwear.html' => ['ecommerce-stores', 'knitwear', 'Fashion', 'Textured Canvas', 'Tactile knitwear storefront with ambient weave canvas aesthetics.'],
-        'laptop-portfolio (1).html' => ['portfolio-gallery', 'creative-designer-portfolio', 'Art Direction', '3D Device Reel', 'Art direction portfolio framed inside an animated GSAP laptop showcase.'],
-        'laptop-portfolio.html' => ['portfolio-gallery', 'motion-design', 'Motion Design', '3D Device Reel', 'Motion design portfolio presenting video reels inside an interactive laptop frame.'],
-        'living-portrait-hero.html' => ['portfolio-gallery', 'personal-portfolio', 'Creative', 'Interactive Portrait', 'Personal 3D creator hero with reactive canvas living portrait.'],
         'lookbook.html' => ['ecommerce-stores', 'fashion-lookbooks', 'Fashion', 'Editorial Lookbook', 'Full-bleed GSAP editorial lookbook built for seasonal apparel campaigns.'],
-        'mint-tin.html' => ['ecommerce-stores', 'snacks', 'CPG', 'GSAP Packaging', 'Compact confectionery storefront with tactile tin reveal choreography.'],
         'mitten-shop.html' => ['ecommerce-stores', 'fashion-accessories', 'Accessories', 'Configurator', 'Interactive colourway trio builder for cold-weather mittens and accessories.'],
-        'nature-portfolio.html' => ['portfolio-gallery', 'photography', 'Photography', 'Cinema Video', 'Atmospheric wildlife and landscape photography portfolio with video backdrop.'],
-        'outfit-carousel (1).html' => ['ecommerce-stores', 'eyewear', 'Eyewear', 'Carousel Try-On', 'Interactive eyewear frame carousel designed for quick optical comparison.'],
-        'outfit-carousel (2).html' => ['ecommerce-stores', 'plants-gardening', 'Home & Garden', 'Carousel Builder', 'Planter and foliage pairing carousel storefront for modern interiors.'],
-        'outfit-carousel (3).html' => ['ecommerce-stores', 'perfumes-fragrances', 'Fragrance', 'Carousel Discovery', 'Olfactory note discovery carousel for niche perfumery houses.'],
         'outfit-carousel.html' => ['ecommerce-stores', 'fashion-lookbooks', 'Fashion', 'Carousel Try-On', 'Interactive runway outfit carousel allowing shoppers to mix full looks.'],
-        'oval-fragrance-store.html' => ['ecommerce-stores', 'perfumes-fragrances', 'Beauty', 'Editorial Minimal', 'Sculptural fragrance library storefront with serene luxury composition.'],
-        'pendant-lamp.html' => ['ecommerce-stores', 'lighting', 'Interior Lighting', 'Studio Minimal', 'Architectural pendant lamp product showcase with warm ambient lighting feel.'],
-        'plush-shelf.html' => ['ecommerce-stores', 'toys-collectibles', 'Collectibles', 'Shelf Gallery', 'Tactile collectible plush shelf storefront crafted for playful drops.'],
-        'poke-builder.html' => ['ecommerce-stores', 'packaged-food', 'Food & Drink', 'Interactive Builder', 'Live bowl builder with GSAP layer animations and canvas ingredient staging.'],
-        'print-gallery (1).html' => ['portfolio-gallery', 'art-gallery', 'Fine Art', '3D Gallery Room', 'Three.js silk print room inviting visitors to explore curated framed artworks.'],
-        'print-gallery (2).html' => ['portfolio-gallery', 'illustration', 'Illustration', '3D Gallery Room', 'Three.js exhibition hall tailored for illustrated posters and limited prints.'],
-        'print-gallery.html' => ['portfolio-gallery', 'art-gallery', 'Art Exhibition', '3D Gallery Room', 'Three.js lantern-lit gallery hall for atmospheric print collections.'],
-        'print-ring.html' => ['portfolio-gallery', 'photography', 'Night Photography', 'Orbital Ring', 'Night portrait photography gallery arranged in a responsive orbital canvas ring.'],
-        'protein-bars.html' => ['ecommerce-stores', 'health-foods', 'Nutrition', '3D Product Launch', 'Plant protein flagship powered by Three.js bar geometry and motion video.'],
-        'protein-snap-shop.html' => ['ecommerce-stores', 'snacks', 'Nutrition', 'Bold Pop', 'High-contrast snap-action protein snack storefront designed for impulse conversions.'],
         'rain-gear.html' => ['ecommerce-stores', 'casual-wear', 'Technical Apparel', 'Atmospheric Canvas', 'Weatherproof field gear storefront featuring atmospheric rain canvas visuals.'],
-        'record-wall.html' => ['ecommerce-stores', 'music-vinyl', 'Music', 'Interactive Wall', 'Browsable vinyl record sleeve wall built for audiophiles and independent labels.'],
-        'reelmark-v2.html' => ['business-corporate', 'saas-technology', 'SaaS Video', 'GSAP Motion', 'Short-form video SaaS landing page with GSAP reels showcase.'],
-        'renaissance-film.html' => ['portfolio-gallery', 'film-video', 'Cinema', 'Editorial Film', 'Classical cinema showcase blending full-bleed film loops and canvas texture.'],
         'runway-look.html' => ['ecommerce-stores', 'luxury-clothing', 'Luxury Fashion', 'Shop the Look', 'Nocturnal editorial lookbook storefront with direct shop-the-look pieces.'],
-        'sky-tear.html' => ['business-corporate', 'saas-technology', 'B2B SaaS', 'GSAP Hero Tear', 'Interactive CRM launch page featuring a signature sky-tear scroll reveal.'],
-        'smoothie-slider.html' => ['ecommerce-stores', 'coffee-beverages', 'Beverages', 'GSAP Slider', 'Vibrant real-fruit smoothie flavour slider with fluid GSAP transitions.'],
-        'sneaker-colourway-selector.html' => ['ecommerce-stores', 'sneakers', 'Footwear', 'Colourway Selector', 'Precision sneaker storefront featuring live colourway switching and studio framing.'],
         'streetwear-drop-landing.html' => ['ecommerce-stores', 'streetwear', 'Streetwear', 'Drop Flagship', 'Urban skate streetwear drop landing crafted for high-energy limited releases.'],
-        'style-studio.html' => ['ecommerce-stores', 'customised-gifts', 'Personalisation', 'Character Studio', 'Interactive character and style builder ideal for customised merchandise.'],
-        'superbike-showroom.html' => ['business-corporate', 'company-websites', 'Automotive', 'Dark Showroom', 'High-contrast superbike showroom flagship with dynamic canvas reflections.'],
-        'toy-crowd.html' => ['ecommerce-stores', 'toys-collectibles', 'Vinyl Toys', 'Drop Showcase', 'Street vinyl figure showcase displaying an interactive crowd of collectibles.'],
-        'travel-booking.html' => ['business-corporate', 'hospitality', 'Travel', 'GSAP Guide', 'Editorial destination booking experience with rich GSAP card choreography.'],
-        'vante-ribbon-hero.html' => ['portfolio-gallery', 'product-showcase', 'Craft & Design', '3D Ribbon', 'Minimal Three.js flowing ribbon craft hero for flagship launches.'],
-        'vasari-vhs-hero (1).html' => ['ecommerce-stores', 'snacks', 'Confectionery', 'Retro GSAP', 'Playful gummy candy drop storefront styled with retro tactile GSAP motion.'],
-        'vasari-vhs-hero.html' => ['portfolio-gallery', 'film-video', 'Film Director', 'VHS GSAP Archive', 'Director filmography portfolio styled around interactive VHS tape sleeves.'],
         'vell-lookbook.html' => ['ecommerce-stores', 'womens-fashion', 'Fashion', 'Minimal Lookbook', 'Quiet modern apparel lookbook designed for boutique fashion houses.'],
-        'velorah-hero.html' => ['business-corporate', 'landing-pages', 'Luxury Brand', 'Cinema Hero', 'Focused full-bleed motion video hero template for premium launches.'],
-        'vhs-archive.html' => ['portfolio-gallery', 'film-video', 'Film Archive', 'VHS GSAP Archive', 'Curated VHS cinema archive experience with scroll-linked tape inspection.'],
         'virtual-fitting (1).html' => ['ecommerce-stores', 'luxury-clothing', 'Fashion Tech', 'Fitting Canvas', 'Refined digital fitting room storefront with canvas garment preview.'],
         'virtual-fitting.html' => ['ecommerce-stores', 'casual-wear', 'Fashion Tech', 'Spatial Try-On', 'Spatial try-on e-commerce interface designed for interactive apparel pairing.'],
         'workwear-store.html' => ['ecommerce-stores', 'workwear', 'Menswear', 'Utilitarian Grid', 'Structured men’s workwear storefront with grounded utilitarian typography.'],
@@ -367,19 +314,6 @@ class ThemeSourceImportService
             StorefrontTheme::create($attrs);
         } else {
             $existingTheme->update($attrs);
-        }
-
-        // Convert / synchronize structured Component Engine JSON definition
-        $savedTheme = StorefrontTheme::where('theme_id', $themeId)->first();
-        if ($savedTheme) {
-            $converter = app(\App\Services\Storefront\Engine\ThemeSourceConverterService::class);
-            $def = $converter->convertSingle($savedTheme, $raw);
-            app(\App\Services\Storefront\Engine\ThemeDefinitionRepository::class)->saveDefinition($themeId, $def);
-            $savedTheme->update([
-                'conversion_mode' => $def['conversion_mode'],
-                'layout_skin' => $def['layout_skin'],
-                'engine_version' => '4.0',
-            ]);
         }
 
         $status = $requireReview ? 'needs_review' : 'converted';

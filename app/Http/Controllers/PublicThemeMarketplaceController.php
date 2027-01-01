@@ -101,14 +101,6 @@ class PublicThemeMarketplaceController extends Controller
             ->take(6)
             ->get();
 
-        $recentlyAdded = StorefrontTheme::query()
-            ->where('is_visible_in_catalogue', true)
-            ->where('is_disabled', false)
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->take(4)
-            ->get();
-
         $stats = [
             'total' => StorefrontTheme::where('is_visible_in_catalogue', true)->where('is_disabled', false)->count(),
             'three_d' => StorefrontTheme::where('is_visible_in_catalogue', true)->whereRaw("LOWER(COALESCE(capabilities, '')) LIKE ?", ['%"three"%'])->count(),
@@ -124,7 +116,6 @@ class PublicThemeMarketplaceController extends Controller
             'subcategories',
             'categoryCounts',
             'featured',
-            'recentlyAdded',
             'stats',
             'q',
             'appearance',

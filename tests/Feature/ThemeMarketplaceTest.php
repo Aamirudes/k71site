@@ -63,41 +63,23 @@ class ThemeMarketplaceTest extends TestCase
         $service->syncThemesToDatabase();
 
         $all = $registry->getAllThemes();
-        $this->assertArrayHasKey('odaline', $all);
-        $this->assertArrayHasKey('aurora', $all);
-        $this->assertArrayHasKey('thejealous', $all);
-        $this->assertArrayHasKey('scarf', $all);
-        $this->assertArrayHasKey('tech-galaxy', $all);
-        $this->assertArrayHasKey('giftshop', $all);
-        $this->assertArrayHasKey('libas', $all);
-        $this->assertArrayHasKey('walfredo', $all);
-        $this->assertArrayHasKey('patike', $all);
-        $this->assertArrayHasKey('infinity', $all);
-        $this->assertArrayHasKey('atelier-motion', $all);
-        $this->assertArrayHasKey('sole-motion', $all);
-        $this->assertEquals(31, StorefrontTheme::count());
+        $this->assertEquals(
+            ['odaline', 'aurora', 'thejealous', 'scarf', 'tech-galaxy', 'giftshop'],
+            array_keys($all)
+        );
+        $this->assertEquals(6, StorefrontTheme::where('source_type', 'native')->count());
 
         $shelves = $registry->getCategoryShelves();
-        foreach ($shelves as $slug => $shelf) {
-            $this->assertEquals(0, $shelf['remaining_slots'], "Category {$slug} still has empty slots");
-            $this->assertGreaterThanOrEqual(3, $shelf['active_count'], "Category {$slug} below target");
-        }
-        $this->assertEquals(3, $shelves['clothing']['target_count']);
-        $this->assertEquals(6, $shelves['clothing']['active_count']);
-        $clothingIds = array_column($shelves['clothing']['themes'], 'id');
-        $this->assertEquals(['odaline', 'aurora', 'thejealous', 'libas', 'patike', 'atelier-motion'], $clothingIds);
+        $this->assertEquals(3, $shelves['clothing']['active_count']);
+        $this->assertEquals(['odaline', 'aurora', 'thejealous'], array_column($shelves['clothing']['themes'], 'id'));
 
-        $this->assertEquals(3, $shelves['footwear']['target_count']);
-        $this->assertEquals(4, $shelves['footwear']['active_count']);
-        $footwearIds = array_column($shelves['footwear']['themes'], 'id');
-        $this->assertEquals(['scarf', 'walfredo', 'infinity', 'sole-motion'], $footwearIds);
+        $this->assertEquals(1, $shelves['footwear']['active_count']);
+        $this->assertEquals(['scarf'], array_column($shelves['footwear']['themes'], 'id'));
 
-        $this->assertEquals(3, $shelves['electronics']['target_count']);
-        $this->assertEquals(3, $shelves['electronics']['active_count']);
+        $this->assertEquals(1, $shelves['electronics']['active_count']);
         $this->assertEquals('tech-galaxy', $shelves['electronics']['themes'][0]['id']);
 
-        $this->assertEquals(3, $shelves['gifts']['target_count']);
-        $this->assertEquals(3, $shelves['gifts']['active_count']);
+        $this->assertEquals(1, $shelves['gifts']['active_count']);
         $this->assertEquals('giftshop', $shelves['gifts']['themes'][0]['id']);
     }
 
@@ -305,157 +287,7 @@ class ThemeMarketplaceTest extends TestCase
             ->assertSee('ENGRAVE NAME')
             ->assertSee('Add to cart');
 
-        // 7. Customize & publish Libas Plum ethnic fashion theme & verify home + PDP
-        $this->actingAs($vendorUser)
-            ->post(route('vendor.themes.draft.save', 'libas'), [
-                'theme_settings' => [
-                    'libas' => [
-                        'flash_bar_enabled' => '1',
-                        'flash_bar_text' => 'Festive Sale Ends In',
-                        'hero_badge' => 'WEDDING EDIT',
-                        'hero_headline' => 'UTSAV',
-                        'hero_discount' => 'UP TO 60% OFF',
-                    ],
-                ],
-                'publish_now' => '1',
-            ])
-            ->assertRedirect(route('vendor.themes.customize', 'libas'));
-
-        $this->get(route('storefront.show', $vendor->slug))
-            ->assertOk()
-            ->assertSee('Festive Sale Ends In')
-            ->assertSee('SHOP BY CATEGORIES')
-            ->assertSee('Palladio Cashmere Trench');
-
-        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
-            ->assertOk()
-            ->assertSee('PRODUCT INFORMATION')
-            ->assertSee('ADD TO CART');
-
-        // 8. Customize & publish Walfredo Cloud comic footwear theme & verify home + PDP
-        $this->actingAs($vendorUser)
-            ->post(route('vendor.themes.draft.save', 'walfredo'), [
-                'theme_settings' => [
-                    'walfredo' => [
-                        'hero_kicker' => 'Limited-edition',
-                        'hero_line_1' => 'RETRO RUNNER',
-                        'hero_pop_word' => 'DROPS',
-                        'story_heading' => 'Built for miles.',
-                    ],
-                ],
-                'publish_now' => '1',
-            ])
-            ->assertRedirect(route('vendor.themes.customize', 'walfredo'));
-
-        $this->get(route('storefront.show', $vendor->slug))
-            ->assertOk()
-            ->assertSee('RETRO RUNNER')
-            ->assertSee('Built for miles.')
-            ->assertSee('Palladio Cashmere Trench');
-
-        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
-            ->assertOk()
-            ->assertSee('Buy it now')
-            ->assertSee('ADD TO CART');
-
-        // 9. Customize & publish Patike Atelier (clothing slot 5)
-        $this->actingAs($vendorUser)
-            ->post(route('vendor.themes.draft.save', 'patike'), [
-                'theme_settings' => [
-                    'patike' => [
-                        'eyebrow' => 'GENEVA · ATELIER',
-                        'hero_headline' => 'Tailored cloud silhouettes.',
-                    ],
-                ],
-                'publish_now' => '1',
-            ])
-            ->assertRedirect(route('vendor.themes.customize', 'patike'));
-
-        $this->get(route('storefront.show', $vendor->slug))
-            ->assertOk()
-            ->assertSee('GENEVA · ATELIER')
-            ->assertSee('Tailored cloud silhouettes.')
-            ->assertSee('Palladio Cashmere Trench');
-
-        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
-            ->assertOk()
-            ->assertSee('Add to Bag');
-
-        // 10. Customize & publish Infinity Court (footwear slot 3/3)
-        $this->actingAs($vendorUser)
-            ->post(route('vendor.themes.draft.save', 'infinity'), [
-                'theme_settings' => [
-                    'infinity' => [
-                        'hero_tagline' => 'BUILT FOR OVERTIME.',
-                        'banner_line_1' => 'TEAM DROPS',
-                    ],
-                ],
-                'publish_now' => '1',
-            ])
-            ->assertRedirect(route('vendor.themes.customize', 'infinity'));
-
-        $this->get(route('storefront.show', $vendor->slug))
-            ->assertOk()
-            ->assertSee('BUILT FOR OVERTIME.')
-            ->assertSee('TEAM DROPS')
-            ->assertSee('Palladio Cashmere Trench');
-
-        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
-            ->assertOk()
-            ->assertSee('BUY NOW')
-            ->assertSee('ADD TO BAG');
-
-        // 11. Customize & publish Atelier Motion (K71 Theme 02: 3D Runway Fashion)
-        $this->actingAs($vendorUser)
-            ->post(route('vendor.themes.draft.save', 'atelier-motion'), [
-                'theme_settings' => [
-                    'atelier-motion' => [
-                        'hero_headline' => 'SILHOUETTES IN MOTION.',
-                        'runway_title' => 'AUTUMN RUNWAY STUDY',
-                        'default_mode' => 'light',
-                        'animation_intensity' => 'cinematic',
-                    ],
-                ],
-                'publish_now' => '1',
-            ])
-            ->assertRedirect(route('vendor.themes.customize', 'atelier-motion'));
-
-        $this->get(route('storefront.show', $vendor->slug))
-            ->assertOk()
-            ->assertSee('SILHOUETTES IN MOTION.')
-            ->assertSee('AUTUMN RUNWAY STUDY')
-            ->assertSee('Palladio Cashmere Trench');
-
-        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
-            ->assertOk()
-            ->assertSee('Add to Bag')
-            ->assertSee('Buy Now');
-
-        // 12. Customize & publish Sole Motion (K71 Theme 03: 3D Footwear Lab)
-        $this->actingAs($vendorUser)
-            ->post(route('vendor.themes.draft.save', 'sole-motion'), [
-                'theme_settings' => [
-                    'sole-motion' => [
-                        'hero_headline' => 'ENGINEERED GRIP.',
-                        'sole_lab_headline' => 'TRACTION LAB 03.',
-                    ],
-                ],
-                'publish_now' => '1',
-            ])
-            ->assertRedirect(route('vendor.themes.customize', 'sole-motion'));
-
-        $this->get(route('storefront.show', $vendor->slug))
-            ->assertOk()
-            ->assertSee('ENGINEERED GRIP.')
-            ->assertSee('TRACTION LAB 03.')
-            ->assertSee('Palladio Cashmere Trench');
-
-        $this->get(route('storefront.product', ['slug' => $vendor->slug, 'productSlug' => $prod->slug]))
-            ->assertOk()
-            ->assertSee('ADD TO BAG')
-            ->assertSee('BUY NOW');
-
-        // Admin governance view loads all 12 themes cleanly
+        // Admin governance view loads all 6 kept native themes cleanly
         $this->actingAs($admin)
             ->withSession(['admin_2fa_verified' => true])
             ->get(route('admin.themes.index'))
@@ -466,12 +298,9 @@ class ThemeMarketplaceTest extends TestCase
             ->assertSee('Scarf')
             ->assertSee('Tech Galaxy')
             ->assertSee('GiftBox Lavender')
-            ->assertSee('Libas Plum')
-            ->assertSee('Walfredo Cloud')
-            ->assertSee('Patike Atelier')
-            ->assertSee('Infinity Court')
-            ->assertSee('Atelier Motion')
-            ->assertSee('Sole Motion');
+            ->assertDontSee('Libas Plum')
+            ->assertDontSee('Walfredo Cloud')
+            ->assertDontSee('Sole Motion');
     }
 
     public function test_default_10_storefront_presets_are_never_overridden_by_marketplace_themes(): void

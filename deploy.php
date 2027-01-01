@@ -969,12 +969,53 @@ try {
     echo "<div class='step'><div class='step-title'>🧭 Navigation Cache Cleared:</div><pre class='success'>All 6 vertical mobile navigation panel caches cleared.</pre></div>";
 } catch (\Throwable $e) {}
 
-// 10a. Sync Theme Marketplace v3 Taxonomy & Bundled HTML Source Themes (Idempotent)
+// 10a. Sync Curated Theme Marketplace (First 6 Native + 17 Real Fashion & Clothes HTML Themes)
 try {
     if (Schema::hasTable('theme_categories') && Schema::hasTable('storefront_themes')) {
         $taxStats = app(\App\Services\Storefront\ThemeTaxonomySeederService::class)->seed();
-        app(\App\Services\Storefront\ThemeMarketplaceService::class)->syncThemesToDatabase();
+        $allowedHtmlFiles = array_keys(\App\Services\Storefront\ThemeSourceImportService::SOURCE_MAPPING);
+        $allowedNativeIds = array_keys(app(\App\Services\Storefront\ThemeMarketplaceRegistry::class)->getAllThemes());
+
+        // Prune removed HTML files from themes/_html_sources/ & storage/app/k71_theme_sources/ on live
         $bundledDir = base_path('themes/_html_sources');
+        $prunedFiles = 0;
+        if (is_dir($bundledDir)) {
+            foreach (glob($bundledDir . '/*.html') ?: [] as $bf) {
+                if (!in_array(basename($bf), $allowedHtmlFiles, true)) {
+                    @unlink($bf);
+                    $prunedFiles++;
+                }
+            }
+        }
+        // Delete any storefront_themes row not in the 6 native or 17 fashion HTML allowlist
+        $prunedDb = \App\Models\StorefrontTheme::whereNotIn('theme_id', $allowedNativeIds)
+            ->where(function ($q) use ($allowedHtmlFiles) {
+                $q->where('source_type', '!=', 'html_source')
+                    ->orWhereNull('source_type')
+                    ->orWhereNotIn('source_filename', $allowedHtmlFiles);
+            })->delete();
+
+        $allowedHtmlIds = \App\Models\StorefrontTheme::where('source_type', 'html_source')->pluck('theme_id')->all();
+        $storageRoot = storage_path('app/' . \App\Services\Storefront\ThemeSourceImportService::STORAGE_ROOT);
+        if (is_dir($storageRoot)) {
+            foreach (glob($storageRoot . '/*', GLOB_ONLYDIR) ?: [] as $sd) {
+                if (!in_array(basename($sd), $allowedHtmlIds, true)) {
+                    \Illuminate\Support\Facades\File::deleteDirectory($sd);
+                }
+            }
+        }
+
+        // Remove obsolete Component Engine v4 runtime folders on live so real HTML renders verbatim
+        foreach ([
+            base_path('app/Services/Storefront/Engine'),
+            base_path('resources/views/storefront/engine'),
+        ] as $oldV4Dir) {
+            if (is_dir($oldV4Dir)) {
+                \Illuminate\Support\Facades\File::deleteDirectory($oldV4Dir);
+            }
+        }
+
+        app(\App\Services\Storefront\ThemeMarketplaceService::class)->syncThemesToDatabase();
         $bundledCount = is_dir($bundledDir) ? count(glob($bundledDir . '/*.html') ?: []) : 0;
         $existingHtmlCount = \App\Models\StorefrontTheme::where('source_type', 'html_source')->count();
         $importMsg = "Already synced ({$existingHtmlCount}/{$bundledCount})";
@@ -982,21 +1023,11 @@ try {
             $impStats = app(\App\Services\Storefront\ThemeSourceImportService::class)->importFromDirectory($bundledDir, null, null);
             $importMsg = "Converted {$impStats['converted']}, duplicates {$impStats['duplicates']}, errors {$impStats['errors']}";
         }
-        if (Schema::hasColumn('storefront_themes', 'conversion_mode')) {
-            $needsConv = \App\Models\StorefrontTheme::where('source_type', 'html_source')
-                ->where(function ($q) {
-                    $q->whereNull('conversion_mode')->orWhere('conversion_mode', '!=', 'component_native')->orWhereNull('preview_thumbnail');
-                })->exists();
-            if ($needsConv || !empty($_GET['resync_themes'])) {
-                $convStats = app(\App\Services\Storefront\Engine\ThemeSourceConverterService::class)->convertAllFromDatabaseAndDisk();
-                $importMsg .= " | Component Engine v4: {$convStats['converted']} converted";
-            }
-        }
         $totalT = \App\Models\StorefrontTheme::count();
-        echo "<div class='step'><div class='step-title'>🧩 K71 Theme Marketplace v3 Sync:</div><pre class='success'>Categories: {$taxStats['categories']} | Subcategories: {$taxStats['subcategories']} | Bundled HTML: {$importMsg} | Total DB Themes: {$totalT}</pre></div>";
+        echo "<div class='step'><div class='step-title'>🧩 K71 Curated Fashion Theme Sync:</div><pre class='success'>Native: " . count($allowedNativeIds) . " | Fashion HTML: {$importMsg} | Pruned DB: {$prunedDb} | Pruned Files: {$prunedFiles} | Total Active DB Themes: {$totalT}</pre></div>";
     }
 } catch (\Throwable $e) {
-    echo "<div class='step'><div class='step-title'>🧩 K71 Theme Marketplace v3 Sync:</div><pre class='error'>" . htmlspecialchars($e->getMessage()) . "</pre></div>";
+    echo "<div class='step'><div class='step-title'>🧩 K71 Curated Fashion Theme Sync:</div><pre class='error'>" . htmlspecialchars($e->getMessage()) . "</pre></div>";
 }
 
 // 10b. Theme Preview Health Check (read-only)
@@ -1014,10 +1045,12 @@ try {
             $k71Missing[] = $kid . '(file=' . (is_file($vFile) ? 1 : 0) . ')';
         }
     }
-    $k71Route = route('vendor.themes.preview_frame', ['themeId' => 'patike', 'mode' => 'live']);
-    $k71Diag = "Registered themes: " . count($k71Ids) . " | view()->exists OK: {$k71ViewOk} | preview_frame(patike) URL: {$k71Route}\n"
-        . "Missing views: " . (empty($k71Missing) ? 'NONE' : implode(', ', $k71Missing)) . "\n"
-        . "base_path: " . base_path() . " | view.paths: " . implode(', ', config('view.paths', []));
+    $k71Route = route('vendor.themes.preview_frame', ['themeId' => 'odaline', 'mode' => 'live']);
+    $vfTheme = \App\Models\StorefrontTheme::where('theme_id', 'k71-virtual-fitting-1')->first();
+    $vfPath = $vfTheme ? app(\App\Services\Storefront\ThemeSourceRendererService::class)->resolveSourcePath($vfTheme) : null;
+    $k71Diag = "Native themes: " . count($k71Ids) . " | view()->exists OK: {$k71ViewOk} | preview_frame(odaline): {$k71Route}\n"
+        . "HTML theme k71-virtual-fitting-1 raw source: " . ($vfPath ? basename($vfPath) . ' (' . filesize($vfPath) . 'B)' : 'MISSING') . "\n"
+        . "Missing native views: " . (empty($k71Missing) ? 'NONE' : implode(', ', $k71Missing));
     echo "<div class='step'><div class='step-title'>🎨 Theme Preview Health Check:</div><pre class='success'>" . htmlspecialchars($k71Diag) . "</pre></div>";
 } catch (\Throwable $e) {
     echo "<div class='step'><div class='step-title'>🎨 Theme Preview Health Check:</div><pre class='error'>" . htmlspecialchars($e->getMessage()) . "</pre></div>";
