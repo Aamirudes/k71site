@@ -237,8 +237,27 @@ class ThemeMarketplaceController extends Controller
                 ->buildSchemaForTheme($dbTheme->main_category_slug ?: 'ecommerce-stores', $dbTheme->subcategory_slug ?: 'other-products', $dbTheme->capabilities ?? []);
             $configData = app(\App\Services\Storefront\ThemeEditorSchemaService::class)->sanitizeConfig($draft?->config_data ?? [
                 'brand_name' => $vendor->shop_name,
+                'brand_tagline' => $vendor->tagline ?? '',
+                'logo_url' => $vendor->logo_path ? '/storage/' . ltrim($vendor->logo_path, '/') : '',
                 'show_k71_dock' => true,
             ]);
+            $vendorProducts = Product::with(['images'])
+                ->where('vendor_id', $vendor->id)
+                ->where('status', 'active')
+                ->latest()
+                ->take(80)
+                ->get()
+                ->map(fn (Product $p) => [
+                    'id' => $p->id,
+                    'title' => (string) $p->title,
+                    'price' => round(($p->base_price ?? 0) / 100, 0),
+                    'image' => $p->images->first()?->path
+                        ? (str_starts_with($p->images->first()->path, 'http') || str_starts_with($p->images->first()->path, '/')
+                            ? $p->images->first()->path
+                            : '/storage/' . ltrim($p->images->first()->path, '/'))
+                        : '/images/product-placeholder.svg',
+                ])->values()->all();
+            $originalBrandToken = \App\Services\Storefront\ThemeSourceRendererService::ORIGINAL_BRAND_TOKENS[$dbTheme->source_filename] ?? '';
             $revisions = \App\Models\VendorStorefrontRevision::where('vendor_id', $vendor->id)
                 ->where('preset_key', $cleanId)
                 ->latest()
@@ -252,6 +271,8 @@ class ThemeMarketplaceController extends Controller
                 'themeId' => $cleanId,
                 'schema' => $schema,
                 'configData' => $configData,
+                'vendorProducts' => $vendorProducts,
+                'originalBrandToken' => $originalBrandToken,
                 'revisions' => $revisions,
                 'isActive' => ($activeThemeId === $cleanId),
             ]);
@@ -515,6 +536,34 @@ class ThemeMarketplaceController extends Controller
         } catch (\Throwable $e) {
             return response()->json(['ok' => false, 'message' => $e->getMessage()], 422);
         }
+    }
+
+    public function uploadMedia(Request $request, string $themeId)
+    {
+        $vendor = auth()->user()?->vendor;
+        if (!$vendor) {
+            return response()->json(['ok' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $cleanId = preg_replace('/[^a-z0-9\-]/', '', strtolower(trim($themeId)));
+        if ($cleanId === '') {
+            return response()->json(['ok' => false, 'message' => 'Invalid theme ID'], 422);
+        }
+
+        $request->validate([
+            'file' => 'required|file|mimes:png,jpg,jpeg,webp,gif|max:4096',
+        ]);
+
+        $file = $request->file('file');
+        $path = $file->store("vendors/{$vendor->id}/themes/{$cleanId}", 'public');
+        if (!$path) {
+            return response()->json(['ok' => false, 'message' => 'Upload failed'], 500);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'url' => '/storage/' . ltrim($path, '/'),
+        ]);
     }
 
     public function revisions(string $themeId)

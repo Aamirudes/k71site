@@ -12,11 +12,13 @@ class ThemeEditorSchemaService
         $sections = [
             [
                 'key' => 'global_branding',
-                'label' => 'Brand & Global Design',
+                'label' => 'Logo, Brand & Colors',
                 'fields' => [
-                    ['key' => 'brand_name', 'label' => 'Brand / Store Name', 'type' => 'text', 'max' => 80],
-                    ['key' => 'logo_url', 'label' => 'Brand Logo URL / Upload', 'type' => 'image'],
-                    ['key' => 'favicon_url', 'label' => 'Favicon URL', 'type' => 'image'],
+                    ['key' => 'brand_name', 'label' => 'Your Brand / Wordmark Text', 'type' => 'text', 'max' => 80],
+                    ['key' => 'brand_tagline', 'label' => 'Short Brand Tagline', 'type' => 'text', 'max' => 120],
+                    ['key' => 'logo_url', 'label' => 'Upload Logo Image (overrides text wordmark)', 'type' => 'image_upload'],
+                    ['key' => 'logo_height', 'label' => 'Logo Height (px)', 'type' => 'range', 'min' => 18, 'max' => 76],
+                    ['key' => 'favicon_url', 'label' => 'Favicon Image', 'type' => 'image_upload'],
                     ['key' => 'primary_color', 'label' => 'Primary Accent Color', 'type' => 'color'],
                     ['key' => 'background_color', 'label' => 'Background Override (optional)', 'type' => 'color'],
                     ['key' => 'text_color', 'label' => 'Text Color Override (optional)', 'type' => 'color'],
@@ -25,6 +27,16 @@ class ThemeEditorSchemaService
                     ['key' => 'border_radius', 'label' => 'Corner Radius (px)', 'type' => 'range', 'min' => 0, 'max' => 32],
                     ['key' => 'appearance_mode', 'label' => 'Appearance Preference', 'type' => 'select', 'options' => ['theme-default', 'light', 'dark']],
                 ],
+            ],
+            [
+                'key' => 'tagged_products_sec',
+                'label' => 'Tag Your Products',
+                'fields' => [],
+            ],
+            [
+                'key' => 'text_swaps_sec',
+                'label' => 'Replace Any Text',
+                'fields' => [],
             ],
             [
                 'key' => 'header_announcement',
@@ -140,10 +152,46 @@ class ThemeEditorSchemaService
         $dockPos = in_array($str('dock_position', 20), ['bottom-right', 'bottom-left'], true)
             ? $str('dock_position', 20) : 'bottom-right';
 
+        // Sanitize tagged real vendor products (array of {product_id, badge})
+        $taggedRaw = $input['tagged_products'] ?? [];
+        if (is_string($taggedRaw)) {
+            $taggedRaw = json_decode($taggedRaw, true) ?: [];
+        }
+        $taggedClean = [];
+        if (is_array($taggedRaw)) {
+            foreach (array_slice($taggedRaw, 0, 20) as $row) {
+                if (!is_array($row)) continue;
+                $pid = (int) ($row['product_id'] ?? 0);
+                if ($pid <= 0) continue;
+                $badge = mb_substr(trim(strip_tags((string) ($row['badge'] ?? ''))), 0, 28);
+                $taggedClean[] = ['product_id' => $pid, 'badge' => $badge];
+            }
+        }
+
+        // Sanitize custom find->replace text pairs inside the HTML theme
+        $swapsRaw = $input['text_replacements'] ?? [];
+        if (is_string($swapsRaw)) {
+            $swapsRaw = json_decode($swapsRaw, true) ?: [];
+        }
+        $swapsClean = [];
+        if (is_array($swapsRaw)) {
+            foreach (array_slice($swapsRaw, 0, 12) as $row) {
+                if (!is_array($row)) continue;
+                $find = mb_substr(trim(strip_tags((string) ($row['find'] ?? ''))), 0, 80);
+                $replace = mb_substr(trim(strip_tags((string) ($row['replace'] ?? ''))), 0, 120);
+                if ($find === '') continue;
+                $swapsClean[] = ['find' => $find, 'replace' => $replace];
+            }
+        }
+
         return [
             'brand_name' => $str('brand_name', 80),
+            'brand_tagline' => $str('brand_tagline', 120),
             'logo_url' => $url('logo_url'),
+            'logo_height' => max(18, min(76, (int) ($input['logo_height'] ?? 32))),
             'favicon_url' => $url('favicon_url'),
+            'tagged_products' => $taggedClean,
+            'text_replacements' => $swapsClean,
             'primary_color' => $color('primary_color'),
             'background_color' => $color('background_color'),
             'text_color' => $color('text_color'),
