@@ -1023,6 +1023,17 @@ try {
             $impStats = app(\App\Services\Storefront\ThemeSourceImportService::class)->importFromDirectory($bundledDir, null, null);
             $importMsg = "Converted {$impStats['converted']}, duplicates {$impStats['duplicates']}, errors {$impStats['errors']}";
         }
+        // Refresh editor_schema on all active html_source themes so stale v4 schema shapes never hide controls
+        $k71SchemaSvc = app(\App\Services\Storefront\ThemeEditorSchemaService::class);
+        foreach (\App\Models\StorefrontTheme::where('source_type', 'html_source')->get() as $ht) {
+            $freshSchema = $k71SchemaSvc->buildSchemaForTheme(
+                $ht->main_category_slug ?: 'ecommerce-stores',
+                $ht->subcategory_slug ?: 'other-products',
+                is_array($ht->capabilities) ? $ht->capabilities : []
+            );
+            $ht->update(['editor_schema' => $freshSchema]);
+        }
+
         $totalT = \App\Models\StorefrontTheme::count();
         echo "<div class='step'><div class='step-title'>🧩 K71 Curated Fashion Theme Sync:</div><pre class='success'>Native: " . count($allowedNativeIds) . " | Fashion HTML: {$importMsg} | Pruned DB: {$prunedDb} | Pruned Files: {$prunedFiles} | Total Active DB Themes: {$totalT}</pre></div>";
     }

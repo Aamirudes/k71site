@@ -233,7 +233,7 @@ class ThemeMarketplaceController extends Controller
                 return redirect()->route('vendor.themes.index')->with('error', 'Unlock this theme first before customizing.');
             }
             $draft = VendorThemeDraft::where('vendor_id', $vendor->id)->where('theme_id', $cleanId)->first();
-            $schema = $dbTheme->editor_schema ?: app(\App\Services\Storefront\ThemeEditorSchemaService::class)
+            $schema = app(\App\Services\Storefront\ThemeEditorSchemaService::class)
                 ->buildSchemaForTheme($dbTheme->main_category_slug ?: 'ecommerce-stores', $dbTheme->subcategory_slug ?: 'other-products', $dbTheme->capabilities ?? []);
             $configData = app(\App\Services\Storefront\ThemeEditorSchemaService::class)->sanitizeConfig($draft?->config_data ?? [
                 'brand_name' => $vendor->shop_name,
